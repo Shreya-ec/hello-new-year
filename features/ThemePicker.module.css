@@ -1,0 +1,30 @@
+.picker {
+  display: flex;
+  gap: 14px;
+  align-items: end;
+}
+.picker label {
+  flex: 1;
+  min-width: 0;
+}
+.picker button {
+  display: none;
+  gap: 4px;
+  font-size: 0.875rem;
+}
+@media (max-width: 760px) {
+  .picker button {
+    display: inline-flex;
+  }
+}
+@media (max-width: 350px) {
+  .picker {
+    gap: 6px;
+  }
+  .picker button {
+    font-size: 0.81rem;
+  }
+  .picker button svg {
+    display: none;
+  }
+}

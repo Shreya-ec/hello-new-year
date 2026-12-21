@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.env*
+
+# Local hosting configuration and QA reports
+/.openai/
+/QA-REPORT.md
+/RELEASE-READINESS.md

@@ -1,0 +1,951 @@
+/* Edge-to-edge controls already sit inside the viewport. A focus margin
+   here scrolls the whole sheet on short screens during a return gesture. */
+.book :is(.daytime, .pageGrip):focus-visible {
+  scroll-margin-block: 0;
+}
+/* The printed year and the curl keep their original coordinates. */
+@media (prefers-reduced-motion: no-preference) {
+  .book[data-cover="compact"][data-sheet="night"] .heroCopy {
+    & > h2 span,
+    & > h2 em,
+    & > .heroLead,
+    & .btn,
+    & > .count {
+      animation: nightCopy 380ms ease-out 120ms backwards;
+    }
+    & > h2 em {
+      animation-delay: 300ms;
+    }
+    & > .heroLead {
+      animation-delay: 480ms;
+    }
+    & .btn {
+      animation-delay: 660ms;
+    }
+    & .btn.alt {
+      animation-delay: 780ms;
+    }
+    & > .count {
+      animation-delay: 900ms;
+    }
+  }
+  @keyframes nightCopy {
+    from {
+      opacity: 0;
+      visibility: hidden;
+    }
+    to {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+}
+.book .centered .heroCopy {
+  gap: clamp(10px, 1.7svh, 18px);
+}
+.heroLead {
+  color: #f4ebfa;
+  font-size: clamp(0.93rem, 1.28vw, 1.2rem);
+  line-height: 1.4;
+  width: 90%;
+  text-wrap: balance;
+  margin-bottom: 0.8svh;
+}
+@media (max-height: 780px) {
+  .book .centered .heroCopy {
+    gap: 1.2svh;
+  }
+  .heroLead {
+    font-size: 0.9rem;
+    margin: 0;
+  }
+}
+@media (orientation: portrait) and (max-height: 745px) {
+  .book .centered .heroCopy > h2 {
+    font-size: min(6.2vw, 4svh);
+  }
+  .book .centered .heroCopy > h2 br {
+    display: none;
+  }
+  .heroLead {
+    font-size: 0.84rem;
+    line-height: 1.25;
+  }
+  .book .centered .count {
+    top: max(100px, 17%);
+  }
+}
+@media (orientation: landscape) and (max-height: 660px) {
+  .heroLead {
+    font-size: clamp(0.76rem, 3.6svh, 1rem);
+    width: 96%;
+    line-height: 1.2;
+  }
+  .book .centered .heroCopy {
+    gap: 1.7svh;
+  }
+  .book .centered .actions .btn {
+    min-width: 0;
+    width: min(44vw, 15rem);
+  }
+}
+@media (max-width: 519px) and (max-height: 550px) {
+  .book .centered .heroCopy > h2 {
+    font-size: 5vw;
+  }
+  .book .centered .actions {
+    flex-direction: row;
+    gap: 6px;
+  }
+  .book .centered .actions .btn {
+    padding: 3px 6px;
+    min-width: 0;
+    width: 43%;
+    font-size: 0.78rem;
+    line-height: 1.2;
+  }
+  .book .centered .actions svg {
+    display: none;
+  }
+}
+
+@media (min-height: 746px) and (max-height: 824px) and (max-width: 580px) {
+  .book .centered .heroCopy {
+    gap: 1svh;
+  }
+  .book .centered .actions .btn {
+    min-height: 44px;
+    padding-block: 8px;
+  }
+  .heroLead {
+    margin: 0;
+  }
+}
+/* Paper, photographs and keepsakes. */
+.journey {
+  --cream: #fcf8ef;
+  --plum: #31213f;
+  --champagne: #f6d69c;
+  --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' width='170' height='170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23896446' opacity='.08' filter='url(%23grain)' d='M0 0H170V170H0z'/%3E%3C/svg%3E");
+  overflow: clip;
+  text-align: center;
+  color: var(--plum);
+  background: var(--cream);
+  overflow-wrap: anywhere;
+}
+.journey section {
+  padding: clamp(78px, 8.5vw, 148px) 6%;
+}
+.journey h2 {
+  font-size: clamp(3.2rem, 6.8vw, 7rem);
+  line-height: 1;
+  margin: 20px auto 24px;
+  letter-spacing: -0.05em;
+}
+.journey em {
+  font: 400 1.09em/1 var(--script);
+  letter-spacing: 0;
+  color: #895722;
+  white-space: nowrap;
+}
+.journey p {
+  max-width: 42ch;
+  font-size: clamp(1rem, 1.25vw, 1.19rem);
+  line-height: 1.6;
+  margin-inline: auto;
+  text-wrap: pretty;
+}
+.journey .btn {
+  margin-top: 32px;
+  gap: 16px;
+}
+.journey .btn svg {
+  width: 17px;
+  height: 17px;
+}
+.journey .eyebrow {
+  color: #775223;
+}
+.journey .under {
+  font-size: 0.94rem;
+  gap: 5px;
+}
+#wishing {
+  background: var(--grain), var(--cream);
+  padding-bottom: clamp(46px, 6vw, 102px);
+}
+#wishing h2 {
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  margin-bottom: clamp(40px, 5.5vw, 85px);
+  line-height: 1.08;
+  max-width: 18ch;
+}
+.wishing {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 16px);
+  padding-block: 10px 26px;
+}
+.wishing img {
+  aspect-ratio: 0.88;
+}
+.wishing button {
+  box-shadow:
+    0 5px 10px #462e2814,
+    0 1px 2px #462e2820;
+  font-size: clamp(0.85rem, 1.07vw, 1rem);
+}
+.wishing button:first-child {
+  rotate: -7deg;
+  top: 9%;
+}
+.wishing button:nth-child(2) {
+  rotate: -4deg;
+}
+.wishing button:nth-child(3) {
+  rotate: -1.5deg;
+  top: -5%;
+}
+.wishing button:nth-child(4) {
+  rotate: 2deg;
+  top: -5%;
+}
+.wishing button:nth-child(5) {
+  rotate: 4deg;
+}
+.wishing button:last-child {
+  rotate: 7deg;
+  top: 9%;
+}
+.forYou {
+  max-width: 630px;
+  margin: 32px auto 0;
+}
+.forYou h3 {
+  font-size: clamp(1.6rem, 2.6vw, 2.12rem);
+  line-height: 1.16;
+}
+.forYou .actions {
+  margin-top: 15px;
+  gap: 0 24px;
+}
+.keepReading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95rem;
+  min-height: 44px;
+  margin-top: 38px;
+  color: #685646;
+}
+.keepReading:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.spread {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.14fr 1fr;
+  gap: 10%;
+  text-align: left;
+}
+.chapter .eyebrow {
+  justify-content: flex-start;
+}
+.chapter p {
+  margin: 0;
+}
+.chapter .under {
+  display: flex;
+  width: fit-content;
+  margin-top: 10px;
+  scroll-margin-top: 38vh;
+}
+#stories {
+  background: var(--grain), #f6e2e2;
+  position: relative;
+}
+#stories::before,
+#dream::before {
+  content: "";
+  position: absolute;
+  inset: -9px 0 auto;
+  height: 12px;
+  background: inherit;
+  clip-path: polygon(
+    0 40%,
+    4% 20%,
+    6% 45%,
+    10% 37%,
+    15% 70%,
+    21% 28%,
+    24% 52%,
+    29% 39%,
+    34% 60%,
+    44% 21%,
+    49% 45%,
+    51% 30%,
+    55% 20%,
+    58% 55%,
+    61% 70%,
+    70% 40%,
+    75% 63%,
+    82% 48%,
+    85% 20%,
+    95% 54%,
+    100% 30%,
+    100% 100%,
+    0 100%
+  );
+}
+#stories h2,
+#dream h2 {
+  font-size: clamp(3.4rem, 7.55vw, 8rem);
+}
+#stories h2 em,
+#dream h2 em {
+  display: block;
+  font-size: 1.12em;
+  margin: -0.13em 0 0 0.72em;
+  width: fit-content;
+  transform: rotate(-6deg);
+}
+#stories h2 em {
+  color: #963f59;
+}
+.prints,
+.montage {
+  position: relative;
+  display: block;
+  aspect-ratio: 1.11;
+}
+.prints > img,
+.prints figure {
+  position: absolute;
+  width: 66%;
+  padding: 2.2%;
+  background: #fffdf8;
+  box-shadow:
+    0 14px 30px #512d3321,
+    0 2px 5px #512d3317;
+  left: 1%;
+  top: 1%;
+  rotate: -11deg;
+}
+.prints figure {
+  left: 37%;
+  top: 18%;
+  rotate: 7deg;
+  transition: transform 0.3s;
+}
+.prints figcaption {
+  font: 400 clamp(1.8rem, 3.1vw, 3.3rem)/1.1 var(--script);
+  text-align: center;
+  margin: 0.26em auto 0.03em;
+}
+.prints figure::before,
+.montage::before {
+  content: "";
+  position: absolute;
+  height: 9%;
+  width: 37%;
+  top: -4%;
+  left: 32%;
+  rotate: -6deg;
+  background: var(--grain), #dabe91aa;
+  z-index: 1;
+}
+.prints svg {
+  position: absolute;
+  bottom: 7%;
+  left: 8%;
+  width: 24%;
+  color: #963f59;
+}
+#dream {
+  background: var(--grain), #eee8f4;
+  position: relative;
+}
+#dream .spread {
+  grid-template-columns: 1fr 1.14fr;
+}
+#dream h2 em {
+  color: #684984;
+}
+.montage {
+  background: var(--grain), #fffdf7;
+  box-shadow:
+    0 10px 36px #4229541a,
+    0 2px 4px #42295422;
+  rotate: 3deg;
+  aspect-ratio: 1.24;
+  padding: 3%;
+  display: grid;
+  gap: 2%;
+  grid-template-columns: 58% 40%;
+  grid-template-rows: 52% 46%;
+}
+.montage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 0;
+}
+.montage::before {
+  background-color: #d6badcbd;
+}
+.montage span {
+  background: var(--grain), #fff7df;
+  position: absolute;
+  left: 29%;
+  top: 42%;
+  rotate: -10deg;
+  padding: 0.25em 0.5em 0.08em;
+  font: 400 clamp(min(8vw, 2.1rem), 4.4vw, 4.8rem)/1.1 var(--script);
+  box-shadow: 0 2px 4px #36213e30;
+}
+.invitations {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4%;
+  border-top: 1px solid #51336136;
+  padding-top: clamp(25px, 3vw, 50px);
+  margin-top: clamp(60px, 6vw, 95px);
+}
+.invitations a {
+  display: flex;
+  gap: clamp(12px, 1.15vw, 20px);
+  align-items: center;
+  text-align: left;
+  line-height: 1.25;
+}
+.invitations span {
+  color: #6a576f;
+  font-size: 0.88rem;
+}
+.invitations h3 {
+  font-size: clamp(1.44rem, 2.05vw, 1.94rem);
+  margin-top: 5px;
+}
+.invitations img {
+  width: 23%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  rotate: -4deg;
+  padding: 4px;
+  background: #fffef9;
+  box-shadow: 0 3px 6px #49305719;
+}
+.invitations a:nth-child(2) img {
+  rotate: 4deg;
+}
+.invitations svg {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: #654177;
+}
+.invitations a:hover h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+/* A short trip through the existing collection. */
+#traditions {
+  background: var(--grain), var(--cream);
+  padding-bottom: clamp(105px, 12vw, 200px);
+}
+.postcards {
+  display: flex;
+  gap: 6%;
+  justify-content: center;
+  margin: clamp(42px, 5vw, 78px) auto 16px;
+}
+.postcards li {
+  flex: 1;
+  min-width: 0;
+}
+.postcards h3 {
+  font-size: clamp(1.6rem, 2.95vw, 2.85rem);
+  margin: 30px 0 12px;
+}
+.postcards p {
+  font-size: clamp(0.96rem, 1.1vw, 1.08rem);
+  max-width: 31ch;
+}
+.stamp {
+  --tilt: -7deg;
+  rotate: var(--tilt);
+  position: relative;
+  width: clamp(112px, 12vw, 185px);
+  aspect-ratio: 0.86;
+  padding: min(1.2vw, 18px) 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin: auto;
+  font-size: clamp(0.7rem, 0.95vw, 1rem);
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background-image: var(--grain);
+  mask:
+    radial-gradient(circle at 0 50%, transparent 3px, #000 3.5px) left / 51%
+      12px repeat-y,
+    radial-gradient(circle at 100% 50%, transparent 3px, #000 3.5px) right / 51%
+      12px repeat-y;
+}
+.stamp::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid;
+  opacity: 0.5;
+}
+.stamp span {
+  width: 69%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  margin-bottom: 4%;
+}
+.stamp picture {
+  display: contents;
+}
+.stamp img {
+  width: 400%;
+  height: 400%;
+  max-width: none;
+}
+.postcards li:nth-child(2) .stamp {
+  --tilt: 4deg;
+}
+.postcards li:nth-child(3) .stamp {
+  --tilt: -4deg;
+}
+.postcards li:nth-child(2) .stamp span {
+  rotate: 25deg;
+}
+#play,
+#celebrate {
+  --sky: #19112f;
+  position: relative;
+  isolation: isolate;
+  background: var(--sky);
+  color: var(--cream);
+}
+#play::before,
+#play::after,
+#celebrate::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+#play::before {
+  inset: -5vw -10% auto;
+  height: 10vw;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  border-top: 2px solid #d2a467;
+  background: var(--sky);
+}
+#play::after {
+  background: url("/sky.webp") 35% top / max(155%, 2100px) auto no-repeat;
+  opacity: 0.43;
+  mask-image: linear-gradient(
+    transparent,
+    black 30%,
+    black 60%,
+    transparent 94%
+  );
+}
+#play {
+  padding-top: clamp(60px, 6vw, 100px);
+}
+#play h2 {
+  margin-top: 0;
+}
+#play em,
+#celebrate em,
+#celebrate .eyebrow {
+  color: var(--champagne);
+}
+.tarot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  margin: clamp(50px, 6vw, 94px) auto 24px;
+  max-width: 780px;
+}
+.tarot a {
+  position: relative;
+  width: 28%;
+  aspect-ratio: 0.64;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  padding: 2% 1.4%;
+  background: var(--grain), #312351;
+  color: var(--champagne);
+  border: 1px solid;
+  border-radius: 8px;
+  box-shadow: 0 12px 26px #0f0a2655;
+  transition: transform 0.32s;
+}
+.tarot a::before,
+.tarot a::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid #f0d5a0bf;
+  pointer-events: none;
+  border-radius: 4px;
+}
+.tarot a::after {
+  inset: 10px;
+  opacity: 0.55;
+  border-radius: 32% / 19%;
+}
+.tarot a:first-child {
+  rotate: -10deg;
+  translate: 0 9%;
+}
+.tarot a:nth-child(2) {
+  background-color: #542c54;
+}
+.tarot a:last-child {
+  rotate: 10deg;
+  translate: 0 9%;
+  background-color: #24335a;
+}
+.tarot .emblem {
+  width: 64%;
+}
+.tarot strong {
+  color: #fff8ee;
+  font: 550 clamp(1.5rem, 2.4vw, 2.05rem)/1.03 var(--serif);
+  text-wrap: balance;
+  max-width: 94%;
+}
+.tarot a:focus-visible {
+  transform: translateY(-8px);
+}
+@media (hover: hover) {
+  .tarot a:hover {
+    transform: translateY(-12px);
+  }
+  .montage:hover,
+  .prints:hover figure {
+    transform: translateY(-5px);
+  }
+}
+#celebrate {
+  min-height: 86svh;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  padding-bottom: clamp(128px, 13vw, 248px);
+}
+#celebrate::before {
+  background:
+    linear-gradient(var(--sky), transparent 48%),
+    url("/sky.webp") center bottom / cover;
+}
+#celebrate .digits {
+  font: 500 clamp(2.7rem, 7vw, 6.75rem)/1 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  margin: clamp(26px, 3vw, 44px) auto 12px;
+}
+#celebrate .digits div {
+  width: clamp(72px, 12vw, 185px);
+}
+#celebrate .digits small {
+  color: var(--champagne);
+  letter-spacing: 0.18em;
+}
+#celebrate .digits div + div:before {
+  color: var(--champagne);
+  font-size: 0.48em;
+  top: 0.42em;
+}
+.shell:has(.journey) footer {
+  color: #fff6e6;
+  background: #19112f;
+  border-color: #fff2;
+}
+.shell:has(.journey) footer button:hover {
+  color: #f6d69c;
+}
+@media (max-width: 1000px) {
+  .wishing {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 640px;
+    gap: 20px;
+  }
+  .wishing img {
+    aspect-ratio: 1.5;
+  }
+  .wishing button:nth-child(n) {
+    top: 0;
+    rotate: 2deg;
+  }
+  .wishing button:nth-child(odd) {
+    rotate: -3deg;
+  }
+  .invitations {
+    gap: 2%;
+  }
+  .invitations span {
+    font-size: 0.77rem;
+  }
+  .invitations img {
+    width: 22%;
+  }
+}
+@media (max-width: 760px) {
+  .journey section {
+    padding: 70px 6%;
+  }
+  .journey h2 {
+    font-size: clamp(2.8rem, 10.5vw, 4.1rem);
+    margin: 14px auto 18px;
+  }
+  .journey .eyebrow {
+    font-size: 0.72rem;
+    gap: 10px;
+  }
+  .journey .eyebrow b {
+    width: 9vw;
+  }
+  #wishing h2 {
+    font-size: clamp(2rem, 8.7vw, 3.5rem);
+    max-width: 17ch;
+  }
+  .journey .wishing {
+    gap: 12px;
+    padding: 0;
+  }
+  .wishing button {
+    padding: 5px;
+  }
+  .wishing span {
+    padding-block: 9px 5px;
+  }
+  .keepReading {
+    margin-top: 24px;
+    font-size: 0.88rem;
+  }
+  .spread,
+  #dream .spread {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    max-width: 510px;
+  }
+  .prints {
+    width: 86%;
+    max-width: 400px;
+    margin: auto;
+  }
+  .chapter {
+    text-align: center;
+  }
+  .chapter .eyebrow {
+    justify-content: center;
+  }
+  .chapter .under {
+    margin: 10px auto 0;
+  }
+  .chapter p {
+    margin: auto;
+  }
+  #stories h2,
+  #dream h2 {
+    font-size: clamp(2.5rem, 11.8vw, 4.5rem);
+  }
+  #stories h2 em,
+  #dream h2 em {
+    display: inline-block;
+    margin: 0;
+    line-height: 1.15;
+  }
+  .journey .btn {
+    margin-top: 24px;
+    gap: 10px;
+  }
+  #dream .spread {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  #dream .chapter {
+    display: contents;
+  }
+  #dream .chapter .btn {
+    order: 2;
+  }
+  #dream .chapter h2 {
+    width: 100%;
+    text-align: center;
+  }
+  #dream .chapter p {
+    text-align: center;
+  }
+  .montage {
+    width: 90%;
+    max-width: 395px;
+    margin: 36px auto 16px;
+  }
+  .invitations {
+    grid-template-columns: 1fr;
+    gap: 0;
+    max-width: 440px;
+    margin: 38px auto 0;
+    padding: 0;
+  }
+  .invitations a {
+    padding: 16px 0;
+    gap: 18px;
+    border-bottom: 1px solid #51336136;
+  }
+  .invitations img {
+    width: 18%;
+    max-width: 64px;
+  }
+  .invitations span {
+    font-size: 0.84rem;
+  }
+  .invitations h3 {
+    font-size: 1.55rem;
+    margin-top: 3px;
+  }
+  .postcards {
+    display: grid;
+    gap: 35px;
+    max-width: 455px;
+    margin-top: 38px;
+  }
+  .postcards li {
+    display: flex;
+    align-items: center;
+    gap: 7%;
+    text-align: left;
+  }
+  .postcards li:nth-child(even) {
+    flex-direction: row-reverse;
+  }
+  .stamp {
+    width: 27%;
+    min-width: 83px;
+    flex-shrink: 0;
+    font-size: clamp(0.55rem, 2.6vw, 0.73rem);
+    letter-spacing: 0.08em;
+  }
+  .stamp::after {
+    inset: 6px;
+  }
+  .postcards h3 {
+    font-size: clamp(1.65rem, 7vw, 2rem);
+    margin: 0 0 7px;
+  }
+  .postcards p {
+    font-size: 0.94rem;
+    line-height: 1.43;
+    margin: 0;
+  }
+  .tarot {
+    gap: 2%;
+  }
+  .tarot a {
+    width: 31%;
+    aspect-ratio: 0.57;
+  }
+  .tarot a:first-child {
+    rotate: -6deg;
+  }
+  .tarot a:last-child {
+    rotate: 6deg;
+  }
+  .tarot a::before {
+    inset: 4px;
+  }
+  .tarot a::after {
+    inset: 7px;
+  }
+  .tarot strong {
+    font-size: clamp(1rem, 4.6vw, 1.65rem);
+    padding: 0 3%;
+    max-width: 100%;
+  }
+  .tarot span {
+    font-size: 0.8rem;
+  }
+  #play {
+    padding-bottom: 52px;
+  }
+  #celebrate {
+    min-height: 78svh;
+  }
+  #celebrate h2 {
+    max-width: 10ch;
+    font-size: clamp(3rem, 12vw, 5rem);
+  }
+  #celebrate .digits {
+    font-size: clamp(2rem, 11vw, 4rem);
+  }
+  #celebrate .digits div {
+    width: 21.5vw;
+  }
+  #celebrate .digits small {
+    letter-spacing: 0.04em;
+    font-size: clamp(0.57rem, 2.6vw, 0.76rem);
+  }
+}
+@media (max-width: 540px) {
+  .journey .wishing {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 12px;
+    max-width: 380px;
+  }
+  .journey .wishing img {
+    aspect-ratio: 1.85;
+  }
+  .journey .wishing span {
+    font-size: clamp(0.8rem, 3.55vw, 0.95rem);
+    padding: 10px 0 6px;
+  }
+  .journey .wishing button:nth-child(3n) {
+    rotate: -1deg;
+  }
+  .journey .wishing button:nth-child(3n + 1) {
+    rotate: 1deg;
+  }
+  .journey .wishing button:first-child {
+    rotate: -3deg;
+  }
+  .journey .wishing button:last-child {
+    rotate: 3deg;
+  }
+}
+@media (max-width: 360px) {
+  .tarot a {
+    width: 32%;
+    padding-inline: 3px;
+  }
+  .tarot strong {
+    font-size: clamp(0.86rem, 4.5vw, 1rem);
+  }
+  .tarot a::after {
+    display: none;
+  }
+  .journey .btn {
+    padding-inline: 14px;
+    font-size: 0.88rem;
+  }
+  .prints figcaption {
+    font-size: 1.4rem;
+  }
+  .invitations h3 {
+    font-size: 1.36rem;
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "hello-2027",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "icons": "node scripts/generate-icons.mjs",
+    "lint": "eslint .",
+    "check": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "latest",
+    "@fontsource-variable/dm-sans": "latest",
+    "@fontsource-variable/space-grotesk": "latest",
+    "@fontsource/pinyon-script": "latest",
+    "idb-keyval": "^6",
+    "jspdf": "latest",
+    "lucide-react": "latest",
+    "next": "^16.4.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "^16.4.3",
+    "playwright-core": "latest",
+    "prettier": "^3",
+    "sharp": "latest",
+    "tailwindcss": "^4",
+    "typescript": "^5.9"
+  }
+}

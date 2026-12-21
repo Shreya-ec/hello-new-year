@@ -1,0 +1,75 @@
+"use client";
+import Link from "next/link";
+import { Sparkles, Compass } from "lucide-react";
+import { useClock, Clock } from "./Clock";
+import PageTurn from "./PageTurn";
+
+function Year({
+  night = false,
+  split = false,
+}: {
+  night?: boolean;
+  split?: boolean;
+}) {
+  return (
+    <h1 aria-label={night || split ? "Hello 2027" : "Goodbye 2026"}>
+      <span className="salute">{night || split ? "Hello" : "Goodbye"}</span>
+      <b className="firstPair">20</b>
+      {!split && <b className="lastPair">{night ? "27" : "26"}</b>}
+    </h1>
+  );
+}
+function NewYear() {
+  const clock = useClock();
+  return (
+    <div className="intro">
+      <Year night />
+      <div className="heroCopy">
+        <h2>
+          <span>A new year.</span> <br />
+          <em>A thousand possibilities.</em>
+        </h2>
+        <p className="heroLead">
+          Your little corner of the internet to dream, reflect and celebrate.
+        </p>
+        <div className="actions">
+          <Link prefetch={false} className="btn" href="#wishing">
+            <Compass />
+            Explore the experience
+          </Link>
+          <Link
+            prefetch={false}
+            className="btn alt"
+            href="/create/vision-board"
+          >
+            <Sparkles />
+            Create my 2027 vision
+          </Link>
+        </div>
+        <div className="count">
+          {!clock.done && (
+            <div className="eyebrow">
+              <b />
+              Countdown to 2027
+              <b />
+            </div>
+          )}
+          <Clock clock={clock} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Hero() {
+  return (
+    <PageTurn
+      front={(split) => (
+        <div className="intro">
+          <Year split={split} />
+        </div>
+      )}
+      back={<NewYear />}
+    />
+  );
+}

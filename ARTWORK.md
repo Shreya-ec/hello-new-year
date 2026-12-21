@@ -1,0 +1,30 @@
+# Artwork
+
+## Annual favicon
+
+Keep the folded H and four-point star unchanged across annual editions. The hand-drawn vector in `public/favicon.svg` is the master. Run `npm run icons` to regenerate its PNG, ICO and Apple touch variants. Commit the generated files with the master. The shared metadata in `app/layout.tsx` applies to every route.
+
+## Photography
+
+The built-in imagegen tool created the artwork. The hero uses an optimised WebP photograph and a separate inline SVG paper fold. The six square photographs are cropped from a generated contact sheet. All artwork ships locally. No stock image service or user upload is required.
+
+## public/tree.webp
+
+Vertical 2:3 high-end editorial photograph to fill the LEFT margin of a warm ivory website. Extreme close crop of the RIGHT SIDE of a real, lush, luxurious indoor Christmas fir tree, branches entering from beyond the left edge, from top to bottom. Tree fills the left 45% at top and 75% at bottom, right side fades seamlessly into a plain, luminous warm white ivory background (#fcf9f2) with subtle golden bokeh. Beautifully lit soft dark olive evergreen needles with many glowing warm tiny fairy lights, a few exquisite large pale champagne gold ribbed glass ball ornaments, a glitter gold bauble, delicate ivory pearl ornaments staggered down the tree. A very photogenic gold ornament centrally placed among the branches. Photographic, tactile, dreamy shallow depth of field, soft bokeh circles, mixture of soft focus and crisp detail on the main ornament and nearby needles. Expensive understated holiday decor catalog, soft morning sunlight, bright highlights. No red, no presents, no text or frame, no room or floor, no top of tree visible.
+
+## public/sky.webp
+
+A luminous dreamy cinematic panoramic landscape painting of a dark luxurious midnight indigo purple night sky, thousands of tiny sparkling stars and a fine cloudy diagonal milky way of lilac stardust. Dramatic ethereal dimensional fluffy soft billowing lavender violet clouds along the bottom 20% of the frame lit by faint golden light along the edges. A slender bright pale gold crescent moon in the top right quadrant. Center mostly plain very dark midnight purple for text. Atmospheric, intricate, fine art, beautiful, sophisticated. No buildings, no people, no text. Wide 16:9.
+
+## public/muse0.webp through public/muse5.webp
+
+A contact sheet of exactly SIX beautiful editorial photographs full bleed joined edge to edge in an exact grid, THREE equal columns and TWO equal rows. Overall landscape 3:2 image, each photo square. Zero gutters, zero margins, no text anywhere. Cohesive dreamy analog film aesthetic with creamy whites, dusty rose, lilac, golden hour. Top left: quiet morning white bed with a cup of coffee and book crumpled linen sunlight. Top middle: closeup lush pastel pink peonies in a market. Top right: chic light filled minimalist studio oak desk, laptop open, notebook, glass vase and olive sprig. Bottom left: idyllic Amalfi coast seen from a terrace with blue sea and steep colorful Italian village. Bottom middle: two hands romantically clasping against a pink gold sunset over ocean. Bottom right: dreamy pastel purple clouds and very small crescent moon in dusk sky. Beautiful natural photography in each image, no words.
+
+## Journey
+The image generation tool produced a square nine-photo sheet for the journey. The locally optimised cells are muse6 through muse14 (mountains, friends, painting, shoreline, instant camera, disco ball, fern, reading nook and letter).
+
+## New Year traditions
+
+The generated transparent cutouts in `public/traditions.webp` form a four-by-four sprite sheet. The posters use live, selectable text over pastel backgrounds. The supplied grape poster informed the numbered fruit, scattered arrangement and red typography. The collection follows [Brut’s ten traditions](https://www.brut.media/in/articles/india/society/from-12-grapes-to-empty-suitcases-10-new-year-traditions-around-the-world), with local sources for each story in `lib/traditions.ts`.
+
+The original 1254 × 1254 sheet remains the artwork source. Run `node scripts/tradition-images.mjs` after changing it. Commit the generated assets in `public/traditions/` with the sheet. Posters and story exports share lossless WebP crops, with fractional source coordinates retained in the canvas renderer. Small stamps use 512 px and 1024 px previews in AVIF with WebP fallback. The homepage loads the previews lazily. The first Explore poster requests its own artwork immediately.

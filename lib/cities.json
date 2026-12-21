@@ -1,0 +1,42 @@
+[
+  {
+    "city": "Sydney",
+    "zone": "Australia/Sydney"
+  },
+  {
+    "city": "Tokyo",
+    "zone": "Asia/Tokyo"
+  },
+  {
+    "city": "Bangkok",
+    "zone": "Asia/Bangkok"
+  },
+  {
+    "city": "Kolkata",
+    "zone": "Asia/Kolkata"
+  },
+  {
+    "city": "Mumbai",
+    "zone": "Asia/Kolkata"
+  },
+  {
+    "city": "Dubai",
+    "zone": "Asia/Dubai"
+  },
+  {
+    "city": "Paris",
+    "zone": "Europe/Paris"
+  },
+  {
+    "city": "London",
+    "zone": "Europe/London"
+  },
+  {
+    "city": "Rio de Janeiro",
+    "zone": "America/Sao_Paulo"
+  },
+  {
+    "city": "New York",
+    "zone": "America/New_York"
+  }
+]
