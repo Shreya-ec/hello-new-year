@@ -7,10 +7,17 @@ import "./globals.css";
 import "./journey.css";
 import "./shared.css";
 import { Frame } from "@/components/Frame";
-import { siteUrl } from "@/lib/site";
+import { publicSite } from "@/lib/site";
 
 export const metadata = {
-  metadataBase: siteUrl,
+  metadataBase: publicSite,
+  applicationName: "HELLO 2027",
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    other: process.env.BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
+      : undefined,
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
@@ -21,24 +28,6 @@ export const metadata = {
     apple: [
       { url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" },
     ],
-  },
-  title: {
-    default: "HELLO 2027 • A new year. A thousand possibilities.",
-    template: "%s • HELLO 2027",
-  },
-  description:
-    "Your little corner of the internet to dream, reflect and celebrate. Make a vision board, revisit 2026 and count down together.",
-  twitter: {
-    card: "summary_large_image",
-    title: "HELLO 2027",
-    images: ["/sky.webp"],
-  },
-  openGraph: {
-    images: [{ url: "/sky.webp", alt: "A crescent moon over violet clouds" }],
-    siteName: "HELLO 2027",
-    type: "website",
-    title: "HELLO 2027",
-    description: "A new year. A thousand possibilities.",
   },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {

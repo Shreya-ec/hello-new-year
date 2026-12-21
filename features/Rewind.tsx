@@ -284,250 +284,252 @@ function Rewind({ archiveFirst = false }: { archiveFirst?: boolean }) {
           Save &amp; return
         </button>
       </div>
-      {!loaded ? (
-        <Loading>Opening your book…</Loading>
-      ) : (
-        <div className={s.spread}>
-          <aside className={s.contents}>
-            <p className={s.kicker}>Chapters</p>
-            <div className={s.index}>
-              {chapters.map((c, i) => (
-                <button
-                  key={c.title}
-                  aria-current={
-                    mode === "book" && chapter === i ? "step" : undefined
-                  }
-                  onClick={() => turn(c.start)}
-                >
-                  <span>{c.numeral}</span>
-                  {c.title}
-                </button>
-              ))}
-            </div>
-            <select
-              aria-label="Choose a chapter"
-              className={s.select}
-              value={mode === "book" ? chapter : ""}
-              onChange={(e) => turn(chapters[Number(e.target.value)].start)}
-            >
-              <option value="" disabled>
-                Chapters
-              </option>
-              {chapters.map((c, i) => (
-                <option value={i} key={c.title}>
-                  {c.numeral} · {c.title}
-                </option>
-              ))}
-            </select>
-            <div className={s.extras}>
-              <Link href={activities.museum.href}>
-                <Images aria-hidden size={17} />
-                Memory Scrapbook
-                {photos.length ? " (" + photos.length + ")" : ""}
-              </Link>
-              {selected && (
-                <button onClick={() => show("archive")}>
-                  <BookOpen aria-hidden size={17} />
-                  Earlier notes
-                </button>
-              )}
+      <div className={s.spread} aria-busy={!loaded}>
+        <aside className={s.contents} inert={!loaded}>
+          <p className={s.kicker}>Chapters</p>
+          <div className={s.index}>
+            {chapters.map((c, i) => (
               <button
-                className={s.recapLink}
-                onClick={() => show(mode === "recap" ? "book" : "recap")}
+                key={c.title}
+                aria-current={
+                  mode === "book" && chapter === i ? "step" : undefined
+                }
+                onClick={() => turn(c.start)}
               >
-                <Stars aria-hidden size={18} />
-                {mode === "recap" ? "Edit memories" : "See my recap"}
+                <span>{c.numeral}</span>
+                {c.title}
               </button>
-            </div>
-          </aside>
-          <section className={s.leaf}>
-            {mode === "recap" ? (
-              <>
-                <h2 ref={heading} tabIndex={-1}>
-                  Your keepsake
-                </h2>
-                <Recap
-                  answers={answers}
-                  photos={photos}
-                  savePhotos={savePhotos}
-                  edit={() => show("book")}
-                />
-              </>
-            ) : mode === "archive" && selected ? (
-              <>
-                <h2 ref={heading} tabIndex={-1}>
-                  Earlier notes
-                </h2>
-                <p>
-                  From your original journal and recap. Changes here stay in the
-                  original copy.
-                </p>
-                <select
-                  aria-label="Saved entry"
-                  value={selected.id}
-                  onChange={(e) => chooseEntry(e.target.value)}
-                >
-                  {archive.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-                <textarea
-                  aria-label={selected.label}
-                  rows={6}
-                  value={selected.value}
-                  onChange={(e) => {
-                    chooseEntry(selected.id);
-                    if (!saved) save({ step, answers });
-                    selected.change(
-                      selected.values.map((v, i) =>
-                        i === selected.i ? e.target.value : v,
-                      ),
-                    );
-                  }}
-                />
-                <div className="actions justify-center">
-                  <button className="btn" onClick={() => show("book")}>
-                    Return to Rewind
-                  </button>
-                  {page.id !== "release" && selected.value.trim() && (
-                    <button
-                      className="under"
-                      onClick={() => {
-                        write(
-                          [answer, selected.value].filter(Boolean).join("\n"),
-                        );
-                        show("book");
-                      }}
-                    >
-                      Add to “{page.label}”
-                    </button>
-                  )}
+            ))}
+          </div>
+          <select
+            aria-label="Choose a chapter"
+            className={s.select}
+            value={mode === "book" ? chapter : ""}
+            onChange={(e) => turn(chapters[Number(e.target.value)].start)}
+          >
+            <option value="" disabled>
+              Chapters
+            </option>
+            {chapters.map((c, i) => (
+              <option value={i} key={c.title}>
+                {c.numeral} · {c.title}
+              </option>
+            ))}
+          </select>
+          <div className={s.extras}>
+            <Link href={activities.museum.href}>
+              <Images aria-hidden size={17} />
+              Memory Scrapbook
+              {photos.length ? " (" + photos.length + ")" : ""}
+            </Link>
+            {selected && (
+              <button onClick={() => show("archive")}>
+                <BookOpen aria-hidden size={17} />
+                Earlier notes
+              </button>
+            )}
+            <button
+              className={s.recapLink}
+              onClick={() => show(mode === "recap" ? "book" : "recap")}
+            >
+              <Stars aria-hidden size={18} />
+              {mode === "recap" ? "Edit memories" : "See my recap"}
+            </button>
+          </div>
+        </aside>
+        <section className={s.leaf}>
+          {!loaded ? (
+            <>
+              <h2>Your 2026 in six chapters</h2>
+              <p>
+                Revisit your favourite memories, the people who made them
+                special and the lessons you want to keep. Choose any chapter and
+                save your year in review as a picture or a PDF journal.
+              </p>
+              <Loading>Opening your book…</Loading>
+            </>
+          ) : mode === "recap" ? (
+            <>
+              <h2 ref={heading} tabIndex={-1}>
+                Your keepsake
+              </h2>
+              <Recap
+                answers={answers}
+                photos={photos}
+                savePhotos={savePhotos}
+                edit={() => show("book")}
+              />
+            </>
+          ) : mode === "archive" && selected ? (
+            <>
+              <h2 ref={heading} tabIndex={-1}>
+                Earlier notes
+              </h2>
+              <p>
+                From your original journal and recap. Changes here stay in the
+                original copy.
+              </p>
+              <select
+                aria-label="Saved entry"
+                value={selected.id}
+                onChange={(e) => chooseEntry(e.target.value)}
+              >
+                {archive.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+              <textarea
+                aria-label={selected.label}
+                rows={6}
+                value={selected.value}
+                onChange={(e) => {
+                  chooseEntry(selected.id);
+                  if (!saved) save({ step, answers });
+                  selected.change(
+                    selected.values.map((v, i) =>
+                      i === selected.i ? e.target.value : v,
+                    ),
+                  );
+                }}
+              />
+              <div className="actions justify-center">
+                <button className="btn" onClick={() => show("book")}>
+                  Return to Rewind
+                </button>
+                {page.id !== "release" && selected.value.trim() && (
                   <button
                     className="under"
-                    onClick={() =>
-                      pdf(
-                        "My 2026 reflection",
-                        archive
-                          .filter(
-                            (a) => a.key === selected.key && a.value.trim(),
-                          )
-                          .map((a) => [a.label, a.value]),
-                      )
-                    }
+                    onClick={() => {
+                      write(
+                        [answer, selected.value].filter(Boolean).join("\n"),
+                      );
+                      show("book");
+                    }}
                   >
-                    Download{" "}
-                    {selected.key === "journal" ? "journal" : "original recap"}{" "}
-                    PDF
+                    Add to “{page.label}”
                   </button>
+                )}
+                <button
+                  className="under"
+                  onClick={() =>
+                    pdf(
+                      "My 2026 reflection",
+                      archive
+                        .filter((a) => a.key === selected.key && a.value.trim())
+                        .map((a) => [a.label, a.value]),
+                    )
+                  }
+                >
+                  Download{" "}
+                  {selected.key === "journal" ? "journal" : "original recap"}{" "}
+                  PDF
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className={s.folio}>
+                <span className={s.kicker}>
+                  Chapter {current.numeral} · {current.title}
+                </span>
+                <span>
+                  {step - current.start + 1} /{" "}
+                  {(chapters[chapter + 1]?.start ?? pages.length) -
+                    current.start}
+                </span>
+              </div>
+              <h2 ref={heading} tabIndex={-1} aria-live="polite">
+                {page.question}
+              </h2>
+              {page.id === "release" ? (
+                <Release />
+              ) : (
+                <div key={page.id} className={s.prompt}>
+                  <Choices
+                    labels={page.choices}
+                    photos={page.photos}
+                    value={page.choices.indexOf(answer)}
+                    pick={(i) =>
+                      write(answer === page.choices[i] ? "" : page.choices[i])
+                    }
+                  />
+                  {chapter === 3 && thanks.some((v) => v.trim()) && (
+                    <select
+                      aria-label="Add from gratitude journal"
+                      className="mt-5"
+                      onChange={(e) => {
+                        const text = thanks[Number(e.target.value)];
+                        write([answer, text].filter(Boolean).join("\n"));
+                      }}
+                      value=""
+                    >
+                      <option value="" disabled>
+                        Add from my gratitude journal…
+                      </option>
+                      {thanks.map((v, i) =>
+                        v.trim() ? (
+                          <option key={i} value={i}>
+                            {v}
+                          </option>
+                        ) : null,
+                      )}
+                    </select>
+                  )}
+                  <textarea
+                    aria-label={page.question}
+                    rows={2}
+                    placeholder={
+                      page.id === "word"
+                        ? "Or choose your own word…"
+                        : "Or write it in your own words…"
+                    }
+                    value={answer}
+                    onChange={(e) => write(e.target.value)}
+                  />
                 </div>
-              </>
-            ) : (
-              <>
-                <div className={s.folio}>
-                  <span className={s.kicker}>
-                    Chapter {current.numeral} · {current.title}
-                  </span>
-                  <span>
-                    {step - current.start + 1} /{" "}
-                    {(chapters[chapter + 1]?.start ?? pages.length) -
-                      current.start}
-                  </span>
-                </div>
-                <h2 ref={heading} tabIndex={-1} aria-live="polite">
-                  {page.question}
-                </h2>
-                {page.id === "release" ? (
-                  <Release />
+              )}
+              <div className={s.controls}>
+                {step > 0 ? (
+                  <button onClick={() => turn(step - 1)}>
+                    <ArrowLeft size={16} aria-hidden />
+                    Back
+                  </button>
                 ) : (
-                  <div key={page.id} className={s.prompt}>
-                    <Choices
-                      labels={page.choices}
-                      photos={page.photos}
-                      value={page.choices.indexOf(answer)}
-                      pick={(i) =>
-                        write(answer === page.choices[i] ? "" : page.choices[i])
-                      }
-                    />
-                    {chapter === 3 && thanks.some((v) => v.trim()) && (
-                      <select
-                        aria-label="Add from gratitude journal"
-                        className="mt-5"
-                        onChange={(e) => {
-                          const text = thanks[Number(e.target.value)];
-                          write([answer, text].filter(Boolean).join("\n"));
-                        }}
-                        value=""
-                      >
-                        <option value="" disabled>
-                          Add from my gratitude journal…
-                        </option>
-                        {thanks.map((v, i) =>
-                          v.trim() ? (
-                            <option key={i} value={i}>
-                              {v}
-                            </option>
-                          ) : null,
-                        )}
-                      </select>
-                    )}
-                    <textarea
-                      aria-label={page.question}
-                      rows={2}
-                      placeholder={
-                        page.id === "word"
-                          ? "Or choose your own word…"
-                          : "Or write it in your own words…"
-                      }
-                      value={answer}
-                      onChange={(e) => write(e.target.value)}
-                    />
-                  </div>
-                )}
-                <div className={s.controls}>
-                  {step > 0 ? (
-                    <button onClick={() => turn(step - 1)}>
-                      <ArrowLeft size={16} aria-hidden />
-                      Back
-                    </button>
-                  ) : (
-                    <Link href="/reflect">
-                      <ArrowLeft size={16} aria-hidden />
-                      Back
-                    </Link>
-                  )}
-                  {!answer.trim() && (
-                    <button onClick={() => turn(step + 1)}>Skip</button>
-                  )}
-                  <button className="btn" onClick={() => turn(step + 1)}>
-                    {last ? "Reveal recap" : "Continue"}{" "}
-                    <ArrowRight aria-hidden />
-                  </button>
-                </div>
-                {chapter === 0 && (
-                  <p className={s.tip}>
-                    Choose a picture or write your own memory. Both are
-                    optional.
-                  </p>
-                )}
-                {chapter === 3 && (
-                  <Link className={s.hint} href={activities.thanks.href}>
-                    Open my gratitude journal{" "}
-                    <ArrowRight size={16} aria-hidden />
+                  <Link href="/reflect">
+                    <ArrowLeft size={16} aria-hidden />
+                    Back
                   </Link>
                 )}
-                {chapter === 4 && (
-                  <Link className={s.hint} href={activities.leave.href}>
-                    Make a separate “Leave It in 2026” card{" "}
-                    <ArrowRight size={16} aria-hidden />
-                  </Link>
+                {!answer.trim() && (
+                  <button onClick={() => turn(step + 1)}>Skip</button>
                 )}
-              </>
-            )}
-          </section>
-        </div>
-      )}
+                <button className="btn" onClick={() => turn(step + 1)}>
+                  {last ? "Reveal recap" : "Continue"}{" "}
+                  <ArrowRight aria-hidden />
+                </button>
+              </div>
+              {chapter === 0 && (
+                <p className={s.tip}>
+                  Choose a picture or write your own memory. Both are optional.
+                </p>
+              )}
+              {chapter === 3 && (
+                <Link className={s.hint} href={activities.thanks.href}>
+                  Open my gratitude journal <ArrowRight size={16} aria-hidden />
+                </Link>
+              )}
+              {chapter === 4 && (
+                <Link className={s.hint} href={activities.leave.href}>
+                  Make a separate “Leave It in 2026” card{" "}
+                  <ArrowRight size={16} aria-hidden />
+                </Link>
+              )}
+            </>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

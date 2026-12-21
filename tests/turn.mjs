@@ -54,12 +54,12 @@ for (const [width, height] of [
   assert.equal(await page.locator(".paper .lastPair").count(), desktop ? 0 : 1);
   assert.equal(await page.locator(".nextSheet .lastPair").textContent(), "27");
   assert.equal(
-    await page.getByRole("heading", { level: 1 }).getAttribute("aria-label"),
+    await page.getByRole("heading", { level: 1 }).textContent(),
     desktop ? "Hello 2027" : "Goodbye 2026",
   );
   const assertJoined = async (sheet, year) => {
     const [text, gap, baseline, centerX, centerY] = await page
-      .locator(sheet + " h1")
+      .locator(sheet + " .printedYear")
       .evaluate((heading) => {
         const [first, last] = heading.querySelectorAll("b");
         const left = first.getBoundingClientRect();
@@ -85,6 +85,15 @@ for (const [width, height] of [
       await page.locator(sheet + " .heroCopy > h2").isVisible(),
       year === "2027",
     );
+    // Compact screens reveal the supporting text after the printed year.
+    if (year === "2027" && touch) {
+      const lead = page.locator(sheet + " .heroLead");
+      assert.equal(
+        await lead.evaluate((el) => getComputedStyle(el).animationDelay),
+        "0.48s",
+      );
+      await lead.waitFor({ state: "visible", timeout: 2000 });
+    }
     assert.equal(
       await page.locator(sheet + " .heroCopy > p").isVisible(),
       year === "2027",
@@ -103,6 +112,7 @@ for (const [width, height] of [
   const checkCover = async (previous = false) => {
     assert.equal(await page.locator(".coverNav").isVisible(), false);
     assert.equal(await page.locator(".nextSheet .heroCopy").isVisible(), false);
+    assert.equal(await page.locator(".nextSheet .salute").isVisible(), touch);
     assert.equal(
       await page
         .locator(".paper .btn, .paper .count, .tree, .dust, .turnHint")
@@ -197,7 +207,7 @@ for (const [width, height] of [
   await checkCover();
   if (desktop) {
     const gap = await page
-      .locator(".night h1")
+      .locator(".night .printedYear")
       .evaluate(
         (h) =>
           h.lastElementChild.getBoundingClientRect().left -
@@ -264,7 +274,7 @@ for (const [width, height] of [
     await settled(100);
   }
   assert.equal(
-    await page.getByRole("heading", { level: 1 }).getAttribute("aria-label"),
+    await page.getByRole("heading", { level: 1 }).textContent(),
     "Hello 2027",
   );
   await input("Start", 0.98, 0.86);

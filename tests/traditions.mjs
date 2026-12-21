@@ -46,7 +46,10 @@ for (const [width, height, path] of [
       .waitFor();
     assert.equal(await gallery.getByRole("article").count(), 1);
     assert.equal(await control(t.country).getAttribute("aria-pressed"), "true");
-    assert.equal(await gallery.locator("h1").textContent(), t.country);
+    assert.equal(
+      await gallery.locator("h1").textContent(),
+      "New Year traditions in " + t.country,
+    );
     const card = gallery.getByRole("article");
     assert.equal(await card.locator("p").first().innerText(), t.story);
     assert((await card.locator("p").last().textContent()).includes(t.invite));

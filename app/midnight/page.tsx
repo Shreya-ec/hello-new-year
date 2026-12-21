@@ -1,9 +1,18 @@
 import { Midnight } from "@/features/midnight";
-export const metadata = {
-  title: "Midnight",
-  description:
-    "Count down in your own timezone or celebrate with a city around the world.",
-};
+import { pageSeo } from "@/lib/seo";
+
+const seo = pageSeo(
+  "/midnight",
+  "Live New Year Countdown to 2027",
+  "Count down to midnight in your time zone or choose a city around the world. Make a wish and share a personalised Happy New Year 2027 card.",
+);
+export const metadata = seo.metadata;
+
 export default function Page() {
-  return <Midnight />;
+  return (
+    <>
+      <Midnight />
+      {seo.schema}
+    </>
+  );
 }

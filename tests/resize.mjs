@@ -44,7 +44,7 @@ for (const [width, height] of sizes) {
   const result = await page.evaluate(() => {
     const rect = (selector) =>
       document.querySelector(selector).getBoundingClientRect();
-    const front = rect(".paper h1");
+    const front = rect(".paper .printedYear");
     const tip = document.querySelector(".gripFocus");
     const x = (parseFloat(tip.style.left) * innerWidth) / 100;
     const y = (parseFloat(tip.style.top) * innerHeight) / 100;
@@ -80,7 +80,7 @@ for (const [width, height] of sizes) {
   const layout = await page.evaluate(() => {
     const rect = (sel) =>
       document.querySelector(".centered " + sel).getBoundingClientRect();
-    const year = rect("h1"),
+    const year = rect(".printedYear"),
       actions = rect(".actions"),
       title = rect(".heroCopy > h2"),
       count = rect(".count"),

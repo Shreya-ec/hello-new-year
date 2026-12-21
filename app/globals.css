@@ -418,7 +418,7 @@ h3 {
   display: none;
 }
 .night .eyebrow,
-.night h1 .salute,
+.night .printedYear .salute,
 .night .mid svg,
 .night .btn.alt svg {
   color: #ffe4ab;
@@ -1112,7 +1112,7 @@ progress::-webkit-progress-value {
 .night nav a[aria-current] {
   color: #efd899;
 }
-.hero.night .intro h1 .salute {
+.hero.night .intro .printedYear .salute {
   color: #f6cf8b;
 }
 .hero.night {
@@ -1211,7 +1211,7 @@ header.coverNav {
   inset: 0;
   pointer-events: none;
 }
-.intro h1 {
+.intro .printedYear {
   position: absolute;
   font: 500 var(--year-size)/1 var(--serif);
   font-variant-numeric: lining-nums;
@@ -1219,7 +1219,7 @@ header.coverNav {
   width: 0;
   height: 0;
 }
-.book .intro h1,
+.book .intro .printedYear,
 .book .daytime {
   pointer-events: auto;
   touch-action: none;
@@ -1227,11 +1227,11 @@ header.coverNav {
   cursor: grab;
   -webkit-touch-callout: none;
 }
-.book .intro h1:active,
+.book .intro .printedYear:active,
 .book .daytime:active {
   cursor: grabbing;
 }
-.intro h1 b {
+.intro .printedYear b {
   position: absolute;
   top: -0.5em;
   font: inherit;
@@ -1688,10 +1688,10 @@ dialog {
 .book .hero {
   min-height: 100dvh;
 }
-.book .centered.paper h1 {
+.book .centered.paper .printedYear {
   top: calc(50% + 0.2em);
 }
-.book .centered h1 {
+.book .centered .printedYear {
   display: flex;
   width: max-content;
   height: 1em;
@@ -1699,17 +1699,17 @@ dialog {
   left: 50%;
   transform: translate(-50%, -50%);
 }
-.book .centered h1 b {
+.book .centered .printedYear b {
   position: static;
 }
-.book .centered h1 .salute {
+.book .centered .printedYear .salute {
   left: 50%;
   right: auto;
   bottom: 2.42em;
   font-size: 0.34em;
   transform: translateX(-50%) rotate(-5deg);
 }
-.book .centered.paper h1 .salute {
+.book .centered.paper .printedYear .salute {
   bottom: 2.71em;
 }
 .book .centered .heroCopy {
@@ -1879,25 +1879,25 @@ dialog {
   .book[data-cover="initial"] [data-paper="wide"] {
     display: block;
   }
-  .book[data-cover="initial"] .night h1 {
+  .book[data-cover="initial"] .night .printedYear {
     column-gap: 14vw;
   }
   /* Reserve the advance widths of the two printed pairs in Cormorant 500
    and the script greeting while the local font files are decoding. */
-  .book :is(.splitCover, .night) h1 .firstPair {
+  .book :is(.splitCover, .night) .printedYear .firstPair {
     width: 0.8374em;
   }
-  .book .night h1 .lastPair {
+  .book .night .printedYear .lastPair {
     width: 0.76532em;
   }
-  .book .splitCover h1 .salute {
+  .book .splitCover .printedYear .salute {
     width: 1.863em;
   }
 }
 .book[data-cover="wide"] {
   --separation: calc(7vw * var(--spread));
 }
-.book .splitCover h1 {
+.book .splitCover .printedYear {
   display: flex;
   height: 1em;
   width: max-content;
@@ -1914,10 +1914,10 @@ dialog {
   bottom: 2.42em;
   transform: translateX(-50%) rotate(-5deg);
 }
-.book[data-cover="wide"] .night h1 {
+.book[data-cover="wide"] .night .printedYear {
   column-gap: calc(2 * var(--separation));
 }
-.book[data-cover="wide"] .centered.paper h1 {
+.book[data-cover="wide"] .centered.paper .printedYear {
   column-gap: calc(2 * var(--separation));
   top: calc(50% + 0.2em * (1 - var(--spread)));
 }

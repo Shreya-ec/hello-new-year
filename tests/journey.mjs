@@ -154,7 +154,7 @@ if (process.env.GEOMETRY) {
         flap: document
           .querySelector('[fill="url(#paper-gold)"]')
           .getAttribute("d"),
-        title: rect(".paper h1"),
+        title: rect(".paper .printedYear"),
       };
     });
     assert.deepEqual(after, data);

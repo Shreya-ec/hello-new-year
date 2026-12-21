@@ -212,7 +212,10 @@ export default function Traditions({
               <TraditionGlobe country={story.country} />
             </div>
             <div className={styles.selectCountry}>
-              <h1>{story.country}</h1>
+              <h1>
+                <span className="sr-only">New Year traditions in </span>
+                {story.country}
+              </h1>
               <div className={styles.controls}>
                 <button
                   aria-label="Previous destination"

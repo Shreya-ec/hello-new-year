@@ -1,4 +1,5 @@
 "use client";
+import { preload } from "react-dom";
 import Link from "next/link";
 import { Sparkles, Compass } from "lucide-react";
 import { useClock, Clock } from "./Clock";
@@ -12,11 +13,11 @@ function Year({
   split?: boolean;
 }) {
   return (
-    <h1 aria-label={night || split ? "Hello 2027" : "Goodbye 2026"}>
+    <div className="printedYear" aria-hidden="true">
       <span className="salute">{night || split ? "Hello" : "Goodbye"}</span>
       <b className="firstPair">20</b>
       {!split && <b className="lastPair">{night ? "27" : "26"}</b>}
-    </h1>
+    </div>
   );
 }
 function NewYear() {
@@ -62,6 +63,7 @@ function NewYear() {
 }
 
 export default function Hero() {
+  preload("/sky.webp", { as: "image", fetchPriority: "high" });
   return (
     <PageTurn
       front={(split) => (

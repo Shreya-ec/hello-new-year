@@ -1,9 +1,18 @@
 import { Create } from "@/features/CreateStudio";
-export const metadata = {
-  description:
-    "Make a vision board, bucket list, letter or greeting, explore digital goodies and visit the Reset Lounge.",
-  title: "Create",
-};
+import { pageSeo } from "@/lib/seo";
+
+const seo = pageSeo(
+  "/create",
+  "Creative New Year Tools & Templates",
+  "Plan 2027 with a vision board, bucket list or letter to your future self. Design a New Year greeting, download a calendar or try a guided reset.",
+);
+export const metadata = seo.metadata;
+
 export default function Page() {
-  return <Create />;
+  return (
+    <>
+      <Create />
+      {seo.schema}
+    </>
+  );
 }

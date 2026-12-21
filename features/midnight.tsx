@@ -208,11 +208,15 @@ export function Midnight() {
               {done ? "A thousand possibilities" : "Countdown to 2027"}
               <i aria-hidden />
             </div>
-            <h1
-              key={done ? "hello" : "until"}
-              style={{ visibility: live ? "visible" : "hidden" }}
-            >
-              {done ? "Hello, 2027" : "Until midnight"}
+            <h1 key={done ? "hello" : "until"}>
+              {done ? (
+                "Hello, 2027"
+              ) : (
+                <>
+                  Until midnight
+                  <span className="sr-only"> – New Year countdown to 2027</span>
+                </>
+              )}
             </h1>
             {live ? (
               <Clock clock={clock} />

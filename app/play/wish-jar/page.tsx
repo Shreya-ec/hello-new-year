@@ -1,8 +1,18 @@
 import { Jar } from "@/features/play";
-export const metadata = {
-  description: "Write wishes for 2027 and open one at random.",
-  title: "Wish Jar",
-};
+import { pageSeo } from "@/lib/seo";
+
+const seo = pageSeo(
+  "/play/wish-jar",
+  "Make a Private New Year Wish Jar",
+  "Write down your wishes for 2027, save them in a private digital jar and draw one at random. Turn a favourite wish into a keepsake card.",
+);
+export const metadata = seo.metadata;
+
 export default function Page() {
-  return <Jar />;
+  return (
+    <>
+      <Jar />
+      {seo.schema}
+    </>
+  );
 }

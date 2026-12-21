@@ -120,7 +120,7 @@ export default function PageTurn({
       e.button !== 0 ||
       locked.current ||
       !(e.target as Element).closest(
-        ".pageGrip, .daytime, .intro h1, .returnGrip",
+        ".pageGrip, .daytime, .intro .printedYear, .returnGrip",
       )
     )
       return;
@@ -275,6 +275,14 @@ export default function PageTurn({
         turned ? "night" : p > 0 ? "turning" : p < 0 ? "previous" : "day"
       }
     >
+      {/* Read the two printed layers as one heading, even before layout is measured. */}
+      <h1 className="sr-only">
+        {layout === null
+          ? "Goodbye 2026, Hello 2027"
+          : turned || split
+            ? "Hello 2027"
+            : "Goodbye 2026"}
+      </h1>
       <div className="nextSheet" inert={!turned} aria-hidden={!turned}>
         <div className="hero night centered">
           {back}

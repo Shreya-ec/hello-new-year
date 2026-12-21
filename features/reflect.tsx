@@ -25,7 +25,7 @@ export function Gratitude() {
   return (
     <Sheet
       title={activities.thanks.label}
-      sub="Who or what made today a little kinder?"
+      sub="Who or what made today a little kinder? Save a dated note in your private gratitude journal."
       tone="rose"
     >
       <div className="panel stack journalEntry">

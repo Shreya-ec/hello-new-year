@@ -29,6 +29,10 @@ Open [localhost:3000](http://localhost:3000). You can also focus the fold with *
 
 **Check the code** · `npm run check && npm run lint && npm test`
 
-**Build for hosting** · Set `NEXT_PUBLIC_SITE_URL` to your HTTPS origin, run `npm run build` and serve `out/` from the site root with directory indexes enabled.
+## Search and launch
+
+Without `NEXT_PUBLIC_SITE_URL`, builds use `noindex`. For launch, set it to the public HTTPS origin in your build environment. Optional `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION` values are the HTML verification tokens.
+
+Run `npm run build`, then `node tests/seo.mjs` with the same environment and Chrome installed. Serve `out/` at the site root with directory indexes enabled. Once visitors can open it without signing in, submit `/sitemap.xml` to Google Search Console and Bing Webmaster Tools.
 
 [Design system](DESIGN-SYSTEM.md) · [Artwork](ARTWORK.md) · [Tradition sources](lib/traditions.ts) · [Browser tests](tests/)

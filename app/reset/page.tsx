@@ -1,8 +1,18 @@
 import { Reset } from "@/features/reset";
-export const metadata = {
-  description: "Plan your reset across six areas and keep a personal summary.",
-  title: "Reset Lounge",
-};
+import { pageSeo } from "@/lib/seo";
+
+const seo = pageSeo(
+  "/reset",
+  "New Year Reset Ideas for 2027",
+  "Find one small change for your mind, body, digital life, space, money or habits. Save your progress and download a personal reset plan.",
+);
+export const metadata = seo.metadata;
+
 export default function Page() {
-  return <Reset />;
+  return (
+    <>
+      <Reset />
+      {seo.schema}
+    </>
+  );
 }
