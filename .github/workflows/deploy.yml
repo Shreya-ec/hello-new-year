@@ -46,11 +46,15 @@ jobs:
         env:
           NEXT_PUBLIC_SITE_URL: https://hellonewyear.pages.dev
         run: node tests/seo.mjs .pages
+      # Artifact uploads ignore directories whose names start with a dot.
+      - name: Stage the verified public files
+        if: github.ref == 'refs/heads/2027'
+        run: mv .pages "$RUNNER_TEMP/public-site"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.ref == 'refs/heads/2027'
         with:
           name: public-site
-          path: .pages/
+          path: ${{ runner.temp }}/public-site/
           if-no-files-found: error
           retention-days: 1
 
