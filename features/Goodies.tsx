@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import { useSelection } from "@/components/ReturnPlace";
 import css from "./create.module.css";
 import { Sheet, Tabs } from "@/components/UI";
 import { output, cover, photo, serif, sans } from "@/lib/export";
@@ -24,7 +25,13 @@ function usePrint(
     let active = true;
     loaded(false);
     async function render() {
-      const img = await photo(source ? "/muse0.webp" : "/sky.webp");
+      const backgrounds: Record<number, string[]> = {
+        0: ["/sky.webp", "/muse0.webp"],
+        3: ["/muse164.webp", "/muse165.webp"],
+        5: ["/muse146.webp", "/muse166.webp"],
+      };
+      const background = backgrounds[index]?.[source];
+      const img = background ? await photo(background) : null;
       await Promise.all([
         document.fonts.load("600 80px " + serif),
         document.fonts.load("500 38px " + sans),
@@ -40,7 +47,7 @@ function usePrint(
       const ink = source ? "#522f24" : "#2e2247";
       c.fillStyle = source ? "#fff7ed" : "#f5effc";
       c.fillRect(0, 0, w, h);
-      if ([0, 3, 5].includes(index)) {
+      if (img) {
         cover(c, img, 0, 0, w, h);
         c.fillStyle = source ? "#24150b66" : "#15122c33";
         c.fillRect(0, 0, w, h);
@@ -164,8 +171,8 @@ export function MiniPrint({
   );
 }
 export function Goodies() {
-  const [index, pick] = useState(0),
-    [source, set] = useState(0),
+  const [index, pick] = useSelection("print", 0),
+    [source, set] = useSelection("palette", 0),
     ref = useRef<HTMLCanvasElement>(null),
     ready = usePrint(ref, index, source);
 

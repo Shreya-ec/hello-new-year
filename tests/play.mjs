@@ -51,7 +51,23 @@ try {
     await go("play/");
     await shot("play");
     await button("Spin for a surprise").press("Enter");
+    const outcome = p.locator("output strong");
+    await outcome.waitFor();
+    const picked = await p
+      .locator('main a[data-picked="true"]')
+      .getAttribute("href");
+    assert(
+      (await outcome.innerText()).includes(
+        await p.locator('main a[data-picked="true"] h2').innerText(),
+      ),
+    );
+    await p.waitForTimeout(1050);
+    assert.equal(p.url(), base + "play/");
     await p.waitForURL(/play\/(fortune|wish-jar|2027-era|party-games)\//);
+    assert.equal(
+      new URL(p.url()).pathname.replace(/\/$/, ""),
+      picked.replace(/\/$/, ""),
+    );
     await go("play/2027-era/");
     await shot("quiz");
     for (let i = 0; i < 5; i++) await click("Skip");
@@ -95,12 +111,30 @@ try {
     }
     await go("play/party-games/");
     await shot("party");
-    await click("New Year trivia");
-    await click("12");
+    assert.equal(await button("New Year trivia").count(), 0);
+    await click("Most likely to");
+    const firstAward = await p.locator(".result h2").innerText();
+    await p.locator("input").first().fill("Mia & Sam");
     await shot("round");
     await click("Next round");
-    await click("Restart");
-    await button("108").waitFor();
+    await click("Mia & Sam");
+    for (let i = 1; i < 8; i++)
+      await click(i === 7 ? "Finish round" : "Next round");
+    const awards = await label();
+    assert(
+      awards.includes(
+        firstAward.replace("Who is most likely to ", "").slice(0, -1),
+      ),
+    );
+    assert.equal(awards.match(/Mia & Sam/g).length, 2);
+    await click("Share");
+    await p.waitForFunction(
+      () => window.lastShare === "Hello-2027-most-likely-to.png",
+    );
+    await click("Play again");
+    for (let i = 0; i < 8; i++)
+      await click(i === 7 ? "Finish round" : "Next round");
+    assert.equal(await button("Share").count(), 0);
     await click("Other games");
     await click("2026 memory quiz");
     await p.locator("textarea").fill("Soup");
@@ -117,11 +151,24 @@ try {
     await p.getByText("4 out of 5").waitFor();
     await click("Other games");
     await click("Would you rather");
+    await p.locator(".chip").first().click();
+    await click("Undo last vote");
+    await shot("rather");
     for (let i = 0; i < 6; i++) {
       for (const option of await p.locator(".chip").all()) await option.click();
       await click(i === 5 ? "Finish round" : "Next round");
     }
     assert.equal((await label()).match(/Split vote/g).length, 6);
+    await shot("results");
+    const [download] = await Promise.all([
+      p.waitForEvent("download"),
+      click("Download PNG"),
+    ]);
+    const image = sharp(await download.path());
+    const { width: w, height: h } = await image.metadata();
+    assert.deepEqual([w, h], [1080, 1920]);
+    if (process.env.SHOTS)
+      await image.resize(450).toFile(process.env.SHOTS + "/poll.png");
     await go("");
     await button("Turn the page to the midnight sky").press("Enter");
     await p.getByRole("link", { name: "Explore the experience" }).click();

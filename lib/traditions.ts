@@ -6,8 +6,7 @@ export const traditions = [
     country: "Spain",
     title: "The Grape Theory",
     story:
-      "In Madrid, people eat twelve grapes for luck, one for each midnight chime.",
-    invite: "Set out a dozen. Which month needs a little extra luck?",
+      "At Madrid’s Puerta del Sol, twelve strokes of the clock set the pace. A grape with each chime is said to bring good luck for the year ahead.",
     source: "Spain.info",
     url: "https://www.spain.info/en/calendar/new-years-eve/",
     paper: "#fffee6",
@@ -18,8 +17,7 @@ export const traditions = [
     country: "Colombia",
     title: "Pack a Wish",
     story:
-      "At midnight, some Colombians walk around the block with a suitcase, dreaming of their next trip.",
-    invite: "Take a lap. Call out your dream destination.",
+      "The shortest trip of the year might be a lap around the block. In Colombia, some take a suitcase along at midnight in hopes of a year full of travel.",
     source: "Marca País Colombia",
     url: "https://colombia.co/cultura-colombiana/agueros-fin-de-ano-colombia",
     paper: "#ffe2ea",
@@ -30,8 +28,7 @@ export const traditions = [
     country: "Brazil",
     title: "Seven Waves",
     story:
-      "On Brazil’s coast, some revellers jump seven waves and wear white for peace.",
-    invite: "Landlocked? Wear white to your midnight toast.",
+      "On Brazil’s beaches, white is a wish for peace. At midnight, some revellers head into the surf to jump seven waves for luck.",
     source: "Visit Brasil",
     url: "https://www.visitbrasil.com/en/festivity/new-years-eve-in-brazil-celebrating-the-new-year-in-brazilian-style/",
     paper: "#ddf6fa",
@@ -42,8 +39,7 @@ export const traditions = [
     country: "Japan",
     title: "108 Chimes",
     story:
-      "For Joya no Kane, Buddhist temple bells ring 108 times, once for each earthly desire.",
-    invite: "Listen to a recording. What could you let go of?",
+      "At Buddhist temples across Japan, the year ends to the sound of Joya no Kane. Each of 108 bell strikes represents a worldly desire to let go.",
     source: "Japan National Tourism Organization",
     url: "https://www.japan.travel/en/au/news-blog/how-to-celebrate-new-year-like-a-tokyo-local-5-japanese-customs-not-to-miss/",
     paper: "#ece5ff",
@@ -54,8 +50,7 @@ export const traditions = [
     country: "Greece",
     title: "The Lucky Slice",
     story:
-      "A coin hidden in the Greek New Year cake, vasilopita, marks the lucky slice.",
-    invite: "Try a twist. Hide a gold star under one plate.",
+      "One slice of vasilopita comes with a surprise. A coin baked into this Greek New Year’s cake promises a lucky year to whoever finds it.",
     source: "Visit Greece",
     url: "https://www.visitgreece.gr/en/experiences/culture/archaeological-sites-monuments/st-basils-cake",
     paper: "#fff3d5",
@@ -65,8 +60,8 @@ export const traditions = [
   {
     country: "Denmark",
     title: "The Midnight Leap",
-    story: "Some Danes jump from a chair or sofa at midnight for good luck.",
-    invite: "Set a camera timer. Jump together from the floor on zero.",
+    story:
+      "Some Danes spend the last seconds of December standing on a chair or sofa. At midnight they leap into January, hoping for a lucky landing.",
     source: "VisitDenmark",
     url: "https://www.visitdenmark.com/denmark/inspiration/seasons/new-years-eve",
     paper: "#e2ebff",
@@ -77,8 +72,7 @@ export const traditions = [
     country: "Scotland",
     title: "First-Footing",
     story:
-      "In Scotland, the first visitor after midnight might bring shortbread for good luck.",
-    invite: "Find a friend who’s still up. Bring the biscuits.",
+      "In Scotland, the first person through the door after midnight is the first-footer. A gift of shortbread can bring the household good luck.",
     source: "VisitScotland",
     url: "https://www.visitscotland.com/things-to-do/events/christmas-winter-festivals/hogmanay",
     paper: "#fae5f3",
@@ -89,8 +83,7 @@ export const traditions = [
     country: "Italy",
     title: "Midnight Money",
     story:
-      "Some Italian families serve lentils at midnight as a wish for prosperity.",
-    invite: "Pass the bowl. What would you spend a little windfall on?",
+      "Tiny edible coins fill the plate at midnight. In Italy, the shape of lentils makes them a delicious wish for prosperity in the coming year.",
     source: "Italia.it",
     url: "https://www.italia.it/en/italy/things-to-do/new-year-traditions-in-italy",
     paper: "#e9f2d9",
@@ -101,8 +94,7 @@ export const traditions = [
     country: "Philippines",
     title: "Round for Luck",
     story:
-      "Many Filipino families display twelve kinds of round fruit for good fortune at Media Noche, the midnight feast.",
-    invite: "Ask each guest to bring a different one.",
+      "At Media Noche, the Filipino midnight feast, many families set out twelve kinds of fruit. The lucky detail they all share is their round shape.",
     source: "Department of Agriculture",
     url: "https://www.da.gov.ph/buy-local-fruits-for-new-years-celeb-urges-da-chief/",
     paper: "#fff0db",
@@ -113,8 +105,7 @@ export const traditions = [
     country: "Netherlands",
     title: "The Last Bite",
     story:
-      "The Dutch ring in the year with oliebollen, little balls of fried dough dusted with icing sugar.",
-    invite: "Share a warm batch. Who gets the last one?",
+      "Dutch winter stalls sell oliebollen, golden balls of fried dough often studded with raisins. A dusting of icing sugar finishes this New Year’s Eve treat.",
     source: "I amsterdam",
     url: "https://www.iamsterdam.com/en/see-and-do/restaurant-and-bars/dutch-winter-foods-to-eat-in-amsterdam",
     paper: "#f3e5ff",

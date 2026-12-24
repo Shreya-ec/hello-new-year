@@ -13,7 +13,7 @@ page.on("pageerror", (e) => errors.push(e.message));
 const link = (name) => page.getByRole("link", { name, exact: true });
 const button = (name) => page.getByRole("button", { name, exact: true });
 const nav = page.locator("#main-nav");
-const menu = ["Explore", "Reflect", "Create", "Play", "Midnight"];
+const menu = ["Reflect", "Create", "Explore", "Play", "Midnight"];
 const groups = {
   Reflect: {
     "Rewind 2026": "reflect/2026-wrapped",
@@ -56,18 +56,35 @@ try {
     ["wishing", "stories", "dream", "traditions", "play", "celebrate"],
   );
   await button("Turn the page to the midnight sky").press("Enter");
-  await button("Menu").click();
+  const enterJourney = async () => {
+    await page.locator("header").waitFor({ state: "hidden" });
+    await link("Explore the experience").click();
+    await page.locator('header[data-reading="wishing"]').waitFor();
+  };
+  await enterJourney();
   await checkMenu();
   await link("Reflect").click();
+  await page.locator('header[data-reading="stories"]').waitFor();
+  await page.locator("#play").evaluate((el) => el.scrollIntoView());
+  await page.locator('header[data-reading="play"]').waitFor();
+  await link("Reflect").click();
+  await page.locator('header[data-reading="stories"]').waitFor();
+  await page.locator("header .brand").click();
+  await page.waitForFunction(() => scrollY === 0);
+  await enterJourney();
+  await link("Reflect").click();
   for (const [section, group] of Object.entries(groups)) {
-    const parent = base + section.toLowerCase() + "/";
+    const anchor = { Reflect: "stories", Create: "dream", Play: "play" }[
+      section
+    ];
+    const parent = base + "#" + anchor;
     if (page.url() !== parent)
       await nav.getByText(section, { exact: true }).click();
     await page.waitForURL(parent);
     if (section === "Play") {
-      await page.locator("main h2").first().waitFor();
+      await page.locator("#play h3").first().waitFor();
       assert.deepEqual(
-        await page.locator("main h2").allTextContents(),
+        await page.locator("#play h3").allTextContents(),
         Object.keys(group),
       );
     }
@@ -89,21 +106,29 @@ try {
       assert.equal(await nav.locator("a[aria-current]").textContent(), section);
       if (name === "Rewind 2026") {
         await button("A trip").waitFor();
-        await page.goto(base + "reflect/year-end/");
+        const alias = await browser.newPage();
+        await alias.goto(base + "reflect/year-end/");
+        await alias.getByRole("button", { name: "A trip" }).waitFor();
+        assert.equal(await alias.locator("textarea").count(), 1);
+        await alias.close();
         await button("A trip").waitFor();
         assert.equal(await page.locator("textarea").count(), 1);
       }
-      await link("Back to " + section).click();
+      await page
+        .locator("header")
+        .getByRole("button", { name: "Back", exact: true })
+        .click();
       await page.waitForURL(parent);
+      await page.locator("header[data-reading=" + anchor + "]").waitFor();
     }
     console.log("PASS", section, "destinations and return links");
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await button("Menu").click();
   await checkMenu();
   await link("Explore").click();
-  await page.waitForURL(base + "explore/");
-  await button("Celebration Ideas").click();
+  await page.waitForURL(base + "#traditions");
+  await link("Celebration Ideas").click();
+  await page.waitForURL(base + "explore/#ideas");
   await button("Friends & parties").click();
   await page.waitForURL("**/#ideas-friends");
   await page.reload();
@@ -176,6 +201,15 @@ try {
   await checkMenu();
   assert.equal(await nav.locator("a[aria-current]").textContent(), "Create");
   await link("Midnight").click();
+  await page.waitForURL(base + "#celebrate");
+  await page.locator("header[data-reading=celebrate]").waitFor();
+  await button("Make a wish").click();
+  await page.getByRole("heading", { name: "My midnight wish" }).waitFor();
+  await button("Close").click();
+  await button("Celebration card").click();
+  await page.locator("#celebrate canvas").waitFor();
+  await button("Close").click();
+  await link("Enter Midnight").click();
   await page.waitForURL(base + "midnight/");
   await page.locator("select").waitFor();
   assert.deepEqual(errors, []);

@@ -12,8 +12,16 @@ import {
 } from "lucide-react";
 import { decorations, tileUrl, type Story } from "@/lib/traditionArt";
 import { download } from "@/lib/export";
-import TraditionGlobe from "./TraditionGlobe";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { exploreTabs } from "@/lib/navigation";
+import { useInView } from "./useInView";
 import { notice } from "@/lib/storage";
+
+const TraditionGlobe = dynamic(() => import("./TraditionGlobe"));
+const highlights = traditions.filter((story) =>
+  ["Spain", "Colombia", "Japan"].includes(story.country),
+);
 
 function Art({
   motif,
@@ -130,18 +138,24 @@ function CardActions({ story }: { story: Story }) {
 export default function Traditions({
   index,
   choose,
+  preview = false,
 }: {
+  preview?: boolean;
   index: number;
   choose: (n: number) => void;
 }) {
-  const story = traditions[index];
-  const strip = useRef<HTMLDivElement>(null);
+  const list = preview ? highlights : traditions;
+  const Heading = preview ? "h2" : "h1";
+  const Title = preview ? "h3" : "h2";
+  const [globe, visible] = useInView();
+  const story = list[index];
+  const strip = useRef<HTMLOListElement>(null);
   const drag = useRef<{ x: number; y: number; id: number } | null>(null);
-  const count = traditions.length;
+  const count = list.length;
   const move = (n: number) => choose((index + n + count) % count);
   useEffect(() => {
     const row = strip.current!;
-    const selected = row.children[index] as HTMLButtonElement;
+    const selected = row.children[index] as HTMLElement;
     function align() {
       const left =
         selected.offsetLeft + (selected.offsetWidth - row.clientWidth) / 2;
@@ -159,8 +173,10 @@ export default function Traditions({
 
   return (
     <section
+      id={preview ? "traditions" : undefined}
       className={styles.gallery}
-      aria-label="New Year traditions"
+      aria-label={preview ? "Explore" : "New Year traditions"}
+      tabIndex={preview ? -1 : undefined}
       aria-roledescription="carousel"
       onKeyDown={(e) => {
         if (e.altKey || e.metaKey || e.ctrlKey) return;
@@ -174,12 +190,22 @@ export default function Traditions({
               : (index + (e.key === "ArrowLeft" ? -1 : 1) + count) % count;
         choose(i);
         if (strip.current?.contains(e.target as Node))
-          (strip.current.children[i] as HTMLButtonElement).focus({
+          strip.current.children[i].querySelector("button")?.focus({
             preventScroll: true,
           });
       }}
     >
       <div className={styles.stage}>
+        {preview ? (
+          <div className="worldIntro">
+            <p className="chapterName">Explore</p>
+            <p>
+              Around the <em>world</em>
+            </p>
+          </div>
+        ) : (
+          <p className={styles.label}>New Year Around the World</p>
+        )}
         <div
           className={styles.spread}
           onPointerDown={(e) => {
@@ -208,14 +234,14 @@ export default function Traditions({
           }}
         >
           <div className={styles.compass}>
-            <div className={styles.globe}>
-              <TraditionGlobe country={story.country} />
+            <div ref={globe} className={styles.globe}>
+              {visible && <TraditionGlobe country={story.country} />}
             </div>
             <div className={styles.selectCountry}>
-              <h1>
+              <Heading>
                 <span className="sr-only">New Year traditions in </span>
                 {story.country}
-              </h1>
+              </Heading>
               <div className={styles.controls}>
                 <button
                   aria-label="Previous destination"
@@ -243,12 +269,8 @@ export default function Traditions({
                 <Art motif={story.motif} />
                 <div className={styles.copy}>
                   <span className="sr-only">{story.country}</span>
-                  <h2>{story.title}</h2>
+                  <Title>{story.title}</Title>
                   <p>{story.story}</p>
-                  <p className={styles.invite}>
-                    <span>Try it</span>
-                    {story.invite}
-                  </p>
                 </div>
                 <Art motif={story.motif} bottom />
               </article>
@@ -265,54 +287,85 @@ export default function Traditions({
             </a>
           </div>
         </div>
-        <div
-          className={styles.strip}
-          ref={strip}
-          role="group"
-          aria-label="Choose a country"
-        >
-          {traditions.map((t, i) => {
-            const tile = decorations(t.motif, false)[0].id;
-            return (
-              <button
-                key={t.country}
-                aria-pressed={i === index}
-                onClick={() => choose(i)}
-              >
-                <span
-                  className={styles.stamp}
-                  style={{ backgroundColor: t.paper }}
-                >
-                  <span
-                    style={{
-                      backgroundPosition:
-                        ((tile % 4) * 100) / 3 +
-                        "% " +
-                        (Math.floor(tile / 4) * 100) / 3 +
-                        "%",
-                    }}
-                  />
-                </span>
-                {t.country}
-              </button>
-            );
-          })}
+        <div role="group" aria-label="Choose a country">
+          <ol className={styles.strip} ref={strip}>
+            {list.map((t, i) => {
+              const tile = decorations(t.motif, false)[0].id;
+              return (
+                <li key={t.country}>
+                  <button aria-pressed={i === index} onClick={() => choose(i)}>
+                    <span
+                      className={styles.stamp + " stamp"}
+                      style={{ backgroundColor: t.paper }}
+                    >
+                      <picture>
+                        <source
+                          type="image/avif"
+                          srcSet="/traditions/stamps-512.avif"
+                        />
+                        <img
+                          loading="lazy"
+                          width="512"
+                          height="512"
+                          alt=""
+                          src="/traditions/stamps-512.webp"
+                          style={{
+                            transform:
+                              "translate(" +
+                              -25 * (tile % 4) +
+                              "%," +
+                              -25 * Math.floor(tile / 4) +
+                              "%)",
+                          }}
+                        />
+                      </picture>
+                    </span>
+                    {t.country}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
         </div>
+        {preview && (
+          <Link
+            prefetch={false}
+            className={"btn " + styles.more}
+            href={
+              exploreTabs[0].href +
+              (index ? "-" + story.country.toLowerCase() : "")
+            }
+          >
+            Explore all {traditions.length} traditions{" "}
+            <ArrowUpRight aria-hidden size={16} />
+          </Link>
+        )}
       </div>
+      {preview && (
+        <div className="exploreExtras">
+          {exploreTabs.slice(1).map((tab) => (
+            <Link prefetch={false} href={tab.href} key={tab.href}>
+              {tab.label} <ArrowUpRight size={18} aria-hidden />
+            </Link>
+          ))}
+        </div>
+      )}
       <p className={styles.credit}>
-        Inspired by{" "}
+        {preview ? null : "Inspired by "}
         <a href={collectionSource} target="_blank" rel="noreferrer">
-          Brut’s collection of New Year traditions
+          {preview
+            ? "Traditions via Brut"
+            : "Brut’s collection of New Year traditions"}
         </a>
-        . Globe outlines from{" "}
+        {preview ? " · " : ". Globe outlines from "}
         <a
           href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/"
           target="_blank"
           rel="noreferrer"
         >
-          Natural Earth
+          {preview ? "Globe via Natural Earth" : "Natural Earth"}
         </a>
-        .
+        {!preview && "."}
       </p>
     </section>
   );

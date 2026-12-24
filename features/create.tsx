@@ -23,7 +23,7 @@ const list = z.array(
     done: z.boolean(),
   }),
 );
-const covers = [3, 2, 7, 9, 14, 8, 6, 12];
+const covers = [101, 102, 103, 104, 105, 106, 107, 108];
 const seeds = [
   ["Ride a night train somewhere new", "Take a picnic to the coast"],
   ["Show someone my favourite project", "Shadow someone whose work I admire"],

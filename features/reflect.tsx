@@ -182,8 +182,8 @@ export function Museum() {
           {ready && !photos.length && (
             <div className="emptyAlbum">
               <div className="samplePrints" aria-hidden>
-                <img src="/muse7.webp" alt="" />
-                <img src="/muse10.webp" alt="" />
+                <img src="/muse4.webp" alt="" />
+                <img src="/muse5.webp" alt="" />
               </div>
               <div>
                 <h2>Which moment comes to mind first?</h2>

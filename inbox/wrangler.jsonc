@@ -1,0 +1,13 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "hellonewyear-inbox",
+  "pages_build_output_dir": "./static",
+  "compatibility_date": "2026-06-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hellonewyear-feedback",
+      "database_id": "da517cde-f174-4f8d-92e4-7dd39a74d034"
+    }
+  ]
+}

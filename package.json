@@ -3,12 +3,15 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --webpack",
+    "dev": "node scripts/serve.mjs --dev",
+    "preview": "node scripts/serve.mjs",
     "build": "next build --webpack",
     "icons": "node scripts/generate-icons.mjs",
     "lint": "eslint .",
     "check": "tsc --noEmit",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "build:pages": "NEXT_PUBLIC_SITE_URL=https://hellonewyear.pages.dev npm run build && node scripts/pages-build.mjs",
+    "inbox:pages": "node scripts/pages-inbox.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "latest",
@@ -34,6 +37,7 @@
     "prettier": "^3",
     "sharp": "latest",
     "tailwindcss": "^4",
-    "typescript": "^5.9"
+    "typescript": "^5.9",
+    "wrangler": "4.177.0"
   }
 }

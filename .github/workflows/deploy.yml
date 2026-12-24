@@ -1,0 +1,86 @@
+name: Check and publish HELLO
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Let a running release finish before starting the newest push on this branch.
+concurrency:
+  group: hello-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  WRANGLER_SEND_METRICS: 'false'
+  WRANGLER_HIDE_BANNER: 'true'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint
+      - run: npm test
+      - name: Test the inbox against an isolated database
+        run: node tests/inbox.mjs
+      - run: npm run build:pages
+      - name: Verify search metadata and routes
+        env:
+          NEXT_PUBLIC_SITE_URL: https://hellonewyear.pages.dev
+        run: node tests/seo.mjs .pages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref == 'refs/heads/2027'
+        with:
+          name: public-site
+          path: .pages/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/2027' && github.repository == 'Shreya-ec/hello-new-year'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://hellonewyear.pages.dev/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: public-site
+          path: .pages
+      - name: Deploy the site, feedback receiver and private inbox
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing Cloudflare production credentials"; exit 1; }
+          test -s .pages/index.html && test -s .pages/_routes.json || exit 1
+          node_modules/.bin/wrangler pages deploy .pages --project-name hellonewyear --branch 2027 --commit-hash "$GITHUB_SHA"
+          cd inbox
+          ../node_modules/.bin/wrangler pages deploy static --project-name hellonewyear-inbox --branch 2027 --commit-hash "$GITHUB_SHA"
+      - name: Check public pages and the inbox sign-in screen
+        run: |
+          curl -fsS --retry 5 --retry-all-errors https://hellonewyear.pages.dev/feedback.json | grep -q '"enabled":true'
+          curl -fsS --retry 5 --retry-all-errors https://hellonewyear-inbox.pages.dev/ | grep -q 'Sign in'

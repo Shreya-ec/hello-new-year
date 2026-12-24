@@ -1,9 +1,11 @@
 .desk {
-  background:
-    var(--grain), linear-gradient(125deg, #f6eee3, #f9f5ed 59%, #ece5f3);
+  background: var(--grain), #f7efe5;
   min-height: calc(100svh - var(--head));
   padding: clamp(16px, 3vw, 40px) var(--gutter) 70px;
   overflow-wrap: anywhere;
+}
+.desk.albumDesk {
+  background: var(--grain), #f4e2e2;
 }
 .cover,
 .keepsakes,
@@ -114,13 +116,13 @@
   object-fit: cover;
   width: 100%;
 }
-.invite h1 {
+.invite :is(h1, h2) {
   font-size: clamp(4rem, 8.8vw, 8rem);
   line-height: 0.85;
   margin: 24px 0 32px;
   letter-spacing: -0.055em;
 }
-.invite h1 em {
+.invite :is(h1, h2) em {
   display: block;
   font: 0.96em/0.87 var(--script);
   color: #87526a;
@@ -524,11 +526,11 @@
   .invite {
     text-align: center;
   }
-  .invite h1 {
+  .invite :is(h1, h2) {
     font-size: clamp(3rem, 13vw, 5rem);
     margin: 13px 0 16px;
   }
-  .invite h1 em {
+  .invite :is(h1, h2) em {
     display: inline;
     padding: 0;
   }
@@ -668,4 +670,23 @@
   font-size: 0.85rem;
   margin-top: 16px;
   text-wrap: balance;
+}
+
+:global(#stories) .cover {
+  min-height: 0;
+}
+@media (max-width: 650px) {
+  :global(#stories) .art {
+    width: min(65%, 27svh, 250px);
+    padding-block: 22px 36px;
+  }
+  :global(#stories) .cover {
+    padding-bottom: 12px;
+  }
+  :global(#stories) .keepsakes {
+    grid-template-columns: 1fr;
+  }
+  :global(#stories) .keepsakes a {
+    justify-content: space-between;
+  }
 }

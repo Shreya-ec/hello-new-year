@@ -10,3 +10,11 @@ next-env.d.ts
 /.openai/
 /QA-REPORT.md
 /RELEASE-READINESS.md
+
+# Private developer feedback, including SQLite journal files
+/.inbox/
+
+# Local Cloudflare state and credentials
+.wrangler/
+.dev.vars*
+/.pages/

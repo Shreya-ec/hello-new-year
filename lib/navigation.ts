@@ -1,10 +1,10 @@
 // These are logical parents. Reset keeps its original public URL.
 export const primary = [
-  { label: "Explore", href: "/explore" },
-  { label: "Reflect", href: "/reflect" },
-  { label: "Create", href: "/create" },
-  { label: "Play", href: "/play" },
-  { label: "Midnight", href: "/midnight" },
+  { label: "Reflect", href: "/reflect", anchor: "stories" },
+  { label: "Create", href: "/create", anchor: "dream" },
+  { label: "Explore", href: "/explore", anchor: "traditions" },
+  { label: "Play", href: "/play", anchor: "play" },
+  { label: "Midnight", href: "/midnight", anchor: "celebrate" },
 ] as const;
 
 export const exploreTabs = [
@@ -79,7 +79,7 @@ export const activities = {
   games: {
     label: "Party Games",
     href: "/play/party-games",
-    detail: "Five games to play around the table.",
+    detail: "Four games to play around the table.",
   },
   wishes: {
     label: "Wish Jar",

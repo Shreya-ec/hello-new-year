@@ -13,6 +13,7 @@ export function Card({
   font = 0,
   decor = "✦",
   back = true,
+  artwork,
   foot = "HELLO 2027",
   paper,
   recipient,
@@ -23,6 +24,7 @@ export function Card({
   font?: number;
   decor?: string;
   back?: boolean;
+  artwork?: string;
   foot?: string;
   paper?: number;
   recipient?: string;
@@ -35,7 +37,7 @@ export function Card({
     set(false);
     async function paint() {
       const design = designs[theme];
-      const im = back ? await photo(design.photo) : null;
+      const im = back ? await photo(artwork ?? design.photo) : null;
 
       await Promise.all([
         document.fonts.load("600 80px " + serif),
@@ -89,7 +91,7 @@ export function Card({
     return () => {
       active = false;
     };
-  }, [title, body, theme, font, decor, back, foot, paper, recipient]);
+  }, [title, body, theme, font, decor, back, artwork, foot, paper, recipient]);
   return (
     <div className="stack justify-items-center" aria-busy={!ready}>
       <canvas

@@ -20,13 +20,21 @@ export const metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.ico", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
-      { url: "/favicon-16x16.png", type: "image/png", sizes: "16x16" },
-      { url: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
-      { url: "/favicon.svg", type: "image/svg+xml", sizes: "any" },
+      {
+        url: "/favicon.ico?v=page",
+        type: "image/x-icon",
+        sizes: "16x16 32x32 48x48",
+      },
+      { url: "/favicon-16x16.png?v=page", type: "image/png", sizes: "16x16" },
+      { url: "/favicon-32x32.png?v=page", type: "image/png", sizes: "32x32" },
+      { url: "/favicon.svg?v=page", type: "image/svg+xml", sizes: "any" },
     ],
     apple: [
-      { url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" },
+      {
+        url: "/apple-touch-icon.png?v=page",
+        type: "image/png",
+        sizes: "180x180",
+      },
     ],
   },
 };

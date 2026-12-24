@@ -3,8 +3,8 @@ import { pageSeo } from "@/lib/seo";
 
 const seo = pageSeo(
   "/play/party-games",
-  "5 New Year’s Eve Party Games for Friends",
-  "Play New Year’s Eve games with friends or family on one phone. Try trivia, Guess the Memory, Would You Rather and more, with rules for each round.",
+  "4 New Year’s Eve Party Games for Friends",
+  "Pass one phone around for the 2026 Memory Quiz, Guess the Memory, Most Likely To and Would You Rather. Save the group’s votes and awards.",
 );
 export const metadata = seo.metadata;
 

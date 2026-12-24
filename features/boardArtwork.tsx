@@ -10,18 +10,7 @@ export const sizes = [
   [1080, 1920],
   [1800, 1800],
 ];
-export const templates = [
-  "Soft Life",
-  "Glow Up",
-  "Career and Money",
-  "Travel More",
-  "Love and Relationships",
-  "Everything Era",
-  "Adventure",
-  "Growth",
-  "Career",
-  "Travel",
-];
+export { templates, styles } from "./boardTemplates";
 const captions = [
   "Slow mornings",
   "In full bloom",
@@ -58,18 +47,17 @@ const colors = [
   "#e7dccc",
   "#d4e7ee",
 ];
-export const styles = [6, 0, 7, 8, 9, 5];
 const sets = [
-  [0, 1, 13],
-  [1, 2, 0],
-  [2, 3, 1],
-  [3, 4, 2],
-  [4, 5, 3],
-  [11, 7, 8],
-  [6, 10, 9],
-  [12, 8, 13],
-  [2, 14, 5],
-  [3, 6, 10],
+  [118, 124, 129],
+  [179, 175, 172],
+  [169, 167, 180],
+  [173, 170, 176],
+  [171, 174, 168],
+  [122, 145, 123],
+  [121, 126, 160],
+  [141, 125, 161],
+  [120, 142, 162],
+  [139, 132, 163],
 ];
 const unit = z.number().check(z.minimum(0), z.maximum(1));
 const item = z
@@ -88,7 +76,7 @@ const item = z
     z.refine(
       (it) =>
         it.type !== "image" ||
-        /^\/muse(?:[0-9]|1[0-4])\.webp$/.test(it.value) ||
+        /^\/muse(?:[0-9]|[1-9]\d|1[0-7]\d|18[01])\.webp$/.test(it.value) ||
         it.value.startsWith("data:image/jpeg;base64,"),
     ),
   );

@@ -1,5 +1,7 @@
 "use client";
 import {
+  useContext,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -7,12 +9,60 @@ import {
   type ReactNode,
 } from "react";
 import { phoneFold, type Grip } from "@/lib/phoneFold";
+import { CanReturn, useSelection } from "./ReturnPlace";
+import { pullVelocity, samplePull, type PullPoint } from "@/lib/pull";
+import { countTurn } from "@/lib/feedback";
 import { desktopFold } from "@/lib/desktopFold";
-import { Sun } from "lucide-react";
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const ease = (n: number) => n * n * (3 - 2 * n);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+function linkedChapter() {
+  const target = document.getElementById(location.hash.slice(1));
+  return target?.closest<HTMLElement>(".journey > section");
+}
+
+// Lift just the paper geometry once. The hint never changes turn progress
+// or captures the pointer, so the visitor can grab the moving corner.
+function useCurlHint() {
+  const [lift, setLift] = useState(0);
+  useEffect(() => {
+    const phone = matchMedia(
+      "(max-width: 580px) and (prefers-reduced-motion: no-preference), (max-height: 500px) and (pointer: coarse) and (prefers-reduced-motion: no-preference)",
+    );
+    if (!phone.matches) return;
+    let frame = 0;
+    const delay = window.setTimeout(() => {
+      const start = performance.now();
+      function tick(now: number) {
+        const elapsed = now - start;
+        if (elapsed >= 1200) {
+          stop();
+          return;
+        }
+        setLift(
+          ease(clamp(elapsed < 480 ? elapsed / 480 : (1200 - elapsed) / 720)),
+        );
+        frame = requestAnimationFrame(tick);
+      }
+      frame = requestAnimationFrame(tick);
+    }, 1100);
+    function stop() {
+      clearTimeout(delay);
+      cancelAnimationFrame(frame);
+      setLift(0);
+      window.removeEventListener("pointerdown", stop, true);
+      window.removeEventListener("keydown", stop, true);
+      phone.removeEventListener("change", stop);
+    }
+    window.addEventListener("pointerdown", stop, true);
+    window.addEventListener("keydown", stop, true);
+    phone.addEventListener("change", stop);
+    return stop;
+  }, []);
+  return lift;
+}
 
 export default function PageTurn({
   front,
@@ -23,7 +73,7 @@ export default function PageTurn({
 }) {
   const root = useRef<HTMLDivElement>(null),
     button = useRef<HTMLButtonElement>(null),
-    returnBtn = useRef<HTMLButtonElement>(null);
+    heading = useRef<HTMLHeadingElement>(null);
   const drag = useRef<{
     id: number;
     x: number;
@@ -33,6 +83,7 @@ export default function PageTurn({
     direct: boolean;
     axis: "x" | "y" | null;
     bounds: DOMRect;
+    samples: PullPoint[];
   } | null>(null);
   const [state, set] = useState<{ p: number; tilt: number; grip: Grip | null }>(
     {
@@ -41,6 +92,9 @@ export default function PageTurn({
       grip: null,
     },
   );
+  const [previous, remember] = useSelection("peel", 0);
+  const hint = useCurlHint();
+  const returning = useContext(CanReturn);
   const visible = useRef(state);
   const animation = useRef(0),
     locked = useRef(false);
@@ -68,39 +122,78 @@ export default function PageTurn({
     visible.current = next;
     set(next);
   }
+  useLayoutEffect(() => {
+    // Back and chapter links from inner pages return to the open book.
+    if (visible.current.p !== 0 || locked.current) return;
+    const restored = previous || (returning && linkedChapter() ? 1 : 0);
+    if (restored) {
+      visible.current = { p: restored, tilt: 0, grip: null };
+      set(visible.current);
+      if (!previous) remember(restored);
+    }
+  }, [previous, returning, remember]);
+  useLayoutEffect(() => {
+    // The browser cannot jump to a chapter while it is display:none.
+    // Restore an exact history position in preference to the section start.
+    if (!turned || history.state?.helloPlace?.y !== undefined) return;
+    const chapter = linkedChapter();
+    if (!chapter) return;
+    const frame = requestAnimationFrame(() => {
+      chapter.focus({ preventScroll: true });
+      chapter.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [turned]);
   function settle(
     to: -1 | 0 | 1,
     from = visible.current.p,
     bend = visible.current.tilt,
+    velocity = 0,
   ) {
     if (locked.current) return;
     const grip = visible.current.grip;
     locked.current = true;
     drag.current = null;
+    const height = root.current?.offsetHeight || 1;
+    const mobileTurn = to === 1 && !desktop;
     const start = performance.now(),
       duration =
         from === to || matchMedia("(prefers-reduced-motion: reduce)").matches
           ? 0
-          : to === 1
-            ? 700 + 380 * (1 - from)
-            : Math.min(860, 300 + 480 * Math.abs(to - from));
-    const focus =
-      document.activeElement === button.current ||
-      document.activeElement === returnBtn.current;
+          : mobileTurn
+            ? Math.max(360, (520 + 240 * (1 - from)) / (1 + velocity * 0.2))
+            : to === 1
+              ? 700 + 380 * (1 - from)
+              : Math.min(860, 300 + 480 * Math.abs(to - from));
+    const focus = document.activeElement === button.current;
     function frame(now: number) {
       const t = duration ? clamp((now - start) / duration) : 1;
-      const u = to === 1 && from >= 0.35 ? 1 - (1 - t) ** 2 : ease(t);
+      const u =
+        to === 1 && (from >= 0.35 || velocity) ? 1 - (1 - t) ** 2 : ease(t);
+      // Continue along the direction of the pull with exponential drag.
+      // Blend into the free roll gradually so the tip never snaps off the finger.
+      const glide =
+        (velocity * 125 * (1 - Math.exp((-t * duration) / 125))) / height;
       paint({
-        grip: grip && t < 1 ? { ...grip, weight: 1 - u } : null,
+        grip:
+          grip && t < 1
+            ? {
+                x: grip.x,
+                y: grip.y + glide,
+                weight: 1 - (mobileTurn ? ease(t) : u),
+              }
+            : null,
         p: t === 1 ? to : mix(from, to, u),
         tilt: bend * (1 - u) - Math.sin(t * Math.PI) * 0.085,
       });
       if (t < 1) animation.current = requestAnimationFrame(frame);
       else {
         locked.current = false;
-        if (focus)
+        remember(to);
+        if (to === 1) void countTurn();
+        if (focus && !(to === 1 && linkedChapter()))
           requestAnimationFrame(() =>
-            (to === 1 ? returnBtn : button).current?.focus({
+            (to === 1 ? heading : button).current?.focus({
               preventScroll: true,
             }),
           );
@@ -119,9 +212,8 @@ export default function PageTurn({
       !e.isPrimary ||
       e.button !== 0 ||
       locked.current ||
-      !(e.target as Element).closest(
-        ".pageGrip, .daytime, .intro .printedYear, .returnGrip",
-      )
+      turned ||
+      !(e.target as Element).closest(".pageGrip, .paper .printedYear")
     )
       return;
     // Capture on the book so a drag survives either sheet becoming inert.
@@ -139,17 +231,20 @@ export default function PageTurn({
           layout === "landscape" ||
           e.pointerType === "touch"),
       axis: null,
+      samples: [{ x: e.clientX, y: e.clientY, time: e.timeStamp }],
     };
   }
   function move(e: PointerEvent<HTMLDivElement>) {
     const d = drag.current;
     if (!d || d.id !== e.pointerId || locked.current) return;
+    if (d.direct)
+      samplePull(d.samples, { x: e.clientX, y: e.clientY, time: e.timeStamp });
     const { x, y } = point(e, d.bounds);
     const dx = d.x - x,
       dy = y - d.y;
     if (
       !d.axis &&
-      Math.hypot(dx * d.bounds.width, dy * d.bounds.height) < (d.direct ? 1 : 4)
+      Math.hypot(dx * d.bounds.width, dy * d.bounds.height) < (d.direct ? 6 : 4)
     )
       return;
     // Direction is only used to measure release progress. A touch can change
@@ -189,8 +284,6 @@ export default function PageTurn({
             ? (0.5 * delta) / (0.5 - start)
             : start + delta
           : delta / Math.max(0.08, 1 - start);
-    } else if (d.p === 1) {
-      progress = 1 + delta / Math.max(0.08, start);
     } else if (d.p < 0) {
       progress = d.p + (2 * delta) / Math.max(0.08, 1 - start);
     } else {
@@ -208,17 +301,20 @@ export default function PageTurn({
     );
     // Render the pointer sample immediately. No easing or frame queue
     // between the finger and the page. A parked fold retains this exact grip.
-    const grip = d.direct && d.p !== 1 ? { x, y, weight: 1 } : null;
-    const autoBack =
-      (d.p === 1 && progress <= 0.4 + 1e-6) ||
-      (d.p === 0 && progress <= -0.6 + 1e-6);
-    const autoForward = d.p !== 1 && progress >= 0.6 - 1e-6;
+    const grip = d.direct ? { x, y, weight: 1 } : null;
+    const autoBack = d.p === 0 && progress <= -0.6 + 1e-6;
+    const autoForward = progress >= 0.6 - 1e-6;
     if (autoBack || autoForward) {
       // Start the automatic turn from the release line. Never let a single
       // long swipe skip straight to the end of the animation.
-      const boundary = autoForward ? 0.6 : d.p === 1 ? 0.4 : -0.6;
+      const boundary = autoForward ? 0.6 : -0.6;
       if (grip) paint({ p: boundary, tilt: bend, grip });
-      settle(autoBack ? (desktop ? -1 : 0) : 1, boundary, bend);
+      settle(
+        autoBack ? (desktop ? -1 : 0) : 1,
+        boundary,
+        bend,
+        autoForward ? pullVelocity(d.samples, d.bounds.height) : 0,
+      );
     } else {
       paint({
         grip,
@@ -235,10 +331,13 @@ export default function PageTurn({
       (e.type === "pointerup" ? move(e) : undefined) ?? visible.current.p;
     drag.current = null;
     if (locked.current) return;
-    if (!d.axis && e.type === "pointerup") settle(d.p === 1 ? 0 : 1);
+    if (!d.axis && e.type === "pointerup") settle(1);
     else if (final < 0) settle(desktop && final <= -0.3 ? -1 : 0, final);
     else if (final === 0 && visible.current.grip) settle(0);
-    else if (d.p === 1 && final > 0.4 && final < 1) settle(1, final);
+    else if (final > d.p && d.direct && e.type === "pointerup") {
+      const velocity = pullVelocity(d.samples, d.bounds.height);
+      if (velocity) settle(1, final, visible.current.tilt, velocity);
+    }
   }
   const split = desktop && p >= 0;
   // Keep the exposed digits stationary under the pointer. Only the release
@@ -246,7 +345,7 @@ export default function PageTurn({
   const gap = desktop ? 1 - ease(clamp((Math.abs(p) - 0.6) / 0.4)) : 0;
   const f = desktop
     ? desktopFold(p, tilt)
-    : phoneFold(p, tilt, aspect, state.grip);
+    : phoneFold(p, tilt, aspect, state.grip, p === 0 ? hint : 0);
   const bottomEdge = clamp(f.along(1));
   // Leave a thumb-width grip along the right edge of a parked sheet.
   const gripEdge = Math.min(
@@ -276,7 +375,7 @@ export default function PageTurn({
       }
     >
       {/* Read the two printed layers as one heading, even before layout is measured. */}
-      <h1 className="sr-only">
+      <h1 className="sr-only" ref={heading} tabIndex={-1}>
         {layout === null
           ? "Goodbye 2026, Hello 2027"
           : turned || split
@@ -284,21 +383,7 @@ export default function PageTurn({
             : "Goodbye 2026"}
       </h1>
       <div className="nextSheet" inert={!turned} aria-hidden={!turned}>
-        <div className="hero night centered">
-          {back}
-          {turned && (
-            <button
-              ref={returnBtn}
-              className="btn daytime"
-              onClick={(e) => {
-                if (e.detail === 0) settle(0);
-              }}
-            >
-              <Sun />
-              Drag up for 2026
-            </button>
-          )}
-        </div>
+        <div className="hero night centered">{back}</div>
       </div>
       {/* Let the same media query choose the printed cover on first paint,
           before the pointer layout can be measured. Keep only that sheet afterwards. */}
@@ -333,8 +418,8 @@ export default function PageTurn({
               "polygon(" +
               [
                 pt(f.top - 0.04, 0),
-                pt(f.x - 0.035, f.y - 0.06),
-                pt(f.x - 0.035, f.y + 0.05),
+                pt(f.x - (desktop ? 0.035 : 0.075), f.y - 0.06),
+                pt(f.x - (desktop ? 0.035 : 0.075), f.y + 0.05),
                 pt(gripEdge, Math.min(1, f.end + 0.04)),
                 pt(gripEdge, 1),
                 pt(1, 1),
@@ -387,11 +472,10 @@ export default function PageTurn({
           />
         </button>
       )}
-      {turned && <div className="returnGrip" aria-hidden="true" />}
       <span id="turn-help" className="sr-only">
         {desktop
           ? "Drag the curl right for 2026 or left to reveal 2027."
-          : "Drag the upper-right corner down or left to reveal the full 2027 page."}
+          : "Pull the upper-right corner down or left. Flick down to turn the whole page."}
         Use the arrow keys to turn in steps. Pause before 60 percent or keep
         going to release the page. Press Enter to finish or Home to close.
       </span>

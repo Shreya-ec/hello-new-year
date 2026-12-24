@@ -20,7 +20,11 @@
 .brand {
   min-height: var(--tap);
 }
-.brand:hover svg {
+.shell[data-mode="night"] .brand,
+.shell:has(.journey) footer .brand {
+  --page-fold: #d9b96c;
+}
+.brand:hover .brandPage {
   color: var(--accent);
 }
 .shell > header:not(.coverNav) nav a {
@@ -122,9 +126,45 @@ header:not(.coverNav) .tools button[aria-pressed="true"] {
     flex-shrink: 0;
   }
 }
-@media (max-width: 365px) {
-  header:not(.coverNav) .mid svg {
+@media (max-width: 540px) {
+  header .brand {
+    font-size: 1.0625rem;
+  }
+  header .brandHello {
+    width: 54px;
+    height: 24px;
+  }
+}
+@media (max-width: 355px) {
+  header .brand {
+    font-size: 0.9375rem;
+  }
+  header .brandHello {
+    width: 48px;
+    height: 20px;
+  }
+}
+@media (max-width: 399px) {
+  header .mid svg {
     display: none;
+  }
+}
+/* Reserve a full tap target for Midnight when Back shares the row. */
+@media (max-width: 374px) {
+  header:has(.returnButton) .mid {
+    min-width: var(--tap);
+    padding-inline: 0;
+    gap: 0;
+  }
+  header:has(.returnButton) .mid svg {
+    display: block;
+  }
+  header:has(.returnButton) .mid span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 .shell footer {
@@ -173,36 +213,16 @@ footer button svg {
 main:focus {
   outline: none;
 }
-main a.backLink {
-  display: inline-flex;
+.brandGroup {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--tap);
-  font: var(--label);
-  text-transform: uppercase;
-  letter-spacing: 0.11em;
-  text-underline-offset: 5px;
+  gap: clamp(2px, 1vw, 14px);
 }
-.heading .backLink {
-  color: var(--accent);
-}
-.backLink svg {
-  transition: transform var(--ease);
-  flex-shrink: 0;
-}
-.backLink:hover {
-  text-decoration: underline;
-}
-.backLink:hover svg {
+.returnButton:hover svg {
   transform: translateX(-3px);
 }
-@media (max-width: 480px) {
-  main a.backLink {
-    font-size: 0.71rem;
-    letter-spacing: 0.06em;
-    gap: 5px;
-  }
+.returnButton svg {
+  transition: transform var(--ease);
 }
 .sheet :is(.under, summary, .memory button),
 .sheet .actions button:not(.icon) {
@@ -533,5 +553,22 @@ dialog p[role="alert"] {
       opacity: 0;
       transform: translateY(8px);
     }
+  }
+}
+footer .collectionLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  font-weight: 550;
+  gap: 6px;
+}
+footer .collectionLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 680px) {
+  footer .collectionLink {
+    grid-column: 1/-1;
   }
 }

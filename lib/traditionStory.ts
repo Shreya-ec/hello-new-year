@@ -70,7 +70,6 @@ export async function traditionFile(t: Story) {
     },
     { text: t.title, font: "750 110px ", spacing: -5.5, step: 112, gap: 41 },
     { text: t.story, font: "500 51px ", spacing: -0.6, step: 73, gap: 41 },
-    { text: t.invite, font: "700 51px ", spacing: -0.6, step: 73, gap: 32 },
   ].map(({ text, font, spacing, step, gap }) => {
     c.font = font + sans;
     c.letterSpacing = spacing + "px";

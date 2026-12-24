@@ -35,6 +35,8 @@ for (const [width, height] of [
   assert(startX > 0.7 && startY < 0.26);
   await drag("Start", startY);
   for (const y of [0.37, 0.39, 0.415, 0.45, 0.48, 0.5]) await drag("Move", y);
+  // Pause deliberately to park the page instead of throwing it.
+  await page.waitForTimeout(130);
   await drag("End");
   await page.waitForTimeout(320);
   assert.equal(await progress(), "50");
@@ -54,6 +56,36 @@ for (const [width, height] of [
     "PASS tip aligned, pause at 50, hold at 59, auto-turn while touching",
     width,
   );
+  // Same short pull, two release speeds. Event timestamps keep these
+  // gestures independent of the speed of the test machine.
+  for (const fast of [false, true]) {
+    await page.reload();
+    await page.locator('.book[data-cover="compact"]').waitFor();
+    const start = Date.now() / 1000;
+    for (const [i, type] of ["Start", "Move", "Move", "End"].entries()) {
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touch" + type,
+        timestamp: start + [0, 0.03, 0.06, 0.07][i] * (fast ? 1 : 8),
+        touchPoints:
+          type === "End"
+            ? []
+            : [
+                {
+                  x: startX * width - i * 12,
+                  y: startY * height + i * 62,
+                },
+              ],
+      });
+    }
+    if (fast) {
+      await page.locator('[data-sheet="night"]').waitFor({ timeout: 2500 });
+    } else {
+      await page.waitForTimeout(800);
+      assert(Number(await progress()) > 0 && Number(await progress()) < 60);
+    }
+    assert.equal(await page.evaluate(() => scrollY), 0);
+  }
+  console.log("PASS slow release parks, fast release completes", width);
   await page.close();
 }
 await browser.close();

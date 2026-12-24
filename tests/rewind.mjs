@@ -82,7 +82,17 @@ async function check(name) {
       .toFile(process.env.SHOTS + "/" + name + ".png");
 }
 try {
-  await page.goto(url);
+  await page.goto(base);
+  const coverPhoto = page.locator("main figure img").first();
+  await coverPhoto.waitFor();
+  assert.equal(await coverPhoto.getAttribute("src"), "/holi-nandgaon.webp");
+  assert(
+    await coverPhoto.evaluate(async (photo) => {
+      await photo.decode();
+      return photo.naturalWidth > 0;
+    }),
+  );
+  await link("Turn the first page");
   await button("A trip").waitFor();
   await click("See my recap");
   await button("Back to my pages").waitFor();
@@ -192,6 +202,13 @@ try {
   assert.equal(output.width, 1200);
   assert.equal(output.height, 3000);
   assert.equal((await projects()).museum[0].omitted, true);
+  await page.goto(base);
+  await page.locator('main figure img[src^="data:image/"]').waitFor();
+  assert.equal(
+    await page.locator('main img[src="/holi-nandgaon.webp"]').count(),
+    1,
+  );
+  assert.equal((await projects()).museum.length, 2);
   console.log(
     "PASS earlier notes, malformed draft, gratitude, dates, photo order and choices",
   );
@@ -245,7 +262,9 @@ try {
   );
   await page.goto(url);
   await button("A trip").press("Enter");
-  await click("Save & return");
+  await page
+    .getByRole("button", { name: /^Save (progress|& return)$/ })
+    .click();
   await page.getByText(/Couldn’t save/).waitFor();
   await click("See my recap");
   await canvas.waitFor();

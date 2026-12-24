@@ -7,12 +7,12 @@ import { signPaths, signs } from "./PlayArt";
 import s from "./play.module.css";
 
 const prints = [
-  ["#ffe1d7", "#702740", 0],
-  ["#cce9f1", "#163c61", 6],
-  ["#d9e6ae", "#2c492d", 12],
-  ["#ffd799", "#8c2a14", 8],
-  ["#ffbfc9", "#75143a", 11],
-  ["#e3daf9", "#35245a", 9],
+  ["#ffe1d7", "#702740", 133],
+  ["#cce9f1", "#163c61", 134],
+  ["#d9e6ae", "#2c492d", 135],
+  ["#ffd799", "#8c2a14", 136],
+  ["#ffbfc9", "#75143a", 137],
+  ["#e3daf9", "#35245a", 138],
 ] as const;
 const nights = ["#282045", "#672440", "#203d54"];
 

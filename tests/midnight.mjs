@@ -14,10 +14,9 @@ await page.clock.setFixedTime(new Date("2026-12-31T18:29:58Z"));
 await page.goto(base);
 await ready();
 await button("Turn the page to the midnight sky").press("Enter");
-await click("Drag up for 2026");
-await page.locator('[data-sheet="day"]').waitFor();
-assert.equal(await button("Menu").isVisible(), false);
-await button("Turn the page to the midnight sky").press("Enter");
+await page.locator('[data-sheet="night"]').waitFor();
+assert.equal(await button("Drag up for 2026").count(), 0);
+await page.getByRole("link", { name: "Explore the experience" }).click();
 await button("Ambient sound").waitFor();
 assert.equal(await button("Menu").isVisible(), false);
 await page.getByRole("link", { name: "Greeting Studio" }).click();
@@ -25,13 +24,22 @@ await page.waitForURL("**/create/greeting/");
 await ready();
 await click("Menu");
 await page.getByRole("link", { name: "Reflect", exact: true }).click();
-await page.waitForURL("**/reflect/");
+await page.waitForURL("**/#stories");
 await page.getByRole("link", { name: "Midnight", exact: true }).click();
+await page.waitForURL("**/#celebrate");
+const checkSelector = async () => {
+  assert.equal(await button("Animated stars").count(), 0);
+  const selector = page.getByRole("combobox", { name: "Countdown city" });
+  await selector.waitFor();
+  const box = await selector.boundingBox();
+  assert(Math.abs(box.x + box.width / 2 - page.viewportSize().width / 2) < 1);
+};
+await checkSelector();
+await page.getByRole("link", { name: "Enter Midnight" }).click();
 await page.waitForURL("**/midnight/");
 await ready();
-const sparkles = button("Animated stars");
-assert.equal(await sparkles.getAttribute("aria-pressed"), "false");
-assert.equal(await sparkles.locator("svg").getAttribute("fill"), "none");
+await checkSelector();
+assert.equal(await page.locator(".starlight").count(), 0);
 assert.equal(
   await button("Ambient sound").getAttribute("aria-pressed"),
   "false",
@@ -41,21 +49,10 @@ assert.equal(
   await button("Ambient sound").getAttribute("aria-pressed"),
   "true",
 );
-await sparkles.click();
-assert.equal(await sparkles.getAttribute("aria-pressed"), "true");
-assert.equal(
-  await sparkles.locator("svg").getAttribute("fill"),
-  "currentColor",
-);
+await page.emulateMedia({ reducedMotion: "no-preference" });
+await page.locator(".starlight").waitFor({ state: "attached" });
 const stars = await page.locator(".starlight b").count();
 assert(stars > 0 && stars <= 20);
-assert.equal(
-  await page
-    .locator(".starlight b")
-    .first()
-    .evaluate((el) => getComputedStyle(el).animationName),
-  "none",
-);
 const city = page.locator("select");
 await city.selectOption({ label: "Mumbai" });
 await page.waitForFunction(() =>
@@ -64,7 +61,8 @@ await page.waitForFunction(() =>
     ?.lastElementChild.textContent.startsWith("02"),
 );
 const selectedCity = await city.inputValue();
-await sparkles.press("Space");
+await page.emulateMedia({ reducedMotion: "reduce" });
+await page.locator(".starlight").waitFor({ state: "detached" });
 assert.equal(await page.locator(".starlight").count(), 0);
 assert.equal(await city.inputValue(), selectedCity);
 assert.equal(
@@ -78,7 +76,7 @@ await page.waitForFunction(() =>
     ?.lastElementChild.textContent.startsWith("01"),
 );
 await click("Ambient sound");
-await sparkles.click();
+await page.emulateMedia({ reducedMotion: "no-preference" });
 assert.equal(
   await button("Ambient sound").getAttribute("aria-pressed"),
   "false",

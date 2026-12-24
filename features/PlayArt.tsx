@@ -1,4 +1,3 @@
-import { BackLink } from "@/components/UI";
 import type { ReactNode } from "react";
 import s from "./play.module.css";
 
@@ -15,9 +14,9 @@ export function Stage({
     <div className={s.stage + " " + tone}>
       <div className={s.inside}>
         <div className={s.mast}>
-          <BackLink />
+          <i aria-hidden />
           <h1>{title}</h1>
-          <span aria-hidden>✦</span>
+          <i aria-hidden />
         </div>
         {children}
       </div>

@@ -1,4 +1,5 @@
 "use client";
+import { useSelection } from "@/components/ReturnPlace";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -10,6 +11,7 @@ import {
 } from "lucide-react";
 import { activities, exploreTabs } from "@/lib/navigation";
 import { strings, useProject } from "@/lib/storage";
+import { traditions } from "@/lib/traditions";
 import Traditions from "@/components/Traditions";
 import { muse } from "@/components/Choices";
 import styles from "./explore.module.css";
@@ -17,43 +19,43 @@ import styles from "./explore.module.css";
 const plans = {
   cosy: {
     title: "A two-film time capsule",
-    photo: 0,
+    photo: 87,
     setup: "Two films, a warm drink and a notebook",
     idea: "Pick a childhood favourite and a film you discovered this year. Make something warm to drink. Between films, write down what those two versions of you would say to each other.",
   },
   friends: {
     title: "The tiny awards show",
-    photo: 11,
+    photo: 88,
     setup: "Paper trophies and a walk-on playlist",
     idea: "Ask everyone for a funny, kind nomination before dinner. Fold a paper trophy for each guest, cue their walk-on song and give them a minute for an acceptance speech.",
   },
   family: {
     title: "The recipe relay",
-    photo: 14,
+    photo: 89,
     setup: "A family recipe and a camera",
     idea: "Ask someone to teach you a dish they grew up with. Write down the tricks that never made it into the recipe, photograph the result and give everyone a copy.",
   },
   romantic: {
     title: "A year in three courses",
-    photo: 4,
+    photo: 90,
     setup: "A few shared memories and a favourite dessert",
     idea: "Recreate a first-date snack, cook a shared favourite and pick a dessert from a place you both want to visit. Choose one date for January together.",
   },
   solo: {
     title: "A table for one",
-    photo: 13,
+    photo: 91,
     setup: "Your favourite plate and a blank postcard",
     idea: "Set the table for yourself. Play twelve songs, one for each month, and write a postcard about the year. Tuck it into your January diary.",
   },
   outdoors: {
     title: "Meet the first light",
-    photo: 6,
+    photo: 92,
     setup: "A flask, warm layers and a light",
     idea: "Check sunrise time and choose a familiar public viewpoint. Invite a friend, pack something hot to sip and make a backup plan for bad weather.",
   },
   digital: {
     title: "A long-distance listening party",
-    photo: 7,
+    photo: 93,
     setup: "A shared playlist and a video call",
     idea: "Give everyone two songs on a shared playlist. Meet on a video call and guess who chose each track. Save a screenshot with everyone’s permission.",
   },
@@ -137,7 +139,7 @@ const tasks = [
   "Choose a word to guide your January",
   "Make space for something you love on New Year’s Day",
 ];
-const photos = [10, 2, 12, 7, 14, 8, 9];
+const photos = [94, 95, 96, 97, 98, 99, 100];
 function Before({ at, pick }: { at: number; pick: (value: number) => void }) {
   const [done, save, ready] = useProject("before", strings, []);
   const task = tasks[at],
@@ -205,11 +207,20 @@ function Before({ at, pick }: { at: number; pick: (value: number) => void }) {
 export function Explore() {
   const [hash, setHash] = useState("");
   const lastIdea = useRef("#ideas");
-  const [country, choose] = useState(0);
-  const [at, pick] = useState(0);
+  const [country, choose] = useSelection("country", 0);
+  const [at, pick] = useSelection("before", 0);
   useEffect(() => {
     function sync() {
       const next = window.location.hash;
+      if (
+        next.startsWith("#traditions-") &&
+        history.state?.helloPlace?.selections?.country === undefined
+      ) {
+        const selected = traditions.findIndex(
+          (t) => t.country.toLowerCase() === next.slice("#traditions-".length),
+        );
+        if (selected >= 0) choose(selected);
+      }
       if (next === "#ideas" || next.startsWith("#ideas-"))
         lastIdea.current = next;
       setHash(next);
@@ -217,7 +228,7 @@ export function Explore() {
     sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
-  }, []);
+  }, [choose]);
   const slug = hash.slice("#ideas-".length);
   const tab =
     hash === "#before"
@@ -255,7 +266,7 @@ export function Explore() {
         <Link prefetch={false} href={activities.wrapped.href}>
           Rewind 2026 <ArrowUpRight aria-hidden size={17} />
         </Link>
-        <Link prefetch={false} href="/create">
+        <Link prefetch={false} href="/#dream">
           Imagine 2027 <ArrowUpRight aria-hidden size={17} />
         </Link>
       </div>

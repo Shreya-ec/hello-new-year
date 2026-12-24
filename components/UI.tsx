@@ -1,27 +1,8 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { hubs, sectionFor } from "@/lib/navigation";
-import { ArrowLeft, Check } from "lucide-react";
-export function BackLink() {
-  const path = usePathname().replace(/\/$/, "");
-  const section = sectionFor(path);
-  const parent = section && section.href !== path ? section : undefined;
-  const label = parent?.label ?? "Hello 2027";
-  return (
-    <Link
-      prefetch={false}
-      className="backLink"
-      href={parent?.href ?? "/"}
-      aria-label={"Back to " + label}
-    >
-      <ArrowLeft size={17} aria-hidden />
-      {label}
-    </Link>
-  );
-}
-
+import { hubs } from "@/lib/navigation";
+import { Check } from "lucide-react";
 export function Loading({ children }: { children: ReactNode }) {
   return (
     <p className="loadingNote" role="status">
@@ -47,7 +28,6 @@ export function Sheet({
     <div className={"sheet " + tone}>
       <div className={"wrap " + (wide ? "wide" : "")}>
         <div className="heading">
-          <BackLink />
           <h1>{title}</h1>
           {sub && <p>{sub}</p>}
         </div>

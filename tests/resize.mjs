@@ -57,7 +57,7 @@ for (const [width, height] of sizes) {
         Math.abs(innerWidth - x - y) < 1,
       canTap: !!document.elementFromPoint(x, y)?.closest(".pageGrip"),
       hidden:
-        rect(".coverNav").width === 0 &&
+        document.querySelector(".coverNav").inert &&
         getComputedStyle(document.querySelector(".heroCopy")).visibility ===
           "hidden",
     };
@@ -74,7 +74,7 @@ for (const [width, height] of sizes) {
   assert.equal(await page.locator(".book").getAttribute("data-progress"), "50");
 }
 await grip.press("ArrowLeft");
-await page.locator(".daytime").waitFor();
+await page.locator('[data-sheet="night"]').waitFor();
 for (const [width, height] of sizes) {
   await resize(width, height);
   const layout = await page.evaluate(() => {
@@ -110,13 +110,36 @@ for (const [width, height] of sizes) {
     JSON.stringify({ width, height, layout }),
   );
   assert.equal(await menu.isVisible(), false);
-  assert(await page.getByRole("button", { name: "Ambient sound" }).isVisible());
-  const returnButton = await page.locator(".daytime").boundingBox();
-  assert(
-    returnButton.y + returnButton.height <= height && returnButton.x >= 0,
-    JSON.stringify({ width, height, returnButton }),
-  );
+  assert.equal(await page.locator(".coverNav").isVisible(), false);
+  assert.equal(await page.locator(".book").getAttribute("data-sheet"), "night");
 }
+// A normal viewport resize keeps svh and dvh equal. Simulate the browser bars
+// collapsing and returning while the revealed year is still in view.
+const session = await page.context().newCDPSession(page);
+for (const [width, height] of [
+  [390, 844],
+  [375, 667],
+]) {
+  await resize(width, height);
+  for (const difference of [0, 50, 100, 50, 0]) {
+    await session.send("Emulation.setSmallViewportHeightDifferenceOverride", {
+      difference,
+    });
+    const gap = await page.evaluate((offset) => {
+      window.scrollTo({ top: offset, behavior: "instant" });
+      const year = document
+        .querySelector(".night .printedYear")
+        .getBoundingClientRect();
+      const title = document
+        .querySelector(".heroCopy h2")
+        .getBoundingClientRect();
+      // The figures sit inside a 1em line box with space below the baseline.
+      return title.top - (year.top + year.height * 0.9);
+    }, difference * 1.6);
+    assert(gap > 0, JSON.stringify({ width, height, difference, gap }));
+  }
+}
+await session.detach();
 await page.goto(base + "create/vision-board/");
 await page.getByRole("button", { name: "Soft Life" }).click();
 for (const [width, height] of sizes.filter(([w]) => w < 761)) {
@@ -154,5 +177,5 @@ for (const [width, height] of sizes) {
 }
 await browser.close();
 console.log(
-  "PASS rotation, menu bounds, paused fold, night return, four canvas formats",
+  "PASS rotation, menu bounds, paused fold, 2027 reveal, four canvas formats",
 );

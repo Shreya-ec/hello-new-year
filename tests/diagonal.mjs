@@ -108,6 +108,8 @@ for (const [width, height] of [
       });
     }
   }
+  // Pause deliberately to park the page instead of throwing it.
+  await page.waitForTimeout(130);
   await drag("End");
   const parked = await current();
   await page.waitForTimeout(300);

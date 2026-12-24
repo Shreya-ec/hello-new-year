@@ -2,7 +2,7 @@
 
 ## Where to work
 
-[Global CSS](app/globals.css) defines the tokens, control primitives and page containers. [Shared CSS](app/shared.css) styles the navigation, footer, links, dialog, notifications and common states. Use the feature CSS modules for a composition such as the Rewind book or the Fortune deck. The homepage paper fold has its own geometry and compact navigation.
+[Global CSS](app/globals.css) defines the tokens, control primitives and page containers. [Shared CSS](app/shared.css) styles the navigation, footer, links, dialog, notifications and common states. Use the feature CSS modules for a composition such as the Rewind book or the Fortune deck. The homepage paper fold has its own geometry and compact navigation. The header and footer use the folded H from the favicon. Primary and secondary buttons have fully rounded ends, and compact icon buttons stay circular.
 
 ## Modes
 
@@ -28,13 +28,15 @@ For shared navigation, use `--chrome`, `--chrome-ink`, `--chrome-line` and `--ac
 ## Reusable components
 
 - [Frame and Logo](components/Frame.tsx) own home navigation, the five destinations, sound, saved work and notifications. [Navigation data](lib/navigation.ts) maps URLs to logical parents. Reset belongs to Create. Keep the storage keys independent of the display names.
-- [Sheet and BackLink](components/UI.tsx) provide a page title, optional description and a link to the parent. Use `wide` for side-by-side editors. Use `BackLink` inside custom toolbars. Within an activity, Back or Previous goes to the preceding step.
+- [Sheet](components/UI.tsx) provides a page title and optional description. Use `wide` for side-by-side editors. The header and [ReturnPlace](components/ReturnPlace.tsx) handle returning to a previous visit, including scroll and selected items. Download links leave this bookmark alone. Within an activity, Back or Previous goes to the preceding step.
 - [Field, Entry, Tabs and Loading](components/UI.tsx) cover labelled controls, optional entries, pressed choices and accessible progress messages. Keep empty screens actionable with one useful next step. Announce save success after storage confirms it.
 - [Choices and Result](components/Choices.tsx) support visual answers and focus on revealed results. [Card](components/Card.tsx) provides the canvas, download, share and copy actions. [Export helpers](lib/export.ts) handle file sharing and PNG fallback.
 - Use a link for a destination and a button for an action. Apply `.btn`, `.btn.alt`, `.under`, `.chip` or `.icon` according to emphasis. Pair icon buttons with an accessible name. Use `data-hint` for short hover and keyboard explanations. Lucide supplies the interface icons.
 - Use `notice(message)` from [storage](lib/storage.ts) for transient feedback. Keep errors that require action visible in the relevant form or dialog. The saved-work dialog uses native focus containment, Escape, a visible close button and a separate confirmation before clearing data.
 
 ## Responsive review
+
+The homepage follows Make a Wish with Reflect, Create, Explore, Play and Midnight. The five links use the existing section anchors in [navigation data](lib/navigation.ts) from every page. Keep the first sheet clear. When the cover turns, the wordmark and sound control appear. As the reader scrolls into the journey, the same header stays in view and highlights the current section. Use the direct activity links in each spread and preserve the standalone URLs for existing bookmarks.
 
 The ordinary header switches to its compact menu at 960px. Preserve the cover’s separate interaction. For short laptop screens, reduce the space above the work before reducing control sizes. Check wide and narrow art crops, short landscape views, document overflow, visible focus and the active navigation item. Keep motion optional and use the global reduced-motion override.
 

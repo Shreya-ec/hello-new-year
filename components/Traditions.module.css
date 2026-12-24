@@ -9,6 +9,13 @@
     url("/sky.webp") center 26% / cover;
   color: #fff9ef;
 }
+.label {
+  font: var(--label);
+  letter-spacing: var(--tracking);
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin: 0 auto 1.1rem;
+}
 .spread {
   max-width: 1010px;
   display: grid;
@@ -19,6 +26,7 @@
   touch-action: pan-y pinch-zoom;
 }
 .globe {
+  aspect-ratio: 1;
   position: relative;
   width: min(100%, 44svh, 407px);
   margin: auto;
@@ -49,7 +57,7 @@
   right: 0;
   font-size: 1.25rem;
 }
-.selectCountry h1 {
+.selectCountry :is(h1, h2) {
   font-size: clamp(3.3rem, 5.2vw, 5.7rem);
   color: var(--gold-light);
   line-height: 1.06;
@@ -139,7 +147,7 @@
   position: relative;
   padding: 6cqi 7cqi;
 }
-.copy h2 {
+.copy :is(h2, h3) {
   font: 750 max(1.7rem, 9cqi)/1.04 var(--sans);
   letter-spacing: -0.05em;
   margin-bottom: 3cqi;
@@ -149,29 +157,6 @@
   line-height: 1.4;
   text-wrap: balance;
   font-weight: 500;
-}
-.copy .invite {
-  margin-top: 3.5cqi;
-  font-size: max(0.94rem, 4.1cqi);
-}
-.invite span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  font-size: 0.74rem;
-  font-weight: 700;
-  margin-bottom: 1cqi;
-}
-.invite span::before,
-.invite span::after {
-  content: "";
-  height: 1px;
-  width: 26px;
-  background: currentColor;
-  opacity: 0.6;
 }
 .actions {
   margin-top: 20px;
@@ -215,7 +200,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  flex: 1 0 95px;
+  width: 100%;
   padding: 10px 4px;
   font-size: 0.85rem;
   white-space: nowrap;
@@ -242,17 +227,37 @@
   inset: 5px;
   border: 1px solid #4c163a38;
 }
-.strip button:nth-child(even) .stamp {
+.strip li:nth-child(even) .stamp {
   rotate: 5deg;
 }
-.stamp span {
+.strip li {
+  flex: 0 0 max(10%, 95px);
+}
+.strip li:first-child {
+  margin-inline-start: auto;
+}
+.strip li:last-child {
+  margin-inline-end: auto;
+}
+.stamp picture {
+  display: block;
+  overflow: hidden;
   width: 80%;
   aspect-ratio: 1;
-  background: url("/traditions/stamps-512.webp") 0 0 /400% 400%;
-  background-image: image-set(
-    url("/traditions/stamps-512.avif") type("image/avif") 1x,
-    url("/traditions/stamps-512.webp") type("image/webp") 1x
-  );
+}
+.stamp img {
+  width: 400%;
+  max-width: none;
+  height: auto;
+}
+.stage .more {
+  margin: 14px 0;
+  color: var(--ink);
+  background: #fff6e5;
+}
+.stage .more:hover {
+  background: var(--gold-light);
+  color: var(--ink);
 }
 .strip button:hover .stamp,
 .strip button[aria-pressed="true"] .stamp {
@@ -268,10 +273,11 @@
   outline: 3px solid #ffd89c;
 }
 .credit {
-  color: #655570;
+  color: #ddd4ea;
   font-size: 0.87rem;
   line-height: 1.7;
-  padding: 20px 5% 0;
+  padding: 12px 5%;
+  background: #19112e;
   text-wrap: balance;
 }
 .credit a {
@@ -337,7 +343,7 @@
     max-width: 63%;
     min-width: 0;
   }
-  .selectCountry h1 {
+  .selectCountry :is(h1, h2) {
     font-size: clamp(1.85rem, 8.6vw, 2.8rem);
     overflow-wrap: anywhere;
     letter-spacing: -0.04em;
@@ -364,8 +370,10 @@
   .stamp {
     width: 48px;
   }
-  .strip button {
+  .strip li {
     flex-basis: 85px;
+  }
+  .strip button {
     font-size: 0.8rem;
     gap: 6px;
   }
@@ -380,7 +388,7 @@
   .globe {
     width: 32%;
   }
-  .selectCountry h1 {
+  .selectCountry :is(h1, h2) {
     font-size: 8.3vw;
   }
   .controls {

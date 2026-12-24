@@ -1,7 +1,7 @@
 "use client";
 import { preload } from "react-dom";
 import Link from "next/link";
-import { Sparkles, Compass } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { useClock, Clock } from "./Clock";
 import PageTurn from "./PageTurn";
 
@@ -35,15 +35,13 @@ function NewYear() {
         </p>
         <div className="actions">
           <Link prefetch={false} className="btn" href="#wishing">
-            <Compass />
-            Explore the experience
+            Explore the experience <ArrowDown aria-hidden />
           </Link>
           <Link
             prefetch={false}
             className="btn alt"
             href="/create/vision-board"
           >
-            <Sparkles />
             Create my 2027 vision
           </Link>
         </div>

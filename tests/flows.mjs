@@ -282,19 +282,6 @@ if (["all", "play"].includes(phase)) {
   await click("Finish round");
   await click("Play again");
   await click("Other games");
-  await click("New Year trivia");
-  for (const answer of [
-    "108",
-    "New York",
-    "Rio de Janeiro",
-    "Soba noodles",
-    "Opera House",
-  ]) {
-    await click(answer);
-    await click(answer === "Opera House" ? "Finish round" : "Next round");
-  }
-  await page.getByText("5 out of 5").waitFor();
-  await click("Other games");
   await click("Would you rather");
   await el(".chip").click();
   await click("Next round");

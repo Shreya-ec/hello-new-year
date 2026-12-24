@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { CanReturn, useSelection } from "@/components/ReturnPlace";
+import { useContext, useEffect, useRef, useState } from "react";
 import { set } from "idb-keyval";
 import {
   ArrowLeft,
@@ -13,8 +13,9 @@ import {
   LockKeyhole,
   Stars,
 } from "lucide-react";
-import { BackLink, Loading } from "@/components/UI";
-import { Choices, muse } from "@/components/Choices";
+import { Loading } from "@/components/UI";
+import { RewindCover } from "./RewindCover";
+import { Choices } from "@/components/Choices";
 import { database } from "@/lib/database";
 import { pdf } from "@/lib/export";
 import { activities } from "@/lib/navigation";
@@ -33,7 +34,6 @@ import {
 import Recap from "./RewindRecap";
 import s from "./rewind.module.css";
 
-const book = activities.wrapped.href;
 const blank: Draft = { step: 0, answers: {} };
 export function Reflect() {
   const [draft, , , saved] = useProject("rewind", draftSchema, blank);
@@ -41,81 +41,17 @@ export function Reflect() {
   const [notes] = useProject("journal", oldNotes, []);
   const [photos] = useProject("museum", gallerySchema, []);
   const started = saved || old.some((v) => v.trim());
-  const picture = photos.find((v) => v.src && !v.omitted)?.src;
   return (
-    <div className={s.desk}>
-      <div className={s.cover}>
-        <div className={s.art} aria-hidden="true">
-          <div className={s.album}>
-            <span>JAN — DEC</span>
-            <div className={s.backPrint}>
-              <img src={muse(7)} alt="" />
-            </div>
-            <figure>
-              <img
-                src={picture || muse(10)}
-                onError={(e) => {
-                  if (!e.currentTarget.src.endsWith(muse(10)))
-                    e.currentTarget.src = muse(10);
-                }}
-                alt=""
-              />
-              <figcaption>Little things I kept</figcaption>
-            </figure>
-            <b>2026</b>
-          </div>
-        </div>
-        <div className={s.invite}>
-          <p className={s.kicker}>
-            Reflect &nbsp; / &nbsp; A personal scrapbook
-          </p>
-          <h1>
-            Rewind <em>2026</em>
-          </h1>
-          <p>
-            Think of a laugh you can still hear. A day you’d live twice. A
-            little win that only you noticed.
-          </p>
-          <p>
-            Take any of the six chapters in any order. Leave as many pages blank
-            as you like.
-          </p>
-          <div className="actions">
-            <Link className="btn" href={book}>
-              {started ? "Resume my book" : "Turn the first page"}{" "}
-              <ArrowRight aria-hidden />
-            </Link>
-            {(photos.length > 0 ||
-              Object.keys(draft.answers).length > 0 ||
-              old.some((v) => v.trim())) && (
-              <Link className="under" href={book + "/#recap"}>
-                See my recap
-              </Link>
-            )}
-          </div>
-          <small>
-            <Bookmark size={15} aria-hidden />{" "}
-            {started
-              ? "Your place is kept in this browser."
-              : "You can save your place in this browser."}
-          </small>
-        </div>
-      </div>
-      <div className={s.keepsakes}>
-        <span className={s.kicker}>Open separately</span>
-        {[
-          activities.museum,
-          activities.thanks,
-          activities.leave,
-          ...(notes.some((v) => v.trim()) ? [activities.journal] : []),
-        ].map((a) => (
-          <Link href={a.href} key={a.href}>
-            {a.label}
-            <ArrowRight size={17} aria-hidden />
-          </Link>
-        ))}
-      </div>
-    </div>
+    <RewindCover
+      started={started}
+      firstPhoto={photos.find((v) => v.src && !v.omitted)?.src}
+      hasRecap={
+        photos.length > 0 ||
+        Object.keys(draft.answers).length > 0 ||
+        old.some((v) => v.trim())
+      }
+      hasJournal={notes.some((v) => v.trim())}
+    />
   );
 }
 
@@ -206,10 +142,10 @@ function Rewind({ archiveFirst = false }: { archiveFirst?: boolean }) {
     [],
   );
   const [thanks] = useProject("thanks", strings, []);
-  const [view, setView] = useState<"book" | "recap" | "archive" | null>(null);
+  const [view, setView] = useSelection("rewind", null);
   const [entry, chooseEntry] = useState("");
   const [saving, busy] = useState(false);
-  const router = useRouter();
+  const canReturn = useContext(CanReturn);
   const heading = useRef<HTMLHeadingElement>(null);
   const { step, answers } = saved ? draft : fromRecap(old);
   const page = pages[step];
@@ -237,7 +173,7 @@ function Rewind({ archiveFirst = false }: { archiveFirst?: boolean }) {
   const loaded = ready && oldReady && journalReady && photosReady;
   useEffect(() => {
     if (location.hash === "#recap") setView("recap");
-  }, []);
+  }, [setView]);
   useEffect(() => {
     if (!loaded || view === null) return;
     const h = heading.current;
@@ -266,7 +202,8 @@ function Rewind({ archiveFirst = false }: { archiveFirst?: boolean }) {
     try {
       await set("rewind", { step, answers }, database());
       notice("Bookmark saved in this browser");
-      router.push("/reflect");
+      if (canReturn) history.back();
+      else busy(false);
     } catch {
       busy(false);
       notice("Couldn’t save. Keep this tab open or download your recap.");
@@ -275,13 +212,13 @@ function Rewind({ archiveFirst = false }: { archiveFirst?: boolean }) {
   return (
     <div className={s.desk}>
       <div className={s.toolbar}>
-        <BackLink />
+        <div aria-hidden />
         <h1>
           Rewind <em>2026</em>
         </h1>
         <button disabled={!loaded || saving} onClick={bookmark}>
           <Bookmark size={17} aria-hidden />
-          Save &amp; return
+          {canReturn ? "Save & return" : "Save progress"}
         </button>
       </div>
       <div className={s.spread} aria-busy={!loaded}>
@@ -496,12 +433,7 @@ function Rewind({ archiveFirst = false }: { archiveFirst?: boolean }) {
                     <ArrowLeft size={16} aria-hidden />
                     Back
                   </button>
-                ) : (
-                  <Link href="/reflect">
-                    <ArrowLeft size={16} aria-hidden />
-                    Back
-                  </Link>
-                )}
+                ) : null}
                 {!answer.trim() && (
                   <button onClick={() => turn(step + 1)}>Skip</button>
                 )}

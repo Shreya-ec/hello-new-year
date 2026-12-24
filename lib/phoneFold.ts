@@ -15,6 +15,7 @@ export function phoneFold(
   tilt: number,
   aspect: number,
   grip: Grip | null = null,
+  hint = 0,
 ) {
   const p = Math.max(0, progress),
     closed = Math.max(0, -progress);
@@ -22,7 +23,7 @@ export function phoneFold(
   const sweep = Math.max(0, (p - 0.54) / 0.46) ** 2;
   // Keep the resting dog-ear square in physical pixels on any paper size.
   const unit = Math.min(1, 1 / aspect);
-  const size = unit * 0.235 * (1 - 0.84 * closed);
+  const size = unit * (0.235 + 0.026 * hint) * (1 - 0.84 * closed);
   const bend = tilt * (1 - sweep);
   const x = guided(
     grip,
@@ -31,7 +32,10 @@ export function phoneFold(
   );
   const y = guided(
     grip,
-    size * aspect + 0.93 * p + 0.64 * sweep + bend * 0.4,
+    (size + unit * 0.012 * hint) * aspect +
+      0.93 * p +
+      0.64 * sweep +
+      bend * 0.4,
     grip?.y ?? 0,
   );
   // Both tangent points move with the free tip. After release the

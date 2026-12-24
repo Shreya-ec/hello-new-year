@@ -9,6 +9,7 @@ import {
   Redo2,
   ImagePlus,
 } from "lucide-react";
+import { muse } from "@/components/Choices";
 import { Sheet, Field, Tabs } from "@/components/UI";
 import { notice } from "@/lib/storage";
 import { readPhoto, output } from "@/lib/export";
@@ -399,10 +400,10 @@ export default function BoardEditor({
                           "letter",
                         ][i]
                       }
-                      onClick={() => add("image", "/muse" + i + ".webp")}
+                      onClick={() => add("image", muse(167 + i))}
                     >
                       <img
-                        src={"/muse" + i + ".webp"}
+                        src={muse(167 + i)}
                         alt=""
                         className="aspect-square object-cover"
                       />

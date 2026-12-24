@@ -1,4 +1,4 @@
-import { Play } from "@/features/play";
+import { Play } from "@/features/PlayLanding";
 import { pageSeo } from "@/lib/seo";
 
 const seo = pageSeo(

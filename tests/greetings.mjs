@@ -17,6 +17,7 @@ for (const width of [390, 1440]) {
   p.on("pageerror", (e) => errors.push(e.message));
   const btn = (name) => p.getByRole("button", { name, exact: true });
   await p.goto(base);
+  await p.locator(".pageGrip").press("Enter");
   await p.waitForTimeout(500);
   await p.locator("#leave-behind").click();
   await p.waitForURL("**/reflect/leave-it/");
@@ -44,6 +45,7 @@ for (const width of [390, 1440]) {
   await p.reload();
   assert.equal(await section.locator("input:checked").count(), 0);
   await p.goto(base);
+  await p.locator(".pageGrip").press("Enter");
   await p.getByRole("link", { name: "Greeting Studio", exact: true }).click();
   await p.waitForURL("**/create/greeting/");
   if (width === 390) {

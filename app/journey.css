@@ -478,11 +478,6 @@ textarea::placeholder {
   font-size: 0.875rem;
 }
 
-/* Keep the sound control on the revealed cover. Navigation inside the
-   experience still uses the regular header. */
-.shell:has(.book[data-cover="compact"]) .coverNav :is(.menu, nav) {
-  display: none;
-}
 .releaseNote {
   position: relative;
   margin: auto;

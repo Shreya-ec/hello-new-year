@@ -28,18 +28,22 @@ for (const width of [390, 820, 1440]) {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
   };
+  const turn = async () => {
+    await ready();
+    await button("Turn the page to the midnight sky").press("Enter");
+    await page.locator('[data-sheet="night"]').waitFor();
+  };
   await page.goto(base);
-  await ready();
-  await button("Turn the page to the midnight sky").press("Enter");
+  await turn();
   for (const [label, href] of [
     ["Create my 2027 vision", "/create/vision-board/"],
-    ["Create my vision board", "/create/vision-board/"],
+    ["Open the studio", "/create/vision-board/"],
     ["Bucket List", "/create/bucket-list/"],
     ["Letter to Future Self", "/create/future-self/"],
     ["Greeting Studio", "/create/greeting/"],
-    ["Discover your 2027 era", "/play/2027-era/"],
-    ["Reveal your fortune", "/play/fortune/"],
-    ["Play with friends", "/play/party-games/"],
+    ["2027 Era Quiz", "/play/2027-era/"],
+    ["Fortune", "/play/fortune/"],
+    ["Party Games", "/play/party-games/"],
     ["Enter Midnight", "/midnight/"],
   ]) {
     assert.equal(await link(label).getAttribute("href"), href, label);
@@ -73,22 +77,20 @@ for (const width of [390, 820, 1440]) {
   await click(button("Finish here"));
   assert.match(await page.locator(".rest").innerText(), /Return five/);
   await click(link("HELLO 2027"));
-  await ready();
+  await turn();
   await click(link("Continue without choosing"));
   await page.waitForURL("**/#stories");
-  await click(link("Begin Rewind 2026"));
+  await click(link("Turn the first page"));
   await click(button("A trip"));
   await click(button("See my recap"));
   await button("Download PNG").waitFor();
   await page.goto(base);
-  await ready();
-  await button("Turn the page to the midnight sky").press("Enter");
-  await page.locator(".daytime").waitFor();
+  await turn();
   if (width < 1000) {
     assert.equal(await button("Menu").isVisible(), false);
     await click(button("Privacy & saved work"));
   } else {
-    await click(button("Menu"));
+    await click(link("Explore the experience"));
     await click(button("Saved work"));
   }
   await click(link("Rewind 2026"));
@@ -98,13 +100,13 @@ for (const width of [390, 820, 1440]) {
     /A trip/,
   );
   await page.goto(base);
-  await ready();
+  await turn();
   await click(button("More connection"));
   await click(link("Plan a night together"));
   await click(button("Friends & parties"));
   await page.getByRole("heading", { name: "The tiny awards show" }).waitFor();
   await page.goto(base);
-  await ready();
+  await turn();
   await click(button("More adventure"));
   await click(link("Find a tradition"));
   await page.waitForURL("**/#traditions");
@@ -122,11 +124,11 @@ for (const width of [390, 820, 1440]) {
   await click(button("Celebration Ideas"));
   await button("Friends & parties").waitFor();
   await page.goto(base + "#play");
-  await ready();
-  await click(link("Reveal your fortune"));
+  await turn();
+  await click(link("Fortune"));
   await page.waitForURL("**/play/fortune/");
   await page.goto(base + "#celebrate");
-  await ready();
+  await turn();
   await click(link("Enter Midnight"));
   await page.waitForURL("**/midnight/");
   await page.locator("select").waitFor();

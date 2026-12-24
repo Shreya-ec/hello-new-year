@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useSelection } from "@/components/ReturnPlace";
 import css from "./create.module.css";
 import { muse, Pages } from "@/components/Choices";
 import { Sheet, Reveal } from "@/components/UI";
@@ -58,7 +58,7 @@ const needs = [
   "A clearer picture",
   "An easier routine",
 ];
-const covers = [9, 0, 2, 13, 14, 12];
+const covers = [109, 110, 111, 112, 113, 114];
 const pauses = [
   "Try starting with “I don’t have to…” on a scrap of paper.",
   "Imagine the last few minutes before bed. What would make them quieter?",
@@ -68,8 +68,8 @@ const pauses = [
   "Choose something you could do while the kettle boils.",
 ];
 export function Reset() {
-  const [tab, pick] = useState(-1),
-    [i, go] = useState(0),
+  const [tab, pick] = useSelection("reset", -1),
+    [i, go] = useSelection("step", 0),
     [saved, save, ready] = useProject("reset", strings, []);
   const tasks = plans[tab]?.slice(1) ?? [],
     kept = tasks.filter((t) => saved.includes(t));

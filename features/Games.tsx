@@ -1,216 +1,203 @@
 "use client";
-import { useState } from "react";
-import { Card } from "@/components/Card";
+import { useContext, useLayoutEffect, useState } from "react";
+import { CurrentGame, useSelection } from "@/components/ReturnPlace";
+import { PartyPrint, type PartyRow } from "./PartyPrint";
+import { memories, likely, dilemmas, deal } from "./partyPrompts";
 import { Stage } from "./PlayArt";
 import { Result } from "@/components/Choices";
 import { ArrowRight, RotateCcw, MoveLeft } from "lucide-react";
 import s from "./play.module.css";
-const likely = [
-  "turn a five-minute stop into a three-hour adventure",
-  "send a voice note at exactly midnight",
-  "learn a whole dance before breakfast",
-  "start a book club and forget to read the book",
-  "make a new friend in a lift",
-  "take a photo of everyone and be in none",
-  "pack snacks for the whole group",
-  "stick to a resolution until December",
-];
-const choices = [
-  ["Relive your best day of 2026", "Peek at one day of 2027"],
-  ["Spend midnight on a mountain", "Dance barefoot on a beach"],
-  ["Get a year of free concerts", "Get a year of free train tickets"],
-  ["Have a personal chef", "Have a perfectly tidy home"],
-  ["Travel back ten years", "Visit yourself ten years from now"],
-  ["Keep your photos", "Keep your playlists"],
-];
-const trivia = [
-  ["How many times do temple bells ring for Joya no Kane?", "108", "12", "365"],
-  [
-    "Where did the first Times Square ball drop take place?",
-    "New York",
-    "London",
-    "Sydney",
-  ],
-  [
-    "Which city celebrates on Copacabana Beach?",
-    "Rio de Janeiro",
-    "Dubai",
-    "Bangkok",
-  ],
-  [
-    "Which food is associated with Japan’s year-crossing tradition?",
-    "Soba noodles",
-    "Rice pudding",
-    "Mango sticky rice",
-  ],
-  [
-    "Which landmark is next to the Sydney Harbour Bridge fireworks?",
-    "Opera House",
-    "London Eye",
-    "Wat Arun",
-  ],
-];
-const prompts = [
-  "Where did I have my favourite meal of 2026?",
-  "Which song did I play on repeat?",
-  "What was my funniest mistake?",
-  "What new thing did I try?",
-  "Which day would I repeat?",
-];
 const games = [
+  "2026 memory quiz",
+  "Would you rather",
   "Most likely to",
   "Guess the memory",
-  "New Year trivia",
-  "Would you rather",
-  "2026 memory quiz",
 ];
 const rules = [
-  "Read the question aloud. On three, point to a friend. Whoever gets the most votes wins the round.",
-  "Write a clue about a shared memory. Let the group guess who was there, then tell the story.",
-  "Agree on one answer per question. Each correct pick earns the group a point.",
-  "Pass the phone. Tap one choice each, then compare the votes before moving on.",
   "One player writes a secret answer. Pass the phone, guess out loud and reveal. Score one point per match.",
+  "Pass the phone and tap one choice each. See where the room agrees and which questions divide it.",
+  "On three, point to a friend. Add the winner’s nickname or both names for a tie. Only named awards appear on your card.",
+  "Write a clue about a shared memory. Let the group guess who was there, then tell the story.",
 ];
-const rounds = [
-  likely.length,
-  1,
-  trivia.length,
-  choices.length,
-  prompts.length,
-];
-function Round({ mode, restart }: { mode: number; restart: () => void }) {
-  const [n, next] = useState(0),
-    [score, points] = useState(0),
-    [answer, set] = useState(""),
-    [hidden, hide] = useState(false),
-    [favourites, keep] = useState<string[]>([]),
-    [votes, vote] = useState([0, 0]);
+const rounds = [5, 6, 8, 1];
+
+function startGame(mode: number) {
   const total = rounds[mode];
-  function advance() {
-    if (mode === 3 && votes.some(Boolean))
-      keep([
-        ...favourites,
-        votes[0] === votes[1]
-          ? "Split vote · " + choices[n].join(" or ")
-          : choices[n][votes[0] > votes[1] ? 0 : 1],
-      ]);
-    next(n + 1);
-    set("");
-    hide(false);
-    vote([0, 0]);
+  return {
+    id: Date.now(),
+    mode,
+    deck:
+      mode === 0
+        ? deal(memories, total)
+        : mode === 2
+          ? deal(likely, total)
+          : [],
+    pairs: mode === 1 ? deal(dilemmas, total) : [],
+    n: 0,
+    answer: "",
+    hidden: false,
+    revealed: false,
+    results: [] as PartyRow[],
+    votes: [] as number[],
+  };
+}
+export type Game = ReturnType<typeof startGame>;
+function Round({
+  game,
+  update,
+  restart,
+}: {
+  game: Game;
+  update: (patch: Partial<Game>) => void;
+  restart: () => void;
+}) {
+  const { mode, n, answer, hidden, results, votes, deck, pairs } = game;
+  const total = rounds[mode];
+  const names = [
+    ...new Set(
+      results.flatMap((row) => (row.kind === "award" ? [row.name] : [])),
+    ),
+  ];
+  const counts = [0, 1].map((i) => votes.filter((v) => v === i).length);
+  function advance(correct?: boolean) {
+    let row: PartyRow | undefined;
+    if (mode === 0 && correct !== undefined)
+      row = { kind: "memory", question: deck[n], correct };
+    if (mode === 1 && votes.length)
+      row = { kind: "vote", options: pairs[n], counts };
+    if (mode === 2 && answer.trim())
+      row = { kind: "award", name: answer.trim(), award: deck[n] };
+    update({
+      results: row ? [...results, row] : results,
+      n: n + 1,
+      answer: "",
+      hidden: false,
+      revealed: false,
+      votes: [],
+    });
   }
-  if (n === total)
+  if (n === total) {
+    const score = results.filter(
+      (r) => r.kind === "memory" && r.correct,
+    ).length;
+    const title =
+      mode === 0 && results.length
+        ? score + " out of " + results.length
+        : mode === 1
+          ? "The room has spoken"
+          : mode === 2
+            ? "The group awards"
+            : "Round complete!";
     return (
       <Result>
         <div className="text-center stack">
-          <h2>
-            {mode === 2 || mode === 4
-              ? score + " out of " + total
-              : "Round complete!"}
-          </h2>
-          <Card
-            theme={2}
-            title={games[mode]}
-            body={
-              mode === 3 && favourites.length
-                ? "Our choices\n" + favourites.join("\n")
-                : mode === 2 || mode === 4
-                  ? "We got " + score + " out of " + total + "!"
-                  : mode === 1
-                    ? "Ask your friends which moment they’d relive with you."
-                    : "Our next adventure starts with whoever packed the snacks."
-            }
-          />
+          <h2>{title}</h2>
+          {results.length ? (
+            <PartyPrint title={games[mode]} rows={results} />
+          ) : (
+            <p>
+              {mode === 3
+                ? "Pass the phone to the next storyteller."
+                : mode === 2
+                  ? "No names recorded. Your votes stayed in the room."
+                  : "No rounds scored."}
+            </p>
+          )}
           <button className="btn" onClick={restart}>
             Play again
           </button>
         </div>
       </Result>
     );
+  }
   return (
     <Result key={n} focus={n > 0}>
       <div className={"stack text-center " + s.round}>
-        {mode !== 1 && (
+        {mode !== 3 && (
           <div className="eyebrow">
             Round {n + 1} of {total}
           </div>
         )}
-        {mode === 0 && <h2>Who is most likely to {likely[n]}?</h2>}
-        {mode === 3 && (
-          <>
-            <h2>Would you rather…</h2>
-
-            {choices[n].map((s, i) => (
-              <button
-                key={s}
-                className="chip"
-                onClick={() => vote(votes.map((v, j) => (i === j ? v + 1 : v)))}
-              >
-                {s} · {votes[i]} {votes[i] === 1 ? "vote" : "votes"}
-              </button>
-            ))}
-          </>
-        )}
         {mode === 2 && (
           <>
-            <h2>{trivia[n][0]}</h2>
-            {[0, 1, 2]
-              .map((i) => trivia[n][1 + ((i + n + 1) % 3)])
-              .map((s) => (
-                <button
-                  className="chip"
-                  key={s}
-                  disabled={!!answer}
-                  data-state={
-                    !answer
-                      ? undefined
-                      : s === trivia[n][1]
-                        ? "right"
-                        : s === answer
-                          ? "wrong"
-                          : undefined
-                  }
-                  onClick={() => {
-                    set(s);
-                    if (s === trivia[n][1]) points(score + 1);
-                  }}
-                >
-                  {s}
-                </button>
-              ))}
-            {answer && (
-              <p role="status">
-                {answer === trivia[n][1]
-                  ? "Correct!"
-                  : "The answer is " + trivia[n][1] + "."}
-              </p>
+            <h2>Who is most likely to {deck[n]}?</h2>
+            <label>
+              Winner or tie (optional)
+              <input
+                autoComplete="off"
+                maxLength={30}
+                value={answer}
+                placeholder="Mia or Mia & Sam"
+                onChange={(e) => update({ answer: e.target.value })}
+              />
+            </label>
+            {names.length > 0 && (
+              <div className="actions">
+                {names.map((name) => (
+                  <button
+                    className="chip"
+                    key={name}
+                    aria-pressed={answer === name}
+                    onClick={() =>
+                      update({ answer: answer === name ? "" : name })
+                    }
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
             )}
           </>
         )}
-        {(mode === 1 || mode === 4) && (
+        {mode === 1 && (
           <>
-            <h2>{mode === 1 ? "Guess the memory" : prompts[n]}</h2>
+            <h2>Would you rather…</h2>
+            {pairs[n].map((choice, i) => (
+              <button
+                className={"chip " + s.vote}
+                key={choice}
+                onClick={() => update({ votes: [...votes, i] })}
+              >
+                <strong>{i ? "B" : "A"}</strong>
+                <span>{choice}</span>
+                <small>
+                  {counts[i]} {counts[i] === 1 ? "vote" : "votes"}
+                </small>
+              </button>
+            ))}
+            <button
+              className="under justify-self-center"
+              disabled={!votes.length}
+              onClick={() => update({ votes: votes.slice(0, -1) })}
+            >
+              Undo last vote
+            </button>
+          </>
+        )}
+        {(mode === 3 || mode === 0) && (
+          <>
+            <h2>{mode === 3 ? "Guess the memory" : deck[n]}</h2>
             {!hidden ? (
               <>
                 <label>
-                  {mode === 1
+                  {mode === 3
                     ? "Secretly write a memory you shared with someone here."
                     : "Write your answer in private."}
                   <textarea
                     value={answer}
                     maxLength={220}
-                    onChange={(e) => set(e.target.value)}
+                    onChange={(e) => update({ answer: e.target.value })}
                   />
                 </label>
                 <button
                   className="btn"
                   disabled={!answer.trim()}
-                  onClick={() => hide(true)}
+                  onClick={() => update({ hidden: true })}
                 >
-                  {mode === 1 ? "Show the clue" : "Hide and pass"}
+                  {mode === 3 ? "Show the clue" : "Hide and pass"}
                 </button>
               </>
-            ) : mode === 1 ? (
+            ) : mode === 3 ? (
               <>
                 <p>
                   Read this memory aloud. Guess who shared it with the writer,
@@ -221,60 +208,53 @@ function Round({ mode, restart }: { mode: number; restart: () => void }) {
             ) : (
               <Guess
                 answer={answer}
-                correct={() => points(score + 1)}
                 advance={advance}
+                reveal={game.revealed}
+                onReveal={() => update({ revealed: true })}
               />
             )}
           </>
         )}
-        {mode !== 4 && (mode !== 1 || hidden) && (
+        {mode !== 0 && (mode !== 3 || hidden) && (
           <button
             className="btn"
-            disabled={
-              (mode === 2 && !answer) || (mode === 3 && !votes.some(Boolean))
-            }
-            onClick={advance}
+            disabled={mode === 1 && !votes.length}
+            onClick={() => advance()}
           >
             {n === total - 1 ? "Finish round" : "Next round"}
           </button>
         )}
-        {n < total - 1 &&
-          mode !== 0 &&
-          !hidden &&
-          !answer &&
-          !votes.some(Boolean) && (
-            <button className="under justify-self-center" onClick={advance}>
-              Skip round
-            </button>
-          )}
+        {(mode === 0 || mode === 1) && !hidden && !answer && !votes.length && (
+          <button
+            className="under justify-self-center"
+            onClick={() => advance()}
+          >
+            Skip round
+          </button>
+        )}
       </div>
     </Result>
   );
 }
 function Guess({
+  reveal,
+  onReveal,
   answer,
-  correct,
   advance,
 }: {
+  reveal: boolean;
+  onReveal: () => void;
   answer: string;
-  correct: () => void;
-  advance: () => void;
+  advance: (correct: boolean) => void;
 }) {
-  const [reveal, set] = useState(false);
   return reveal ? (
     <>
       <h3>{answer}</h3>
       <div className="actions">
-        <button
-          className="btn"
-          onClick={() => {
-            correct();
-            advance();
-          }}
-        >
+        <button className="btn" onClick={() => advance(true)}>
           Got it
         </button>
-        <button className="btn alt" onClick={advance}>
+        <button className="btn alt" onClick={() => advance(false)}>
           Missed it
         </button>
       </div>
@@ -282,31 +262,41 @@ function Guess({
   ) : (
     <>
       <p>Say your guess out loud before you peek.</p>
-      <button className="btn" onClick={() => set(true)}>
+      <button className="btn" onClick={onReveal}>
         Reveal answer
       </button>
     </>
   );
 }
 export function Games() {
-  const [mode, set] = useState(-1);
-  const [session, refresh] = useState(0);
+  // Only the ID enters history. Answers and nicknames stay in this tab’s memory.
+  const tableRef = useContext(CurrentGame);
+  const [id, select] = useSelection("party", 0);
+  const [game, change] = useState<Game | null>(null);
+  useLayoutEffect(() => {
+    if (id && tableRef?.current?.id === id) change(tableRef.current);
+  }, [id, tableRef]);
+  function play(table: Game | null) {
+    if (tableRef) tableRef.current = table;
+    select(table?.id ?? 0);
+    change(table);
+  }
   function restart() {
-    refresh((k) => k + 1);
+    if (game) play(startGame(game.mode));
   }
   return (
     <Stage title="Party Games" tone={s.party}>
-      {mode === -1 ? (
+      {!game ? (
         <div className={s.lobby}>
           <h2>
             Pass the <em>phone.</em>
           </h2>
-          <p>One screen, two or more friends. Pick a game to start.</p>
+          <p>One phone is all you need. Who’s going first?</p>
           <div className={s.lineup}>
             {games.map((name, i) => (
               <button
                 key={name}
-                onClick={() => set(i)}
+                onClick={() => play(startGame(i))}
                 aria-label={name}
                 aria-describedby={"rule-" + i}
               >
@@ -326,17 +316,21 @@ export function Games() {
       ) : (
         <div className={s.game}>
           <div className={s.gameNav}>
-            <button onClick={() => set(-1)}>
+            <button onClick={() => play(null)}>
               <MoveLeft size={17} /> Other games
             </button>
             <button onClick={restart}>
               <RotateCcw size={16} /> Restart
             </button>
           </div>
-          <div className={s.ticket} key={session}>
-            <h2>{games[mode]}</h2>
-            <p>{rules[mode]}</p>
-            <Round mode={mode} restart={restart} />
+          <div className={s.ticket} key={game.id}>
+            <h2>{games[game.mode]}</h2>
+            <p>{rules[game.mode]}</p>
+            <Round
+              game={game}
+              update={(patch) => play({ ...game, ...patch })}
+              restart={restart}
+            />
           </div>
         </div>
       )}

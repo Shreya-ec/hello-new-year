@@ -1,5 +1,6 @@
 "use client";
 import { CopyText } from "@/components/CopyText";
+import { useSelection } from "@/components/ReturnPlace";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Download, Share2 } from "lucide-react";
@@ -176,7 +177,7 @@ export default function Recap({
   savePhotos: (value: Memory[]) => void;
   edit: () => void;
 }) {
-  const [index, change] = useState(0);
+  const [index, change] = useSelection("recap", 0);
   const [count, total] = useState(1);
   const [combining, combine] = useState(false);
   const [file, prepare] = useState<File>();
@@ -214,6 +215,10 @@ export default function Recap({
       buffer.height = 1500;
       const ctx = buffer.getContext("2d")!;
       const sheets = layout(ctx, entries, included);
+      if (index >= sheets.length) {
+        change(0);
+        return;
+      }
       const sheet = sheets[index];
       const missing = await draw(ctx, sheet, index, sheets.length);
       if (!active) return;
@@ -248,7 +253,7 @@ export default function Recap({
     return () => {
       active = false;
     };
-  }, [index, entries, included, empty]);
+  }, [index, entries, included, empty, change]);
   function flip(n: number) {
     prepare(undefined);
     fail("");

@@ -1,5 +1,5 @@
 /* Keep the shared sound switch and navigation reachable while writing. */
-:global(.shell):has(.stage) header {
+:global(.shell):has(main > .stage) header {
   position: sticky;
   top: 0;
   background: var(--navy);
@@ -36,7 +36,7 @@
 .sky::before {
   content: "";
   background:
-    linear-gradient(to bottom, #150d2d26, #140d29aa 68%, #28144933),
+    linear-gradient(to bottom, #17152e88, #140d29aa 68%, #28144977),
     url("/sky.webp") center/cover;
 }
 .sky::after {
@@ -127,7 +127,6 @@
   min-width: 0;
   text-shadow: 0 2px 14px #120922;
 }
-.settings,
 .actions,
 .location,
 .eyeline,
@@ -140,7 +139,9 @@
 }
 .location {
   position: relative;
-  max-width: calc(100% - 56px);
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
 }
 .location svg {
   position: absolute;
@@ -153,8 +154,7 @@
 .location svg:last-child {
   right: 14px;
 }
-.location select,
-.sparkles {
+.location select {
   color: #fff9ed;
   border: 1px solid #ffe6b980;
   border-radius: 50px;
@@ -162,8 +162,6 @@
   cursor: pointer;
   margin: 0;
   height: 45px;
-}
-.location select {
   width: 100%;
   padding: 0 38px 0 42px;
   text-align: center;
@@ -174,8 +172,6 @@
   background: #1e1236;
   color: white;
 }
-.sparkles[aria-pressed="true"],
-.sparkles:hover,
 .location select:hover {
   color: var(--champagne);
   border-color: #ffda91;
@@ -208,18 +204,11 @@
   height: 1px;
   background: linear-gradient(90deg, transparent, #ffdf99);
 }
-.eyeline i:after {
-  content: "✦";
-  position: absolute;
-  right: -9px;
-  top: 0;
-  transform: translateY(-50%);
-  font-size: 1.1rem;
-}
+
 .eyeline i:last-child {
   transform: rotate(180deg);
 }
-.moment h1 {
+.moment :is(h1, h2) {
   font: 400 var(--title)/1.12 var(--script);
   color: var(--champagne);
   margin: clamp(8px, 1.8svh, 24px) 0 clamp(13px, 2.2svh, 33px);
@@ -255,12 +244,8 @@
   text-wrap: balance;
   max-width: 36em;
 }
-.moment[data-done="true"] h1 {
+.moment[data-done="true"] :is(h1, h2) {
   animation: arrive 0.95s both;
-}
-.moment h2 {
-  font: 550 clamp(2rem, 4vw, 4.8rem)/1.2 var(--serif);
-  animation: arrive 0.85s 0.12s both;
 }
 @keyframes arrive {
   from {
@@ -272,14 +257,14 @@
   gap: 16px;
   flex-wrap: wrap;
 }
-.actions button:first-child {
+.actions :is(button, a):first-child {
   background: var(--champagne);
 }
-.actions button:first-child:hover:not(:disabled) {
+.actions :is(button, a):first-child:hover:not(:disabled) {
   background: #fff0cd;
   color: var(--ink);
 }
-.actions button:first-child:hover:not(:disabled) svg {
+.actions :is(button, a):first-child:hover:not(:disabled) svg {
   color: #604220;
 }
 .actions button:nth-child(2) {
@@ -406,7 +391,7 @@
   .stage[data-panel] .moment {
     margin: 18px auto;
   }
-  .stage[data-panel] .moment h1 {
+  .stage[data-panel] .moment :is(h1, h2) {
     font-size: min(11vw, 64px);
     margin: 6px 0 12px;
   }
@@ -457,7 +442,7 @@
   .stage:not([data-panel]) .moment {
     margin: 6svh auto 4svh;
   }
-  .moment h1 {
+  .moment :is(h1, h2) {
     margin: 22px 0 24px;
   }
   .eyeline {
@@ -490,7 +475,7 @@
   .stage:not([data-panel]) .moment {
     margin: 18px auto;
   }
-  .stage .moment h1 {
+  .stage .moment :is(h1, h2) {
     font-size: min(14vw, 13svh);
     margin: 8px 0 10px;
   }
@@ -536,4 +521,8 @@
   .finale {
     display: none;
   }
+}
+
+:global(#celebrate) .sky::before {
+  mask-image: linear-gradient(transparent, black 36%);
 }

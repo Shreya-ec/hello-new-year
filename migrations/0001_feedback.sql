@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS turns (
+  year INTEGER PRIMARY KEY,
+  total INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS feedback (
+  id TEXT PRIMARY KEY,
+  visitor TEXT NOT NULL,
+  note TEXT,
+  received INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_heart ON feedback(visitor) WHERE note IS NULL;
+CREATE INDEX IF NOT EXISTS recent_notes ON feedback(received DESC) WHERE note IS NOT NULL;

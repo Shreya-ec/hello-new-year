@@ -28,6 +28,7 @@ const CelebrationCard = memo(function CelebrationCard({
       <Card
         title="Happy New Year 2027!"
         paper={signature}
+        artwork="/sky.webp"
         body={`Sending you a little midnight magic${city ? " from " + city : ""}. May this be the year we make more memories together.`}
         foot={name.trim() ? "With love, " + name.trim() : "HELLO 2027"}
       />

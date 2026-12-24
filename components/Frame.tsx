@@ -1,7 +1,10 @@
 "use client";
+import type { Game } from "@/features/Games";
+import { CanReturn, CurrentGame, useReturnPlace } from "./ReturnPlace";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ArrowLeft,
   ArrowUp,
   ArrowUpRight,
   LockKeyhole,
@@ -16,17 +19,52 @@ import { clear, get, keys } from "idb-keyval";
 import { primary, sectionFor, shelf } from "@/lib/navigation";
 import { notice } from "@/lib/notice";
 import { database } from "@/lib/database";
+import { feedbackEnabled } from "@/lib/feedback";
+// Next skips scrolling if a visitor chooses the current fragment again
+// after scrolling to a different chapter by hand.
+function revisit(id: string, event: { preventDefault(): void }) {
+  if (location.pathname !== "/" || location.hash !== "#" + id) return;
+  const section = document.getElementById(id);
+  if (!section) return;
+  event.preventDefault();
+  section.focus({ preventScroll: true });
+  section.scrollIntoView({ block: "start" });
+}
+
 export function Logo() {
+  const home = usePathname() === "/";
   return (
-    <Link prefetch={false} href="/" className="brand">
-      <svg width="34" height="38" viewBox="0 0 40 44" aria-hidden>
+    <Link
+      prefetch={false}
+      href={home ? "/#main" : "/"}
+      onNavigate={(event) => revisit("main", event)}
+      className="brand"
+    >
+      <svg className="brandPage" viewBox="0 0 64 64" aria-hidden>
         <path
-          d="M20 0Q21 21 40 22Q21 23 20 44Q19 23 0 22Q19 21 20 0"
           fill="currentColor"
+          fillRule="evenodd"
+          d="M10 7h30C53 24 33 39 26 47c8 1 17 4 22 10H10Z M26 13Q27 24 36 25Q27 26 26 37Q25 26 16 25Q25 24 26 13Z"
         />
-        <path d="M7 9L33 35M7 35L33 9" stroke="currentColor" />
+        <path
+          fill="var(--page-fold)"
+          d="M44 9c12 14 10 33 10 47-5-7-13-10-22-11 9-11 17-24 12-36Z"
+        />
       </svg>
-      HELLO <span>2027</span>
+      <span className="sr-only">HELLO </span>
+      <svg className="brandHello" viewBox="-2 0 168 72" aria-hidden>
+        <g
+          stroke="currentColor"
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="5.4"
+        >
+          <path d="M31 10Q16 37 10 60M59 7C52 23 38 50 40 57C42 63 53 53 58 47M3 42C13 36 36 32 58 30" />
+          <path d="M55 49C65 48 78 39 72 35C63 29 49 60 66 59C86 58 109 8 100 7C88 5 72 62 88 59C107 57 134 5 124 6C114 7 97 60 112 59Q118 59 125 50M141 37C132 31 116 59 130 59C144 59 149 33 141 35C133 38 145 55 161 40" />
+        </g>
+      </svg>
+      <span className="brandYear">2027</span>
     </Link>
   );
 }
@@ -89,6 +127,8 @@ function Sound() {
   );
 }
 export function Frame({ children }: { children: React.ReactNode }) {
+  const canReturn = useReturnPlace();
+  const game = useRef<Game | null>(null);
   const path = usePathname(),
     [open, set] = useState(false),
     dialog = useRef<HTMLDialogElement>(null),
@@ -116,6 +156,48 @@ export function Frame({ children }: { children: React.ReactNode }) {
     set(false);
   }, [path]);
   const section = sectionFor(path);
+  const [reading, read] = useState<string | null>(null);
+  useEffect(() => {
+    if (path !== "/") return;
+    const journey = document.getElementById("wishing");
+    const sections = primary.map(({ anchor }) =>
+      document.getElementById(anchor),
+    );
+    let frame = 0;
+    function update() {
+      frame = 0;
+      // The first section starts exactly at the bottom of the hero.
+      // Allow subpixel rounding when jumping to #wishing.
+      if (
+        !journey?.getClientRects().length ||
+        journey.getBoundingClientRect().top > 0.5
+      ) {
+        read(null);
+        return;
+      }
+      const line = Math.min(160, innerHeight * 0.28);
+      let current = journey.id;
+      for (const section of sections) {
+        if (section && section.getBoundingClientRect().top <= line)
+          current = section.id;
+      }
+      read(current);
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [path]);
+  const home = path === "/";
+  const collection =
+    section && path.replace(/\/$/, "") !== section.href ? section : null;
   const night = [
     "/midnight",
     "/play",
@@ -126,8 +208,10 @@ export function Frame({ children }: { children: React.ReactNode }) {
     [savedCities, setSavedCities] = useState<string[]>([]),
     [confirming, ask] = useState(false),
     [error, fail] = useState("");
+  const [hasInbox, setHasInbox] = useState(false);
   const cancel = useRef<HTMLButtonElement>(null);
   async function library() {
+    void feedbackEnabled().then(setHasInbox);
     set(false);
     ask(false);
     fail("");
@@ -180,7 +264,9 @@ export function Frame({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       <header
-        className={path === "/" ? "coverNav" : undefined}
+        className={home ? "coverNav" : undefined}
+        data-reading={home ? reading : undefined}
+        inert={home && !reading}
         onBlur={(e) => {
           if (
             open &&
@@ -193,54 +279,92 @@ export function Frame({ children }: { children: React.ReactNode }) {
           if ((e.target as Element).closest("a")) set(false);
         }}
       >
-        {path !== "/" && <Logo />}
+        <div className="brandGroup">
+          {canReturn && (
+            <button
+              aria-label="Back"
+              className="icon returnButton"
+              onClick={() => history.back()}
+            >
+              <ArrowLeft aria-hidden size={20} />
+            </button>
+          )}
+          <Logo />
+        </div>
         <nav id="main-nav" aria-label="Main" className={open ? "open" : ""}>
           {primary.map((item) => (
             <Link
               prefetch={false}
               key={item.href}
-              aria-current={section === item ? "page" : undefined}
-              href={item.href}
+              aria-current={
+                path === "/"
+                  ? reading === item.anchor
+                    ? "location"
+                    : undefined
+                  : section === item
+                    ? "page"
+                    : undefined
+              }
+              href={"/#" + item.anchor}
+              onNavigate={(event) => revisit(item.anchor, event)}
             >
               {item.label}
             </Link>
           ))}
-          {path === "/" && (
-            <button className="under" onClick={library}>
+        </nav>
+        <div className="tools">
+          {home && (
+            <button className="savedShortcut" onClick={library}>
+              <LockKeyhole size={15} aria-hidden />
               Saved work
             </button>
           )}
-        </nav>
-        <div className="tools">
           <Sound />
           {path !== "/" && (
             <Link
               prefetch={false}
-              href="/midnight"
+              href="/#celebrate"
               className="mid"
               aria-current={path.startsWith("/midnight") ? "page" : undefined}
             >
-              <MoonStar size={18} />
-              Midnight
+              <MoonStar size={18} aria-hidden />
+              <span>Midnight</span>
             </Link>
           )}
-          <button
-            aria-label="Menu"
-            aria-controls="main-nav"
-            aria-expanded={open}
-            className="menu icon"
-            onClick={() => set(!open)}
-          >
-            {open ? <X /> : <Menu />}
-            {path === "/" && <span>Menu</span>}
-          </button>
+          {!home && (
+            <button
+              aria-label="Menu"
+              aria-controls="main-nav"
+              aria-expanded={open}
+              className="menu icon"
+              onClick={() => set(!open)}
+            >
+              {open ? <X /> : <Menu />}
+            </button>
+          )}
         </div>
       </header>
       <main id="main" tabIndex={-1}>
-        {children}
+        <CanReturn.Provider value={canReturn}>
+          <CurrentGame.Provider value={game}>{children}</CurrentGame.Provider>
+        </CanReturn.Provider>
       </main>
       <footer>
         <Logo />
+        {collection && (
+          <Link
+            className="collectionLink"
+            href={collection.href}
+            prefetch={false}
+          >
+            {collection.label === "Reflect"
+              ? "All reflection activities"
+              : collection.label === "Create"
+                ? "All creative tools"
+                : "All games & wishes"}
+            <ArrowUpRight size={16} aria-hidden />
+          </Link>
+        )}
         <button className="privacy" onClick={library}>
           <LockKeyhole size={16} aria-hidden />
           Privacy & saved work
@@ -283,6 +407,13 @@ export function Frame({ children }: { children: React.ReactNode }) {
           data or leaving a private session may erase them. Download anything
           you want to keep.
         </p>
+        {hasInbox && (
+          <p>
+            We count completed page turns. If you send a heart or a note, a
+            random browser ID helps count responses once. Clearing saved work
+            won’t remove feedback you’ve sent to the developer.
+          </p>
+        )}
         {error && <p role="alert">{error}</p>}
         {!confirming && !error && (
           <div className="savedLinks">

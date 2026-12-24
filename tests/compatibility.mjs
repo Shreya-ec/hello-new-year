@@ -65,7 +65,7 @@ for (const name of (process.env.ENGINES || "chrome,webkit,firefox").split(
             ]);
           await p.touchscreen.tap(x + 4, y);
         } else await p.locator(".pageGrip").press("Enter");
-        await p.locator(".daytime").waitFor();
+        await p.locator('[data-sheet="night"]').waitFor();
         assert.equal(
           await p.locator(".nextSheet .digits div").last().textContent(),
           "01Seconds",

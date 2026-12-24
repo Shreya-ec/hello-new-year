@@ -90,7 +90,7 @@ for (const [width, height] of [
       const lead = page.locator(sheet + " .heroLead");
       assert.equal(
         await lead.evaluate((el) => getComputedStyle(el).animationDelay),
-        "0.48s",
+        "0.32s",
       );
       await lead.waitFor({ state: "visible", timeout: 2000 });
     }
@@ -225,20 +225,47 @@ for (const [width, height] of [
   await snap("full");
   assert.equal(await progress(), 100);
   await input("End", 0.385, fromY + 0.1);
-  assert(await page.locator(".coverNav").isVisible());
+  const bar = page.locator(".coverNav");
+  assert.equal(await bar.isVisible(), false);
+  const scrollPastHero = (remaining) =>
+    page.evaluate(async (remaining) => {
+      const bottom = document
+        .querySelector(".book")
+        .getBoundingClientRect().bottom;
+      window.scrollBy({ top: bottom - remaining, behavior: "instant" });
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+    }, remaining);
+  await scrollPastHero(30);
+  assert.equal(await bar.isVisible(), false);
+  assert(await bar.evaluate((el) => el.inert));
+  await scrollPastHero(0);
+  await page.locator('header[data-reading="wishing"]').waitFor();
+  await page.waitForFunction(() => {
+    const bar = document.querySelector(".coverNav");
+    return bar.getBoundingClientRect().top === 0 && !bar.inert;
+  });
   assert(await page.getByRole("button", { name: "Ambient sound" }).isVisible());
+  assert.equal(await page.locator("nav a").count(), 5);
+  await scrollPastHero(30);
+  await bar.waitFor({ state: "hidden" });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  const freshCover = async () => {
+    await page.reload();
+    await page.locator('.book:not([data-cover="initial"])').waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await settled(0);
+  };
   assert.equal(
-    await page.getByRole("button", { name: "Menu" }).isVisible(),
-    desktop,
+    await page.locator(".daytime, .returnGrip, .pageGrip").count(),
+    0,
   );
-  if (desktop) {
-    await page.getByRole("button", { name: "Menu" }).click();
-    assert.equal(await page.locator("nav a").count(), 5);
-    await page.keyboard.press("Escape");
-    assert.equal(await page.locator("nav").isVisible(), false);
-  }
-  await page.getByRole("button", { name: "Drag up for 2026" }).click();
-  await settled(0);
+  await input("Start", 0.5, 0.5);
+  await input("End", 0.5, 0.5);
+  assert.equal(await book.getAttribute("data-sheet"), "night");
+  await freshCover();
   const trigger = page.getByRole("button", {
     name: "Turn the page to the midnight sky",
   });
@@ -280,9 +307,8 @@ for (const [width, height] of [
   await input("Start", 0.98, 0.86);
   await input("Move", 0.98, 0.2);
   await input("End", 0.98, 0.2);
-  await settled(desktop ? -100 : 0);
-  await checkCover(true);
-  await reset();
+  assert.equal(await book.getAttribute("data-sheet"), "night");
+  await freshCover();
   await input("Start", 0.95, 0.24);
   await input("Move", 0.95, 0.5);
   await input("End", 0.95, 0.5);
@@ -296,19 +322,14 @@ for (const [width, height] of [
   await input("Move", 0.95, 0.86);
   await input("End", 0.95, 0.86);
   await settled(100);
-  const reverse = await page.locator(".daytime").boundingBox();
-  const bx = (reverse.x + reverse.width / 2) / width,
-    by = (reverse.y + reverse.height / 2 - box.y) / box.height;
-  await input("Start", bx, by);
-  await input("Move", bx, 0.18);
-  await input("End", bx, 0.18);
-  await settled(desktop ? -100 : 0);
-  await checkCover(true);
-  await input("Start", 0.96, 0.22);
-  await input("Move", 0.96, 0.93);
-  await input("End", 0.96, 0.93);
-  await settled(100);
-  console.log("PASS cover, reverse, down and up", width);
+  // Swiping up over the year scrolls the homepage instead of closing the cover.
+  await input("Start", 0.5, 0.5);
+  for (const y of [0.44, 0.35, 0.24, 0.1]) await input("Move", 0.5, y);
+  await input("End", 0.5, 0.1);
+  if (touch) assert(await page.evaluate(() => window.scrollY > 0));
+  assert.equal(await book.getAttribute("data-sheet"), "night");
+  assert.equal(await progress(), 100);
+  console.log("PASS cover, partial peel, one-way turn and scroll", width);
   await page.close();
 }
 await browser.close();

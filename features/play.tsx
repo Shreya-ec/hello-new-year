@@ -1,97 +1,16 @@
 "use client";
-import { activities, exploreTabs, hubs } from "@/lib/navigation";
+import { activities, exploreTabs } from "@/lib/navigation";
 import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useSelection } from "@/components/ReturnPlace";
 import Link from "next/link";
 import { Result, muse } from "@/components/Choices";
-import {
-  ArrowUpRight,
-  ArrowRight,
-  Check,
-  Moon,
-  Sun,
-  Heart,
-  Dice5,
-  RotateCcw,
-} from "lucide-react";
+import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import { Wishes } from "./Wishes";
 import { winner } from "@/lib/quiz";
-import { Stage, Oracle, signs, Wheel, colours } from "./PlayArt";
+import { Stage, Oracle, signs } from "./PlayArt";
 import { PlayPrint } from "./PlayPrint";
 import s from "./play.module.css";
 export { Games } from "./Games";
-
-export function Play() {
-  const router = useRouter();
-  const [pick, setPick] = useState<number | null>(null);
-  useEffect(() => {
-    if (pick === null) return;
-    const timer = setTimeout(
-      () => router.push(hubs.play[pick].href),
-      matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 920,
-    );
-    return () => clearTimeout(timer);
-  }, [pick, router]);
-  return (
-    <div className={s.stage + " " + s.night}>
-      <div className={s.inside}>
-        <div className={s.marquee}>
-          <Link href="/" aria-label="Back to Hello 2027" className={s.kicker}>
-            ✦　Hello 2027　✦
-          </Link>
-          <h1>
-            A little <em>magic</em>
-          </h1>
-          <p>Pick a favourite or give the wheel a spin.</p>
-        </div>
-        <div className={s.show}>
-          <button
-            className={s.wheel}
-            aria-label="Spin for a surprise"
-            disabled={pick !== null}
-            onClick={() =>
-              setPick(Math.floor(Math.random() * hubs.play.length))
-            }
-          >
-            <Wheel spin={pick === null ? 0 : 720 - 45 * pick} />
-            <span aria-live="polite">
-              {pick === null ? "Surprise me" : hubs.play[pick].label}
-            </span>
-          </button>
-          <div className={s.bill}>
-            {hubs.play.map(({ href, label }, i) => {
-              const Icon = [Sun, Moon, Dice5, Heart][i];
-              return (
-                <Link
-                  href={href}
-                  key={href}
-                  onClick={() => setPick(null)}
-                  data-picked={pick === i}
-                >
-                  <Icon color={colours[i]} strokeWidth={1.5} aria-hidden />
-                  <div>
-                    <h2>{label}</h2>
-                    <p>
-                      {
-                        [
-                          "Five snapshots to find your alter ego.",
-                          "Choose a card. Get a little cosmic gossip.",
-                          "Five games, one phone, your favourite people.",
-                          "Tuck a wish away and open it anytime.",
-                        ][i]
-                      }
-                    </p>
-                  </div>
-                  <ArrowUpRight aria-hidden />
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function Jar() {
   return (
@@ -269,15 +188,8 @@ const routes = [
   ["Host a game", activities.games.href],
   ["Try a reset", activities.reset.href],
 ];
-const eraPictures = [
-  [0, 6, 2, 10, 7, 9],
-  [13, 3, 2, 8, 11, 9],
-  [0, 11, 12, 8, 7, 13],
-  [13, 3, 7, 8, 11, 9],
-  [1, 6, 2, 8, 11, 9],
-];
 export function Era() {
-  const [answers, set] = useState<number[]>([]);
+  const [answers, set] = useSelection("era", []);
   const [selected, select] = useState<number | null>(null);
   const question = useRef<HTMLHeadingElement>(null);
   const n = answers.length,
@@ -295,7 +207,7 @@ export function Era() {
       matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 230,
     );
     return () => clearTimeout(timer);
-  }, [selected]);
+  }, [selected, set]);
   const previous = useRef(n);
   useEffect(() => {
     if (n !== previous.current && question.current) {
@@ -356,7 +268,7 @@ export function Era() {
                   disabled={selected !== null}
                   onClick={() => select(i)}
                 >
-                  <img src={muse(eraPictures[n][i])} alt="" />
+                  <img src={muse(15 + n * 6 + i)} alt="" />
                   <span>{quiz[n][i + 1]}</span>
                   {selected === i && <Check aria-hidden />}
                 </button>

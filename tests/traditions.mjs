@@ -23,6 +23,9 @@ for (const [width, height, path] of [
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(base + path);
   if (path.startsWith("#")) {
+    assert.equal(await page.locator("#traditions").isVisible(), false);
+    await page.locator(".pageGrip").press("Enter");
+    await page.locator('header[data-reading="traditions"]').waitFor();
     assert.equal(await page.locator("#traditions li").count(), 3);
     await page.getByRole("link", { name: "Explore all 10 traditions" }).click();
     await page.waitForURL("**/explore/#traditions");
@@ -52,7 +55,7 @@ for (const [width, height, path] of [
     );
     const card = gallery.getByRole("article");
     assert.equal(await card.locator("p").first().innerText(), t.story);
-    assert((await card.locator("p").last().textContent()).includes(t.invite));
+    assert.equal(await card.locator("p").count(), 1);
     assert.equal(
       await gallery
         .getByRole("link", { name: t.country + " source, " + t.source })

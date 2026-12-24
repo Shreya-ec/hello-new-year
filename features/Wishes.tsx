@@ -110,7 +110,12 @@ export function Wishes() {
       {open >= 0 ? (
         <Result key={open}>
           <div className={s.openNote}>
-            <Card title="A wish for 2027" body={w[open]} theme={2} />
+            <Card
+              artwork="/muse159.webp"
+              title="A wish for 2027"
+              body={w[open]}
+              theme={2}
+            />
             <button className={s.textButton} onClick={() => pick(-1)}>
               Fold it back up
             </button>

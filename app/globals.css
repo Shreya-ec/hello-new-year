@@ -107,17 +107,26 @@ footer {
   background: var(--paper);
 }
 .brand {
-  font: 650 1.55rem/1 var(--serif);
-  letter-spacing: 0.025em;
-  gap: 5px;
+  --page-fold: #b3893b;
+  gap: 0.26em;
+  font-size: 1.1875rem;
   white-space: nowrap;
 }
-.brand svg {
-  color: #b78c46;
-  margin-right: 5px;
+.brandPage {
+  width: 1.46em;
+  height: 1.46em;
+  margin-right: 0.03em;
+  flex: none;
 }
-.brand span {
-  font-variant-numeric: lining-nums;
+.brandHello {
+  width: 61px;
+  height: 26px;
+  display: block;
+  flex: none;
+}
+.brandYear {
+  font: 550 1.16em/1 "Times New Roman", Times, serif;
+  letter-spacing: -0.022em;
 }
 /* The compact header keeps the Midnight shortcut until its menu opens. */
 @media (min-width: 961px) {
@@ -440,11 +449,6 @@ h3 {
   border-color: #fff8;
   color: white;
 }
-.daytime {
-  position: absolute;
-  right: 4%;
-  bottom: 4%;
-}
 dialog {
   margin: auto;
   padding: clamp(20px, 4vw, 36px);
@@ -489,12 +493,6 @@ dialog p {
   .tools {
     gap: 4px;
   }
-  .brand {
-    font-size: 1.3rem;
-  }
-  .brand svg {
-    width: 26px;
-  }
 
   .tree {
     width: 34%;
@@ -536,9 +534,6 @@ dialog p {
     gap: 6px;
     font-size: 0.875rem;
   }
-  .brand {
-    gap: 3px;
-  }
   .tools {
     gap: 0;
   }
@@ -551,9 +546,6 @@ dialog p {
     width: 36%;
     height: 80%;
     mask-image: linear-gradient(125deg, black 10%, transparent 75%);
-  }
-  .daytime {
-    bottom: 20px;
   }
   .hero .actions {
     flex-direction: column;
@@ -572,13 +564,6 @@ dialog p {
 @media (max-width: 540px) {
   :root {
     --head: 64px;
-  }
-  .brand {
-    font-size: 1.15rem;
-  }
-  .brand svg {
-    width: 20px;
-    margin-right: 3px;
   }
   .mid {
     padding: 8px 10px;
@@ -625,14 +610,6 @@ dialog p {
   }
   .eyebrow b {
     width: 40px;
-  }
-}
-@media (max-width: 370px) {
-  .mid svg {
-    display: none;
-  }
-  .brand {
-    font-size: 1.03rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1138,65 +1115,6 @@ progress::-webkit-progress-value {
   border-color: #fff3;
   animation: skyNav 0.32s ease-out;
 }
-.shell:has(.book:not([data-sheet="night"])) header.coverNav {
-  display: none;
-}
-header.coverNav {
-  position: absolute;
-  --nav-top: clamp(10px, 3svh, 35px);
-  top: var(--nav-top);
-  right: 3.2%;
-  padding: 0;
-  height: auto;
-  background: none;
-  border: 0;
-  color: white;
-}
-.coverNav .tools {
-  gap: 8px;
-}
-.coverNav .icon {
-  background: #201634cf;
-  border: 1px solid #fffa;
-  box-shadow: 0 3px 14px #1c122019;
-}
-.coverNav .menu {
-  display: flex;
-  width: auto;
-  padding-inline: 17px;
-  gap: 8px;
-}
-.coverNav .icon:hover {
-  background: #463352;
-}
-.coverNav nav {
-  display: none;
-}
-.coverNav nav.open {
-  position: absolute;
-  display: grid;
-  top: calc(100% + 10px);
-  left: auto;
-  right: 0;
-  padding: 12px 24px;
-  gap: 0;
-  width: min(220px, 92vw);
-  max-height: calc(100dvh - var(--nav-top) - 66px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  text-align: left;
-  color: var(--ink);
-  background: var(--paper);
-  box-shadow: 0 12px 46px #160e3438;
-  border-radius: 16px;
-}
-.coverNav nav a {
-  padding-block: 12px;
-  border-bottom: 1px solid var(--line);
-}
-.coverNav nav a:last-child {
-  border: 0;
-}
 .book {
   --year-size: min(25vw, 32svh);
 }
@@ -1219,16 +1137,14 @@ header.coverNav {
   width: 0;
   height: 0;
 }
-.book .intro .printedYear,
-.book .daytime {
+.book .paper .printedYear {
   pointer-events: auto;
   touch-action: none;
   user-select: none;
   cursor: grab;
   -webkit-touch-callout: none;
 }
-.book .intro .printedYear:active,
-.book .daytime:active {
+.book .paper .printedYear:active {
   cursor: grabbing;
 }
 .intro .printedYear b {
@@ -1268,22 +1184,12 @@ header.coverNav {
 .heroCopy .count {
   margin-top: clamp(24px, 4.4svh, 65px);
 }
-.returnGrip {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 9%;
-  cursor: grab;
-  touch-action: none;
-}
 .book .nextSheet .heroCopy {
   left: 50%;
   width: 80%;
 }
 .book[data-sheet="night"] .nextSheet .hero {
   background: linear-gradient(#130d2766, transparent 66%);
-}
-.book .nextSheet .daytime {
-  z-index: 2;
 }
 @media (min-width: 781px) and (max-width: 1340px) {
   .heroCopy .actions {
@@ -1351,10 +1257,6 @@ header.coverNav {
     mask-image: linear-gradient(128deg, black, transparent 54%);
     background-size: cover;
   }
-  .coverNav .menu {
-    font-size: 0.9rem;
-    padding-inline: 14px;
-  }
   .heroCopy,
   .book .nextSheet .heroCopy {
     position: static;
@@ -1399,19 +1301,6 @@ header.coverNav {
     right: 0.77em;
     bottom: 0.85em;
     font-size: 0.38em;
-  }
-  .book .daytime {
-    right: 50%;
-    transform: translateX(50%);
-    bottom: max(8px, 1.5svh);
-    white-space: nowrap;
-    min-width: 0;
-    min-height: 44px;
-    padding: 8px 18px;
-    font-size: 0.89rem;
-  }
-  .book .daytime:hover:not(:disabled) {
-    transform: translateX(50%);
   }
 }
 @media (max-height: 760px) {
@@ -1520,15 +1409,6 @@ header.coverNav {
     background-size: cover;
     background-position: right top;
   }
-  .book .daytime,
-  .book .daytime:hover:not(:disabled) {
-    transform: none;
-    right: 4%;
-    bottom: 6%;
-    min-width: 0;
-    font-size: 0.9rem;
-    padding-inline: 14px;
-  }
 }
 
 /* Keep controls reachable in narrow windows and split-screen views. */
@@ -1560,14 +1440,6 @@ dialog {
   overscroll-behavior: contain;
 }
 @media (max-height: 500px) {
-  .coverNav nav.open {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: min(310px, 92vw);
-    padding: 10px 16px;
-  }
-  .coverNav nav a {
-    padding: 10px;
-  }
   header:not(.coverNav) nav.open {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
     padding: 10px 4%;
@@ -1615,9 +1487,6 @@ dialog {
   }
 }
 @media (max-width: 350px) {
-  .brand {
-    font-size: 1rem;
-  }
   .mid {
     font-size: 0.85rem;
     padding-inline: 7px;
@@ -1639,12 +1508,8 @@ dialog {
   }
 }
 @media (max-width: 310px) {
-  header .brand svg {
-    display: none;
-  }
   header:not(.coverNav) .mid {
     border: none;
-    padding-inline: 4px;
   }
 }
 @media (min-width: 600px) and (max-width: 960px) {
@@ -1725,7 +1590,8 @@ dialog {
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
-  padding-top: calc(50svh + var(--year-size) * 0.41 + 2svh);
+  /* Follow the year at the midpoint of the 100dvh sheet as browser bars move. */
+  padding-top: calc(50dvh + var(--year-size) * 0.41 + 2svh);
   gap: clamp(14px, 3svh, 36px);
 }
 .book .centered .heroCopy > h2 {
@@ -1758,23 +1624,6 @@ dialog {
 .book .centered .digits div {
   width: min(22.8vw, 6.5rem);
 }
-.book .centered.night .daytime,
-.book .centered.night .daytime:hover:not(:disabled) {
-  right: 50%;
-  transform: translateX(50%);
-  bottom: clamp(6px, 3svh, 40px);
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px 16px;
-  font-size: 0.9rem;
-  white-space: nowrap;
-  color: white;
-  border: 1px solid #fff7;
-  background: #1b1236c9;
-}
-.book .centered.night .daytime svg {
-  color: #ffdf90;
-}
 @media (max-width: 800px), (orientation: portrait) {
   .book .centered .count {
     top: max(18%, 110px);
@@ -1796,17 +1645,11 @@ dialog {
   .book .centered .actions {
     flex-direction: column;
   }
-  .returnGrip {
-    width: 5%;
-  }
 }
 @media (max-height: 700px) {
   .book .centered .heroCopy {
-    padding-top: calc(50svh + var(--year-size) * 0.39 + 1svh);
+    padding-top: calc(50dvh + var(--year-size) * 0.39 + 1svh);
     gap: 1.4svh;
-  }
-  .book .centered.night .daytime {
-    bottom: 6px;
   }
 }
 @media (orientation: landscape) and (max-height: 660px) {
@@ -1843,25 +1686,11 @@ dialog {
   .book .centered .heroCopy {
     gap: 3svh;
   }
-  .book .centered.night .daytime,
-  .book .centered.night .daytime:hover:not(:disabled) {
-    right: 2.5%;
-    bottom: 44%;
-    transform: none;
-    padding-inline: 10px;
-    font-size: 0.875rem;
-  }
-  .book .centered.night .daytime svg {
-    display: none;
-  }
 }
 @media (max-width: 1100px) and (orientation: portrait), (max-width: 519px) {
   .book .tree {
     height: 28%;
     mask-image: linear-gradient(132deg, black, transparent 46%);
-  }
-  .returnGrip {
-    width: 5%;
   }
 }
 
