@@ -31,7 +31,7 @@ Open [localhost:3000](http://localhost:3000). The [local inbox](http://127.0.0.1
 
 ## How updates go live
 
-Every branch push runs [GitHub Actions](.github/workflows/deploy.yml) to check types, lint, test the site and inbox, build the static pages and verify search metadata. Passing pushes to **`2027`**, the default production branch, publish the site, feedback endpoint and private inbox to Cloudflare Pages. Other branches run checks only.
+Every branch push runs [GitHub Actions](.github/workflows/deploy.yml) to check types, lint, test the site and inbox, build the static pages and verify search metadata. With Cloudflare credentials configured, passing pushes to **`2027`**, the default production branch, publish the site, feedback endpoint and private inbox to Cloudflare Pages. Other branches run checks only.
 
 The production environment supplies `CLOUDFLARE_ACCOUNT_ID` and the encrypted `CLOUDFLARE_API_TOKEN`. Both projects share the existing D1 database. Deployments leave stored feedback and the inbox sign-in key in place. Apply any future schema changes separately before releasing code that needs them.
 
