@@ -1,9 +1,11 @@
 "use client";
+import { notice } from "@/lib/notice";
+import { ShareButton } from "@/components/ShareButton";
 import { CopyText } from "@/components/CopyText";
 import { useSelection } from "@/components/ReturnPlace";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Download, Share2 } from "lucide-react";
+import { Download } from "lucide-react";
 import { muse } from "@/components/Choices";
 import {
   cover,
@@ -17,7 +19,6 @@ import {
   surface,
 } from "@/lib/export";
 import { activities } from "@/lib/navigation";
-import { notice } from "@/lib/storage";
 import { pages, type Memory, type Draft } from "./rewind-data";
 import s from "./rewind.module.css";
 
@@ -275,19 +276,7 @@ export default function Recap({
       combine(false);
     }
   }
-  async function share() {
-    if (!file) return;
-    try {
-      if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: "My 2026" });
-        return;
-      }
-    } catch (e) {
-      if ((e as Error).name === "AbortError") return;
-    }
-    download(file, file.name);
-    notice("Sharing unavailable here. Your PNG is ready to share.");
-  }
+
   return (
     <div className={s.result}>
       {photos.length > 0 && (
@@ -380,10 +369,7 @@ export default function Recap({
               <Download aria-hidden />
               Download PNG
             </button>
-            <button className="btn alt" disabled={!file} onClick={share}>
-              <Share2 aria-hidden />
-              Share
-            </button>
+            <ShareButton className="btn alt" file={file} />
           </div>
           {/* Keep combined canvases within mobile memory limits. */}
           {count > 1 && count <= 6 && (

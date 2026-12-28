@@ -1,4 +1,5 @@
 "use client";
+import { scrollScene } from "@/lib/parallax";
 import { activities } from "@/lib/navigation";
 import { gallerySchema, type Memory } from "./rewind-data";
 import styles from "./rewind.module.css";
@@ -6,10 +7,9 @@ import Link from "next/link";
 import { useState } from "react";
 import LetGo from "@/components/LetGo";
 import { Images } from "lucide-react";
-import { Sheet, Entry, Loading } from "@/components/UI";
-import { notice, strings, useProject } from "@/lib/storage";
+import { Sheet, Loading } from "@/components/UI";
+import { notice, useProject } from "@/lib/storage";
 import {
-  pdf,
   readPhoto,
   output,
   surface,
@@ -18,66 +18,8 @@ import {
   serif,
   sans,
 } from "@/lib/export";
-export { Reflect, Wrapped, Journal } from "./Rewind";
+export { Reflect, Wrapped, Journal, Gratitude } from "./Rewind";
 
-export function Gratitude() {
-  const [a, save, ready] = useProject("thanks", strings, []);
-  return (
-    <Sheet
-      title={activities.thanks.label}
-      sub="Who or what made today a little kinder? Save a dated note in your private gratitude journal."
-      tone="rose"
-    >
-      <div className="panel stack journalEntry">
-        {!ready && <Loading>Opening your journal…</Loading>}
-        {ready && (
-          <Entry
-            label="Save a thought"
-            placeholder="Today I’m grateful for…"
-            add={async (s) => {
-              if (
-                await save([
-                  new Date().toLocaleDateString() + "  ·  " + s,
-                  ...a,
-                ])
-              )
-                notice("Thought added to your journal");
-            }}
-          />
-        )}
-        {ready && !a.length && (
-          <p className="emptyHint">
-            Your thoughts will collect here. Save one to start a downloadable
-            journal.
-          </p>
-        )}
-        {!!a.length && (
-          <button
-            className="under"
-            onClick={() =>
-              pdf(
-                "Small kindnesses",
-                a.map((s) => ["✦", s]),
-              )
-            }
-          >
-            Download gratitude journal
-          </button>
-        )}
-        {a.map((s, i) => (
-          <p className="border-t pt-4" key={i}>
-            {s}
-          </p>
-        ))}
-      </div>
-      <div className="text-center mt-6">
-        <Link className="under" href={activities.wrapped.href}>
-          Return to Rewind
-        </Link>
-      </div>
-    </Sheet>
-  );
-}
 export function Leave() {
   return (
     <Sheet title={activities.leave.label} tone="celestial">
@@ -170,7 +112,7 @@ export function Museum() {
       title={activities.museum.label}
       tone="rose"
       wide
-      sub="Build a gallery of up to twelve moments. Your photos stay on this device."
+      sub="Up to twelve memories, saved on this device."
     >
       {!ready ? (
         <Loading>Opening your scrapbook…</Loading>
@@ -181,9 +123,9 @@ export function Museum() {
         <div className="actions justify-center">
           {ready && !photos.length && (
             <div className="emptyAlbum">
-              <div className="samplePrints" aria-hidden>
-                <img src="/muse4.webp" alt="" />
-                <img src="/muse5.webp" alt="" />
+              <div {...scrollScene} className="samplePrints" aria-hidden>
+                <img data-depth="far" src="/muse4.webp" alt="" />
+                <img data-depth="paper" src="/muse5.webp" alt="" />
               </div>
               <div>
                 <h2>Which moment comes to mind first?</h2>

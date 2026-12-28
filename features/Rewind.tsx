@@ -13,7 +13,7 @@ import {
   LockKeyhole,
   Stars,
 } from "lucide-react";
-import { Loading } from "@/components/UI";
+import { Entry, Loading } from "@/components/UI";
 import { RewindCover } from "./RewindCover";
 import { Choices } from "@/components/Choices";
 import { database } from "@/lib/database";
@@ -128,7 +128,18 @@ export function Journal() {
   return <Rewind archiveFirst />;
 }
 
-function Rewind({ archiveFirst = false }: { archiveFirst?: boolean }) {
+// Existing journal bookmarks open the same book at chapter IV.
+export function Gratitude() {
+  return <Rewind gratitudeFirst />;
+}
+
+function Rewind({
+  archiveFirst = false,
+  gratitudeFirst = false,
+}: {
+  archiveFirst?: boolean;
+  gratitudeFirst?: boolean;
+}) {
   const [draft, save, ready, saved] = useProject("rewind", draftSchema, blank);
   const [old, saveOld, oldReady] = useProject("wrapped", oldNotes, []);
   const [journal, saveJournal, journalReady] = useProject(
@@ -141,13 +152,15 @@ function Rewind({ archiveFirst = false }: { archiveFirst?: boolean }) {
     gallerySchema,
     [],
   );
-  const [thanks] = useProject("thanks", strings, []);
+  const [thanks, saveThanks, thanksReady] = useProject("thanks", strings, []);
   const [view, setView] = useSelection("rewind", null);
   const [entry, chooseEntry] = useState("");
   const [saving, busy] = useState(false);
   const canReturn = useContext(CanReturn);
   const heading = useRef<HTMLHeadingElement>(null);
-  const { step, answers } = saved ? draft : fromRecap(old);
+  const { step: bookmarkStep, answers } = saved ? draft : fromRecap(old);
+  const journalOpen = gratitudeFirst && view === null;
+  const step = journalOpen ? chapters[3].start : bookmarkStep;
   const page = pages[step];
   const chapter = chapters.findLastIndex((c) => c.start <= step);
   const current = chapters[chapter];
@@ -170,7 +183,8 @@ function Rewind({ archiveFirst = false }: { archiveFirst?: boolean }) {
   );
   const selected = archive.find((item) => item.id === entry) ?? archive[0];
   const mode = view ?? (archiveFirst && selected ? "archive" : "book");
-  const loaded = ready && oldReady && journalReady && photosReady;
+  const loaded =
+    ready && oldReady && journalReady && photosReady && thanksReady;
   useEffect(() => {
     if (location.hash === "#recap") setView("recap");
   }, [setView]);
@@ -448,9 +462,49 @@ function Rewind({ archiveFirst = false }: { archiveFirst?: boolean }) {
                 </p>
               )}
               {chapter === 3 && (
-                <Link className={s.hint} href={activities.thanks.href}>
-                  Open my gratitude journal <ArrowRight size={16} aria-hidden />
-                </Link>
+                <details
+                  className={s.gratitude}
+                  open={journalOpen || undefined}
+                >
+                  <summary>
+                    Gratitude Journal
+                    {thanks.length ? " (" + thanks.length + ")" : ""}
+                  </summary>
+                  <div className="stack">
+                    <p>
+                      Private notes stay here unless you add them to a Rewind
+                      answer.
+                    </p>
+                    <Entry
+                      label="Save a thought"
+                      placeholder="Today I’m grateful for…"
+                      add={async (text) => {
+                        const saved = await saveThanks([
+                          new Date().toLocaleDateString() + "  ·  " + text,
+                          ...thanks,
+                        ]);
+                        if (saved) notice("Thought added to your journal");
+                        return saved;
+                      }}
+                    />
+                    {thanks.length > 0 && (
+                      <button
+                        className="under"
+                        onClick={() =>
+                          pdf(
+                            "Small kindnesses",
+                            thanks.map((note) => ["✦", note]),
+                          )
+                        }
+                      >
+                        Download gratitude journal
+                      </button>
+                    )}
+                    {thanks.map((note, index) => (
+                      <p key={index}>{note}</p>
+                    ))}
+                  </div>
+                </details>
               )}
               {chapter === 4 && (
                 <Link className={s.hint} href={activities.leave.href}>

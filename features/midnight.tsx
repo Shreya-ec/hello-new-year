@@ -5,7 +5,7 @@ import Link from "next/link";
 import { LockKeyhole, Mail, Stars, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Entry, Loading } from "@/components/UI";
-import { activities } from "@/lib/navigation";
+import { shelf } from "@/lib/navigation";
 import { useMidnightDrafts } from "./midnightDraft";
 import { MidnightStage, type Panel } from "./MidnightStage";
 import s from "./midnight.module.css";
@@ -81,8 +81,8 @@ export function Midnight({ home = false }: { home?: boolean }) {
               <>
                 <p className={s.private}>
                   <LockKeyhole size={16} aria-hidden />
-                  Add a wish to your private Wish Jar on this browser. Your card
-                  won’t include it.
+                  Save a personal wish under Saved Work in this browser. Your
+                  card won’t include it.
                 </p>
                 <Entry
                   label="Add a wish"
@@ -90,8 +90,8 @@ export function Midnight({ home = false }: { home?: boolean }) {
                   draft={wish}
                   add={submit}
                 />
-                <Link className={s.jar} href={activities.wishes.href}>
-                  Visit my Wish Jar
+                <Link className={s.jar} href={shelf.wishes.href}>
+                  View my saved wishes
                 </Link>
               </>
             ) : (

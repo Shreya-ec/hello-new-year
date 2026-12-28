@@ -48,7 +48,7 @@ try {
     await heading("A long-distance listening party");
     await click("Together in person? Try the awards show");
     await heading("The tiny awards show");
-    await click("Before the Year Ends");
+    await click("Year-End Activities");
     const check = page.getByRole("checkbox", { name: "I did this" });
     await check.waitFor();
     const prompt = page.locator("main h2");
@@ -77,8 +77,13 @@ try {
     await page.getByRole("link", { name: "Rewind 2026" }).click();
     await page.waitForURL("**/reflect/2026-wrapped/");
     await page.goto(base);
-    await page.getByRole("link", { name: "Imagine 2027" }).click();
-    await page.waitForURL("**/create/");
+    await page.getByRole("link", { name: "Vision Board Studio" }).click();
+    await page.waitForURL("**/#dream");
+    const studio = page
+      .locator("#dream")
+      .getByRole("link", { name: "Open the studio" });
+    await studio.waitFor();
+    assert.equal(await studio.getAttribute("href"), "/create/vision-board/");
     await page.close();
     console.log(
       "PASS",

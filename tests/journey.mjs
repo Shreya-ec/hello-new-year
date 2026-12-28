@@ -35,14 +35,15 @@ for (const width of [390, 820, 1440]) {
   };
   await page.goto(base);
   await turn();
+  if (width === 390) await click(button("Cards, letters & more"));
   for (const [label, href] of [
     ["Create my 2027 vision", "/create/vision-board/"],
     ["Open the studio", "/create/vision-board/"],
     ["Bucket List", "/create/bucket-list/"],
     ["Letter to Future Self", "/create/future-self/"],
-    ["Greeting Studio", "/create/greeting/"],
+    ["Greeting Cards", "/create/greeting/"],
     ["2027 Era Quiz", "/play/2027-era/"],
-    ["Fortune", "/play/fortune/"],
+    ["Fortune Cards", "/play/fortune/"],
     ["Party Games", "/play/party-games/"],
     ["Enter Midnight", "/midnight/"],
   ]) {
@@ -50,10 +51,10 @@ for (const width of [390, 820, 1440]) {
   }
   await click(link("Explore the experience"));
   await page.waitForURL("**/#wishing");
-  assert(
-    await page
-      .locator("#wishing")
-      .evaluate((el) => el.getBoundingClientRect().top < 10),
+  await page.waitForFunction(
+    () =>
+      Math.abs(document.querySelector("#wishing").getBoundingClientRect().top) <
+      1,
   );
   const welcomes = new Set();
   for (const name of [
@@ -67,15 +68,23 @@ for (const width of [390, 820, 1440]) {
     await click(button(name));
     await page.waitForTimeout(410);
     welcomes.add(await page.locator(".forYou h3").innerText());
-    assert.equal(await page.locator(".forYou a").count(), 3);
+    assert.equal(await page.locator(".forYou a:visible").count(), 3);
     assert.equal(await button(name).getAttribute("aria-pressed"), "true");
   }
   assert.equal(welcomes.size, 6);
-  await click(link("Try a short reset"));
-  await click(button("Space"));
-  await click(button("I did it"));
-  await click(button("Finish here"));
-  assert.match(await page.locator(".rest").innerText(), /Return five/);
+  if (width === 390) {
+    assert.equal(await link("Try a short reset").count(), 0);
+    await click(link("Plan a quiet night"));
+    await page
+      .getByRole("heading", { name: "A two-film time capsule" })
+      .waitFor();
+  } else {
+    await click(link("Try a short reset"));
+    await click(button("Tidy your space"));
+    await click(button("I did it"));
+    await click(button("Finish here"));
+    assert.match(await page.locator(".rest").innerText(), /Return five/);
+  }
   await click(link("HELLO 2027"));
   await turn();
   await click(link("Continue without choosing"));
@@ -113,19 +122,32 @@ for (const width of [390, 820, 1440]) {
   await page.getByRole("heading", { name: "The Grape Theory" }).waitFor();
   assert.equal(await page.locator("#traditions").count(), 1);
   assert.equal(await page.locator("#traditions li").count(), 3);
-  await page.waitForFunction(
-    () =>
-      [...document.querySelectorAll(".stamp img")].filter(
-        (img) => img.complete && img.naturalWidth > 0,
-      ).length === 3,
-  );
+  if (width === 390) {
+    assert.equal(
+      await page.locator("#traditions .stamp").first().isVisible(),
+      false,
+    );
+    await click(button("Next destination"));
+    await page
+      .getByRole("heading", { name: "New Year traditions in Colombia" })
+      .waitFor();
+    await click(button("Previous destination"));
+    await page.getByRole("heading", { name: "The Grape Theory" }).waitFor();
+  } else {
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll(".stamp img")].filter(
+          (img) => img.complete && img.naturalWidth > 0,
+        ).length === 3,
+    );
+  }
   await click(link("Explore all 10 traditions"));
   await page.waitForURL("**/explore/#traditions");
   await click(button("Celebration Ideas"));
   await button("Friends & parties").waitFor();
   await page.goto(base + "#play");
   await turn();
-  await click(link("Fortune"));
+  await click(link("Fortune Cards"));
   await page.waitForURL("**/play/fortune/");
   await page.goto(base + "#celebrate");
   await turn();

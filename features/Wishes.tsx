@@ -39,7 +39,7 @@ export function Wishes() {
   async function add(text: string) {
     pick(-1);
     drop(w.length);
-    if (await save([...w, text])) notice("Wish added to your jar");
+    if (await save([...w, text])) notice("Wish saved in Saved Work");
   }
   const offset = Math.max(0, w.length - 18);
   return (
@@ -111,6 +111,7 @@ export function Wishes() {
         <Result key={open}>
           <div className={s.openNote}>
             <Card
+              personal
               artwork="/muse159.webp"
               title="A wish for 2027"
               body={w[open]}
@@ -131,7 +132,7 @@ export function Wishes() {
             write("");
           }}
         >
-          <span className={s.kicker}>A note to the universe</span>
+          <span className={s.kicker}>Saved Work · Personal wishes</span>
           <h2>
             Dear <em>2027,</em>
           </h2>
@@ -146,11 +147,11 @@ export function Wishes() {
           />
           <button className="btn" disabled={!ready || !draft.trim()}>
             <Mail />
-            Drop into my jar
+            Save wish
           </button>
           <p>
             <LockKeyhole size={15} aria-hidden />
-            Private to this browser unless you share it.
+            Saved only in this browser.
           </p>
         </form>
       )}

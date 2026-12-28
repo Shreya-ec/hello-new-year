@@ -1,5 +1,6 @@
+import { ShareButton } from "@/components/ShareButton";
 import { useEffect, useRef, useState } from "react";
-import { Download, Share2 } from "lucide-react";
+import { Download } from "lucide-react";
 import { CopyText } from "@/components/CopyText";
 import { lines, output, sans, serif } from "@/lib/export";
 import s from "./play.module.css";
@@ -169,14 +170,12 @@ export function PartyPrint({
           <Download />
           Download PNG
         </button>
-        <button
+        <ShareButton
           className="btn alt"
+          canvas={ref}
+          name={file}
           disabled={!ready}
-          onClick={() => output(ref.current!, file, true)}
-        >
-          <Share2 />
-          Share
-        </button>
+        />
         <CopyText text={text} />
       </div>
     </div>

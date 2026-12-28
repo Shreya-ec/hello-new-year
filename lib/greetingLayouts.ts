@@ -2,6 +2,7 @@ import { lines, sans, serif } from "./export";
 import { designs, signature } from "./greetingThemes";
 import { drawPaper } from "./stationery";
 
+export const devanagari = '"Noto Serif Devanagari Variable"';
 const script = '"Pinyon Script", cursive',
   space = '"Space Grotesk Variable",sans-serif';
 const book = "600 @px " + serif,
@@ -33,6 +34,7 @@ type Greeting = {
   body: string;
   recipient?: string;
   foot: string;
+  hindi?: boolean;
 };
 type Box = {
   x: number;
@@ -50,9 +52,10 @@ type Paint = string | CanvasGradient;
 // All measurements are in the same 1200 by 1500 space as the exported PNG.
 export function drawGreeting(
   c: CanvasRenderingContext2D,
-  { theme, paper, font, decor, body, recipient, foot }: Greeting,
+  { theme, paper, font, decor, body, recipient, foot, hindi }: Greeting,
 ) {
   const { base, ink, accent, dark, name } = designs[theme];
+  const traditional = hindi || name === "Lotus & Gold" || name === "Marigold";
   const paired = font === 0;
   const copyFace = ["", modern, classic, book][font];
   const titleFace = ["", geometric, "bold @px Georgia,serif", slant][font];
@@ -103,6 +106,9 @@ export function drawGreeting(
   ) {
     if (!value) return;
     c.font = face(style, size);
+    if (!style.includes(devanagari) && /\p{Script=Devanagari}/u.test(value)) {
+      c.font = face(style, size).replace("px ", "px " + devanagari + ", ");
+    }
     c.fillStyle = colour;
     c.textAlign = align;
     const m = c.measureText(value);
@@ -128,22 +134,13 @@ export function drawGreeting(
       text("H E L L O   2 0 2 7", x, y, width, 30, geometric, accent, align);
       return;
     }
-    c.font = face(style, style === flourish ? 64 : 41);
+    const signSize = style === flourish ? 64 : traditional ? 54 : 41;
+    c.font = face(style, signSize);
     if (c.measureText(foot).width > width * 1.3) {
       const split = foot.indexOf(", ") + 1;
       text(foot.slice(0, split), x, y - 22, width, 32, modern, accent, align);
       text(foot.slice(split).trim(), x, y + 22, width, 42, book, ink, align);
-    } else
-      text(
-        foot,
-        x,
-        y,
-        width,
-        style === flourish ? 64 : 41,
-        style,
-        accent,
-        align,
-      );
+    } else text(foot, x, y, width, signSize, style, accent, align);
   }
   function arc(
     value: string,
@@ -170,6 +167,31 @@ export function drawGreeting(
     });
   }
 
+  // Keep Hindi syllables intact and balance the last two lines of a centred wish.
+  function blessingLines(value: string, width: number) {
+    const rows: string[] = [];
+    for (const word of value.split(/\s+/)) {
+      const previous = rows.at(-1);
+      const joined = previous + " " + word;
+      if (previous && c.measureText(joined).width <= width)
+        rows[rows.length - 1] = joined;
+      else rows.push(word);
+    }
+    if (rows.length > 1) {
+      const end = rows.length - 1;
+      const words = rows[end - 1].split(" ");
+      while (words.length > 1) {
+        const next = words.pop() + " " + rows[end];
+        const previous = words.join(" ");
+        if (c.measureText(next).width > c.measureText(rows[end - 1]).width)
+          break;
+        rows[end - 1] = previous;
+        rows[end] = next;
+      }
+    }
+    return rows;
+  }
+
   // Wrap at each layout's own width. A recipient is a separate salutation,
   // and only short, explicitly separated lines are treated as list items.
   function message({
@@ -183,7 +205,9 @@ export function drawGreeting(
     style = "plain",
     leading = 1.24,
   }: Box) {
-    const copy = copyFace || type;
+    const copy = hindi
+      ? [500, 400, 600, 700][font] + " @px " + devanagari + ", " + sans
+      : copyFace || type;
     const original = body.trim();
     const content =
       original.split("\n").length > 22
@@ -221,7 +245,9 @@ export function drawGreeting(
         if (b) height += px * 0.52;
         for (const [i, line] of block.split("\n").entries()) {
           const inList = b === 1 && hasList;
-          const parts = lines(c, line.trim(), w - (inList ? inset : 0));
+          const parts = traditional
+            ? blessingLines(line.trim(), w)
+            : lines(c, line.trim(), w - (inList ? inset : 0));
           parts.forEach((value, j) => {
             const lh = px * (inList && ribbons ? 1.57 : leading);
             rows.push({
@@ -248,7 +274,7 @@ export function drawGreeting(
         top + recipientHeight * 0.36,
         w,
         Math.min(recipientHeight * 0.76, 66),
-        paired ? slant : copy,
+        paired && !hindi ? slant : copy,
         accent,
         align,
       );
@@ -300,6 +326,38 @@ export function drawGreeting(
         );
       }
     }
+  }
+  if (traditional) {
+    const garland = name === "Marigold";
+    const heading = hindi ? "शुभ नववर्ष" : "Happy New Year";
+    const display = hindi
+      ? [600, 400, 700, 800][font] + " @px " + devanagari
+      : titleFace || (garland ? book : slant);
+    text(heading, 600, garland ? 425 : 390, 870, hindi ? 118 : 124, display);
+    const dateY = garland ? 555 : 520;
+    text("2027", 600, dateY, 340, 108, book, accent);
+    for (const side of [-1, 1]) {
+      rule(600 + side * 155, dateY, 600 + side * 315, dateY);
+    }
+    message({
+      x: 158,
+      y: dateY + 85,
+      w: 884,
+      h: 1150 - dateY,
+      type: book,
+      size: hindi ? 71 : 77,
+      leading: hindi ? 1.52 : 1.25,
+    });
+    mark(600, 1278, 42);
+    sign(
+      600,
+      1360,
+      814,
+      "center",
+      hindi ? "500 @px " + devanagari + ", " + sans : slant,
+    );
+    c.restore();
+    return;
   }
   switch (name) {
     case "Midnight": {

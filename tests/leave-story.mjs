@@ -1,3 +1,4 @@
+import { expectSharePreview } from "./share-preview.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -24,6 +25,7 @@ for (const [width, height, path] of [
   await p.goto(base + path);
   await p.waitForTimeout(500);
   if (path.startsWith("#")) {
+    await p.locator(".pageGrip").press("Enter");
     await p.locator("#leave-behind").click();
     await p.waitForURL("**/reflect/leave-it/");
   }
@@ -81,7 +83,7 @@ for (const [width, height, path] of [
     "image/png",
   ]);
   await p.evaluate(() => (navigator.canShare = () => false));
-  assert((await download("Share story")).equals(first));
+  await expectSharePreview(p, button("Share story"), first.length);
   await press("Edit list");
   assert(
     await root

@@ -62,17 +62,25 @@ try {
     await home.locator(".pageGrip").press("Enter");
     for (const [id, path, selectors] of pairs) {
       await inner.goto(base + path + "/");
-      const expected = await appearance(inner.locator("main"), selectors, "h1");
-      const actual = await appearance(home.locator("#" + id), selectors, "h2");
+      const shared =
+        width === 390 && id === "traditions"
+          ? selectors.filter((s) => s !== ".stamp img")
+          : selectors;
+      const expected = await appearance(inner.locator("main"), shared, "h1");
+      const actual = await appearance(home.locator("#" + id), shared, "h2");
       assert.deepEqual(actual, expected);
       if (id === "dream") {
         // Homepage stationery is intentionally compact. Match destinations,
         // then check the responsive layout of the three samples.
+        if (width === 390)
+          await home
+            .getByRole("button", { name: "Cards, letters & more" })
+            .click();
         const boxes = [];
         for (const name of [
           "Bucket List",
           "Letter to Future Self",
-          "Greeting Studio",
+          "Greeting Cards",
         ]) {
           const sample = home
             .locator("#dream")
@@ -88,21 +96,31 @@ try {
           assert(
             box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width,
           );
+          if (width === 390) {
+            const innerBox = await original.boundingBox();
+            assert(innerBox && innerBox.height >= 44);
+            assert.equal(innerBox.x, box.x, name + " stays in the same column");
+            assert.equal(innerBox.width, box.width, name + " keeps its width");
+          }
           boxes.push(box);
         }
         for (let i = 1; i < boxes.length; i++) {
           const prev = boxes[i - 1],
             curr = boxes[i];
-          assert(
-            width <= 740
-              ? prev.y + prev.height <= curr.y
-              : prev.x + prev.width <= curr.x,
-          );
+          assert.equal(prev.y, curr.y, "Stationery stays in one row");
+          assert(prev.x + prev.width <= curr.x, "Samples do not overlap");
         }
       }
       console.log("PASS matching layout and styles", path, width);
     }
-    await home.getByRole("button", { name: "Japan", exact: true }).click();
+    if (width === 390) {
+      assert.equal(
+        await home.locator("#traditions .stamp").first().isVisible(),
+        false,
+      );
+      await home.getByRole("button", { name: "Previous destination" }).click();
+    } else
+      await home.getByRole("button", { name: "Japan", exact: true }).click();
     await home.getByRole("link", { name: "Explore all 10 traditions" }).click();
     await home.waitForURL("**/explore/#traditions-japan");
     await home.getByRole("heading", { name: "108 Chimes" }).waitFor();

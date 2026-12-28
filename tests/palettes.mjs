@@ -50,7 +50,7 @@ try {
   await p.evaluate(() => document.fonts.ready);
   await capture("desktop");
   const names = await picker.locator("option").allTextContents();
-  assert.equal(names.length, 12);
+  assert.equal(names.length, 14);
   const files = [];
   for (const name of names) {
     // Space out the automated downloads so the browser can process each file.
@@ -66,7 +66,7 @@ try {
     assert(!files.some((f) => f.equals(output)), name);
     files.push(output);
   }
-  console.log("PASS 12 unique 1200 x 1500 PNG downloads");
+  console.log("PASS 14 unique 1200 x 1500 PNG downloads");
   if (shots) {
     const parts = await Promise.all(
       files.map(async (f, i) => ({
@@ -76,7 +76,12 @@ try {
       })),
     );
     await sharp({
-      create: { width: 1240, height: 1155, channels: 3, background: "#f1eeec" },
+      create: {
+        width: 1240,
+        height: Math.ceil(names.length / 4) * 385,
+        channels: 3,
+        background: "#f1eeec",
+      },
     })
       .composite(parts)
       .png()

@@ -707,6 +707,39 @@ textarea::placeholder {
   padding-inline: 15px;
   gap: 8px;
 }
+.greeting .wishLanguage {
+  margin: 0;
+  flex-wrap: nowrap;
+}
+.wishLanguage button {
+  flex: 1;
+}
+.greeting [lang="hi"]:not(canvas) {
+  font-family: "Noto Serif Devanagari Variable", serif;
+}
+.greeting .wishStyles:lang(hi) button {
+  line-height: 1.55;
+  font-size: 1rem;
+}
+.greeting .whatsappHint {
+  max-width: 35ch;
+  font-size: .91rem;
+  text-align: center;
+  line-height: 1.45;
+}
+@media (max-width: 440px), (min-width: 761px) and (max-width: 950px) {
+  .greeting .wishAudience .btn {
+    width: 46px;
+    height: 46px;
+    padding: 0;
+  }
+  .greeting .wishAudience .btn span {
+    display: none;
+  }
+  .greeting .wishAudience .btn svg {
+    display: inline;
+  }
+}
 .wishStyles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

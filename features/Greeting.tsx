@@ -3,10 +3,16 @@ import { activities } from "@/lib/navigation";
 import { z } from "zod/mini";
 import { Sheet, Field, Tabs } from "@/components/UI";
 import { useProject } from "@/lib/storage";
-import { audiences, wishes } from "@/lib/greetings";
+import { audiences, elders, hindiWishes, wishes } from "@/lib/greetings";
 import { papers } from "@/lib/stationery";
 import {
   Shuffle,
+  Flower,
+  Sun,
+  House,
+  BookOpen,
+  HeartHandshake,
+  Mail,
   Citrus,
   Plane,
   ReceiptText,
@@ -18,11 +24,13 @@ import { ThemePicker } from "./ThemePicker";
 import { themes, classicCount, signature } from "@/lib/greetingThemes";
 import { Card } from "@/components/Card";
 const motifs = [Citrus, Plane, ReceiptText, Flower2, Stars, Heart];
+const elderMotifs = [Flower, House, HeartHandshake, BookOpen, Sun, Mail];
 const greeting = z.object({
   autoPalette: z.optional(z.boolean()),
   paper: z.optional(z.int().check(z.minimum(0), z.maximum(6))),
   draft: z.optional(z.string()),
-  audience: z.int().check(z.minimum(0), z.maximum(4)),
+  audience: z.int().check(z.minimum(0), z.maximum(audiences.length - 1)),
+  hindi: z.optional(z.boolean()),
   to: z.string(),
   from: z.string(),
   message: z.string(),
@@ -45,7 +53,9 @@ export function Greeting() {
     decor: 0,
     back: false,
   });
-  const options = wishes[v.audience];
+  const parents = v.audience === elders;
+  const hindi = parents && !!v.hindi;
+  const options = hindi ? hindiWishes : wishes[v.audience];
   const styled = v.theme >= classicCount;
   const paper = styled && !v.useIllustration ? signature : (v.paper ?? 6);
   function applyTheme(theme: number) {
@@ -58,22 +68,29 @@ export function Greeting() {
   }
   const active = options.findIndex(([, text]) => text === v.message);
   function choose(index: number, audience = v.audience) {
+    const traditional = audience === elders;
+    const templates = traditional && v.hindi ? hindiWishes : wishes[audience];
+    const automatic = v.autoPalette || (traditional && !parents);
     save({
       ...v,
       audience,
-      paper: index,
-      ...(v.autoPalette && {
-        theme: [3, 2, 3, 1, 0, 1][index],
-        back: index === 4,
+      paper: traditional ? 6 : index,
+      ...(automatic && {
+        autoPalette: true,
+        theme: traditional
+          ? themes.indexOf(index % 2 ? "Marigold" : "Lotus & Gold")
+          : [3, 2, 3, 1, 0, 1][index],
+        useIllustration: false,
+        back: !traditional && index === 4,
       }),
-      message: wishes[audience][index][1],
+      message: templates[index][1],
       draft: active < 0 && v.message.trim() ? v.message : v.draft,
     });
   }
   return (
     <Sheet
       title={activities.greeting.label}
-      sub="Pick a wish, add an inside joke and send it to your people."
+      sub="Choose a wish, add a personal note and send it to someone you love."
       tone="lilac greetingSheet"
       wide
     >
@@ -85,12 +102,15 @@ export function Greeting() {
               items={audiences}
               value={v.audience}
               change={(audience) =>
-                active < 0 ? save({ ...v, audience }) : choose(0, audience)
+                active < 0 && audience !== elders
+                  ? save({ ...v, audience })
+                  : choose(0, audience)
               }
             />
             <button
               type="button"
               className="btn alt"
+              aria-label="Surprise me"
               onClick={() =>
                 choose(
                   (active +
@@ -103,13 +123,46 @@ export function Greeting() {
               }
             >
               <Shuffle size={17} aria-hidden />
-              Surprise me
+              <span>Surprise me</span>
             </button>
           </div>
+          {parents && (
+            <div
+              className="wishLanguage tabs"
+              role="group"
+              aria-label="Card language"
+            >
+              {["English", "हिन्दी"].map((label, i) => (
+                <button
+                  key={label}
+                  type="button"
+                  lang={i ? "hi" : "en"}
+                  aria-pressed={hindi === !!i}
+                  onClick={() => {
+                    if (hindi === !!i) return;
+                    if (active < 0) save({ ...v, hindi: !!i });
+                    else
+                      save({
+                        ...v,
+                        hindi: !!i,
+                        message: (i ? hindiWishes : wishes[elders])[active][1],
+                      });
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           <ThemePicker value={v.theme} choose={applyTheme} />
-          <div className="wishStyles" role="group" aria-label="Choose a wish">
+          <div
+            className="wishStyles"
+            lang={hindi ? "hi" : "en"}
+            role="group"
+            aria-label="Choose a wish"
+          >
             {options.map(([label], i) => {
-              const Icon = motifs[i];
+              const Icon = (parents ? elderMotifs : motifs)[i];
               return (
                 <button
                   type="button"
@@ -133,7 +186,7 @@ export function Greeting() {
               Restore my message
             </button>
           )}
-          <span className="sr-only" role="status">
+          <span className="sr-only" role="status" lang={hindi ? "hi" : "en"}>
             {v.message}
           </span>
           <details>
@@ -150,6 +203,7 @@ export function Greeting() {
               <label>
                 Message
                 <textarea
+                  lang={hindi ? "hi" : "en"}
                   maxLength={300}
                   value={v.message}
                   onChange={(e) =>
@@ -206,13 +260,21 @@ export function Greeting() {
           </details>
         </fieldset>
         <Card
-          title="Happy New Year!"
+          title={hindi ? "शुभ नववर्ष" : "Happy New Year!"}
+          hindi={hindi}
+          whatsapp={parents}
           paper={paper}
           recipient={v.to}
           body={v.message}
           foot={
             v.from
-              ? (v.audience === 3 ? "Best wishes, " : "With love, ") + v.from
+              ? (hindi
+                  ? "सादर, "
+                  : parents
+                    ? "With love and respect, "
+                    : v.audience === 3
+                      ? "Best wishes, "
+                      : "With love, ") + v.from
               : "HELLO 2027"
           }
           theme={v.theme}

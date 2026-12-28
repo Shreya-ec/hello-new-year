@@ -6,6 +6,7 @@ import "@fontsource/pinyon-script/latin.css";
 import "./globals.css";
 import "./journey.css";
 import "./shared.css";
+import "./parallax.css";
 import { Frame } from "@/components/Frame";
 import { publicSite } from "@/lib/site";
 

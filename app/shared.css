@@ -144,27 +144,16 @@ header:not(.coverNav) .tools button[aria-pressed="true"] {
     height: 20px;
   }
 }
-@media (max-width: 399px) {
-  header .mid svg {
+/* Keep the wordmark and all controls in one line on narrow split screens. */
+@media (max-width: 319px) {
+  header:not(.coverNav) {
+    padding-inline: 4px;
+  }
+  header:not(.coverNav) .brandPage {
     display: none;
   }
-}
-/* Reserve a full tap target for Midnight when Back shares the row. */
-@media (max-width: 374px) {
-  header:has(.returnButton) .mid {
-    min-width: var(--tap);
-    padding-inline: 0;
-    gap: 0;
-  }
-  header:has(.returnButton) .mid svg {
-    display: block;
-  }
-  header:has(.returnButton) .mid span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  header:not(.coverNav) .brandHello {
+    width: 42px;
   }
 }
 .shell footer {
@@ -571,4 +560,200 @@ footer .collectionLink:hover {
   footer .collectionLink {
     grid-column: 1/-1;
   }
+}
+
+/* Keep the first activity close to its title on phones. */
+@media (max-width: 680px) {
+  .sheet {
+    --heading-gap: 18px;
+    padding-block: clamp(14px, 2.4svh, 20px) 32px;
+  }
+  .sheet .heading h1 {
+    margin-block: 4px 9px;
+    text-wrap: balance;
+  }
+  .sheet .heading p {
+    line-height: 1.45;
+  }
+  .sheet .under,
+  .sheet .leaves button {
+    min-width: var(--tap);
+    min-height: var(--tap);
+  }
+  .sheet :is(textarea, input:not([type="checkbox"]), select) {
+    font-size: max(1rem, 16px);
+  }
+  .memory.stack {
+    gap: 10px;
+    grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+    align-items: center;
+  }
+  .memory > :first-child {
+    grid-row: span 2;
+  }
+  .memory .actions {
+    grid-column: 1 / -1;
+  }
+  .sheet .categories {
+    gap: 10px;
+  }
+  .sheet .categories button {
+    padding: 5px;
+  }
+  .sheet .categories span {
+    padding-block: 7px 3px;
+  }
+  .stationery .actions {
+    justify-content: center;
+  }
+  .stationery.stack {
+    gap: 14px;
+  }
+  .stationery textarea.handwritten {
+    height: 12rem;
+    font-size: 1.35rem;
+  }
+  /* Keep the download target in place as a tap moves focus out of the draft. */
+  .stationery textarea.handwritten:focus,
+  .stationery textarea.handwritten:not(:placeholder-shown) {
+    height: clamp(12rem, 36svh, 19.2rem);
+  }
+  .sheet .releaseNote {
+    padding-block: 22px;
+  }
+  .releaseNote:not(.released) > svg {
+    display: none;
+  }
+  .releaseNote:not(.released) h2 {
+    margin: 7px auto 12px;
+    font-size: clamp(1.78rem, 7.8vw, 2.15rem);
+  }
+  .releaseNote p {
+    text-wrap: balance;
+    line-height: 1.45;
+  }
+  .releaseList {
+    margin-block: 12px;
+  }
+  .releaseList label {
+    gap: 10px;
+    padding-block: 9px;
+    min-height: var(--tap);
+  }
+  .journalEntry.stack {
+    gap: 14px;
+  }
+  .greetingSheet .greeting {
+    gap: 14px;
+  }
+  .greetingSheet .greeting > div.stack {
+    gap: 10px;
+  }
+  .greetingSheet .greeting canvas {
+    width: clamp(218px, 31svh, 300px);
+  }
+  .greetingSheet .greeting .panel {
+    padding: 14px;
+    gap: 8px;
+  }
+  .shell header:not(.coverNav) ~ footer {
+    padding-block: 10px max(10px, env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 320px) and (max-width: 374px) {
+  .shell header:not(.coverNav) ~ footer {
+    display: grid;
+    font-size: 0.8125rem;
+    padding-inline: 3%;
+  }
+  footer:has(.collectionLink) .brand {
+    font-size: 0.9375rem;
+  }
+  footer:has(.collectionLink) .brandHello {
+    width: 46px;
+  }
+}
+@media (min-width: 320px) and (max-width: 680px) {
+  footer:has(.collectionLink) :is(.brand, .collectionLink) {
+    grid-column: auto;
+  }
+  footer:has(.collectionLink) .brand {
+    justify-self: start;
+  }
+  footer .collectionLink {
+    justify-self: end;
+  }
+  footer:has(.collectionLink) .toTop {
+    justify-self: end;
+  }
+}
+
+/* Only the phone journey folds secondary choices. Collection pages keep
+   their full set of links, even when opened directly. */
+.activityToggle {
+  display: none;
+}
+.activityLinks {
+  display: contents;
+}
+@media (max-width: 740px) {
+  .journey .activityToggle {
+    min-height: var(--tap);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 auto;
+    padding-inline: 12px;
+    font-weight: 550;
+    font-size: 0.95rem;
+  }
+  .journey .activityLinks {
+    display: block;
+    scroll-margin-bottom: 16px;
+  }
+  .journey .activityToggle[aria-expanded="false"] + .activityLinks {
+    display: none;
+  }
+  .activityToggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+}
+
+@media (min-width: 741px) and (min-height: 501px),
+  (min-width: 741px) and (pointer: fine) {
+  .shell main .phoneSuggestion,
+  #wishing .forYou .phoneSuggestion {
+    display: none;
+  }
+}
+@media (max-width: 740px), (pointer: coarse) and (max-height: 500px) {
+  .shell main .desktopResource,
+  #dream .studioExtras,
+  #wishing .forYou .desktopResource {
+    display: none;
+  }
+}
+
+.sharePreview {
+  width: min(92vw, 440px);
+  padding: 20px;
+  text-align: center;
+  background: var(--grain), var(--paper);
+}
+.sharePreview img {
+  display: block;
+  max-width: 100%;
+  max-height: min(55dvh, 600px);
+  margin: 10px auto 16px;
+  object-fit: contain;
+  -webkit-touch-callout: default;
+}
+.sharePreview p {
+  margin-bottom: 0;
+  font-size: 0.94rem;
+  text-wrap: balance;
+}
+.sharePreview .btn {
+  margin: 16px auto 0;
 }

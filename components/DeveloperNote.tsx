@@ -168,8 +168,8 @@ export default function DeveloperNote() {
               aria-describedby="developer-privacy"
             />
             <p id="developer-privacy">
-              This goes to the developer’s inbox. Your Wish Jar stays on your
-              device. Please leave out personal details.
+              Only this message goes to the developer’s inbox. Please leave out
+              personal details.
             </p>
             {error && <p role="alert">{error}</p>}
             <div className={s.send}>

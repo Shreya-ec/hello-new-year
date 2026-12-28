@@ -1,4 +1,5 @@
 "use client";
+import { activities } from "@/lib/navigation";
 import { useState, useRef, useEffect } from "react";
 import { useSelection } from "@/components/ReturnPlace";
 import css from "./create.module.css";
@@ -178,9 +179,9 @@ export function Goodies() {
 
   return (
     <Sheet
-      title="Digital Goodies"
+      title={activities.goodies.label}
       tone="lilac"
-      sub="Choose a design and save a full-resolution PNG. Print the paper pages or write on them digitally."
+      sub="Pick a design to print or keep on your screen."
       wide
     >
       <div className={css.gallery}>

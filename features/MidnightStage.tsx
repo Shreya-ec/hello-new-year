@@ -1,4 +1,5 @@
 "use client";
+import { scrollScene } from "@/lib/parallax";
 import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronDown, Globe2, ArrowRight } from "lucide-react";
@@ -30,7 +31,7 @@ const Sky = memo(function Sky({
   motion: boolean;
 }) {
   return (
-    <div className={s.sky} aria-hidden>
+    <div className={s.sky} data-depth="sky" aria-hidden>
       {motion && (
         <>
           <div className={s.stars + " starlight"}>
@@ -134,6 +135,7 @@ export function MidnightStage({
   const done = live && clock.done;
   return (
     <div
+      {...scrollScene}
       className={s.stage}
       data-panel={panel ?? undefined}
       data-motion={motion}
@@ -194,7 +196,9 @@ export function MidnightStage({
                 ? "Here’s to the people, places and firsts still waiting for you."
                 : clock.finalSeconds
                   ? "Take a breath. Make a wish."
-                  : "One last wish before the year turns."}
+                  : home
+                    ? "Make a wish or send a card at midnight."
+                    : "One last wish before the year turns."}
             </p>
           </div>
           <div className={s.actions}>{actions}</div>

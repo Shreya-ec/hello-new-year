@@ -55,7 +55,7 @@ export function Letter() {
   return (
     <Sheet
       title={activities.letter.label}
-      sub="What do you hope you’ll remember when you read this again? Your draft stays in this browser."
+      sub="What do you want to remember? Your draft stays in this browser."
       tone="rose"
     >
       <fieldset className="panel stack stationery" disabled={!ready}>

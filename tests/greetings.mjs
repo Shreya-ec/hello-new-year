@@ -19,6 +19,7 @@ for (const width of [390, 1440]) {
   await p.goto(base);
   await p.locator(".pageGrip").press("Enter");
   await p.waitForTimeout(500);
+  if (width === 390) await btn("More ways to reflect").tap();
   await p.locator("#leave-behind").click();
   await p.waitForURL("**/reflect/leave-it/");
   const section = p.locator(".releaseNote");
@@ -46,7 +47,8 @@ for (const width of [390, 1440]) {
   assert.equal(await section.locator("input:checked").count(), 0);
   await p.goto(base);
   await p.locator(".pageGrip").press("Enter");
-  await p.getByRole("link", { name: "Greeting Studio", exact: true }).click();
+  if (width === 390) await btn("Cards, letters & more").tap();
+  await p.getByRole("link", { name: "Greeting Cards", exact: true }).click();
   await p.waitForURL("**/create/greeting/");
   if (width === 390) {
     await btn("Menu").click();
@@ -77,12 +79,15 @@ for (const width of [390, 1440]) {
       }
     }
   }
-  assert.equal(messages.size, 30);
+  assert.equal(messages.size, 36);
   const before = await text();
   await btn("Surprise me").click();
   assert.notEqual(await text(), before);
   await p.getByText("Personalise the message").click();
   await p.locator("textarea").fill("Keep my own words");
+  await p
+    .getByLabel("For", { exact: true })
+    .selectOption({ label: "Everyone" });
   await btn("Vitamin C").click();
   await btn("Restore my message").click();
   assert.match(await text(), /Keep my own words/);
@@ -94,7 +99,7 @@ for (const width of [390, 1440]) {
   console.log(
     "PASS",
     width,
-    "six reflections, 30 wishes, six exports, shuffle and saved draft",
+    "six reflections, 36 wishes, six exports, shuffle and saved draft",
   );
 }
 assert.deepEqual(errors, []);

@@ -364,11 +364,13 @@ export default function BoardEditor({
                     Affirmation
                   </button>
                 </div>
-                <div className="flex justify-between">
+                <div
+                  className={"flex flex-wrap justify-between " + css.stickers}
+                >
                   {["✦", "🌙", "🎀", "🦋", "♡", "🌷"].map((s) => (
                     <button
                       key={s}
-                      className="text-2xl min-h-11 min-w-8"
+                      className="text-2xl min-h-11 min-w-11 flex-1"
                       aria-label={"Add sticker " + s}
                       onClick={() => add("sticker", s)}
                     >
@@ -376,7 +378,11 @@ export default function BoardEditor({
                     </button>
                   ))}
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div
+                  className={"grid grid-cols-3 gap-2 " + css.photoRoll}
+                  role="group"
+                  aria-label="Photos to add"
+                >
                   {Array.from({ length: 15 }, (_, i) => i).map((i) => (
                     <button
                       key={i}
@@ -403,6 +409,7 @@ export default function BoardEditor({
                       onClick={() => add("image", muse(167 + i))}
                     >
                       <img
+                        loading="lazy"
                         src={muse(167 + i)}
                         alt=""
                         className="aspect-square object-cover"

@@ -91,6 +91,21 @@ export const designs = [
     accent: "#a03319",
     photo: "/muse158.webp",
   },
+  {
+    name: "Lotus & Gold",
+    base: "#fff7e4",
+    ink: "#47253a",
+    accent: "#935326",
+    photo: "/muse150.webp",
+  },
+  {
+    name: "Marigold",
+    base: "#132f38",
+    ink: "#fff5dd",
+    accent: "#ffd180",
+    photo: "/muse152.webp",
+    dark: true,
+  },
 ];
 export const themes = designs.map((d) => d.name);
 export const classicCount = 4;
@@ -286,6 +301,48 @@ function frame(c: Context, x: number, r: number, colour: string, fill = false) {
   }
 }
 
+// Lotus petals are drawn from the outside in, like a block print.
+function lotus(c: Context) {
+  for (const side of [-1, 1]) {
+    c.save();
+    c.scale(side, 1);
+    c.fillStyle = "#3f7162";
+    c.fill(new Path2D("M0 0 Q58 -32 183 -8 Q100 34 0 0"));
+    c.strokeStyle = "#c5a258";
+    c.stroke(new Path2D("M0 0 L150 -6"));
+    c.restore();
+  }
+  for (const i of [-2, 2, -1, 1, 0]) {
+    at(c, 0, 0, i * 0.54, () => {
+      c.fillStyle = ["#9a3555", "#ce6573", "#e89a84"][Math.abs(i)];
+      c.strokeStyle = "#fff7e4";
+      c.lineWidth = 4;
+      const petal = new Path2D("M0 0 Q-67 -43 0 -130 Q67 -43 0 0");
+      c.fill(petal);
+      c.stroke(petal);
+      c.strokeStyle = "#ffd18a";
+      c.lineWidth = 2;
+      c.stroke(new Path2D("M0 -22 L0 -102"));
+    });
+  }
+  circle(c, 0, 0, 10, "#bd8838");
+}
+
+function marigold(c: Context) {
+  for (const [radius, colour] of [
+    [44, "#d96b28"],
+    [33, "#ffac3c"],
+    [22, "#ffd577"],
+  ] as const) {
+    for (let i = 0; i < 12; i++) {
+      c.rotate(tau / 12);
+      circle(c, 0, radius * 0.74, radius * 0.32, colour);
+    }
+    c.rotate(tau / 24);
+  }
+  circle(c, 0, 0, 11, "#c9571a");
+}
+
 // Use the same artwork at export and swatch sizes. Keep the middle clear for
 // variable-length wishes and leave room for the signature at the bottom.
 export function drawTheme(
@@ -312,7 +369,53 @@ export function drawTheme(
     c.restore();
     return;
   }
-  if (theme === 4) {
+  if (designs[theme].name === "Lotus & Gold") {
+    tint();
+    frame(c, 43, 0, "#c59a59");
+    frame(c, 58, 120, "#c59a59");
+    if (art) {
+      at(c, 600, 258, 0, () => lotus(c));
+      for (const side of [-1, 1]) {
+        at(c, 600, 252, 0, () => {
+          c.scale(side, 1);
+          c.strokeStyle = "#b88946";
+          c.stroke(new Path2D("M205 0 H390"));
+          for (const x of [205, 390]) circle(c, x, 0, 5, "#b88946");
+        });
+      }
+    }
+  } else if (designs[theme].name === "Marigold") {
+    tint();
+    frame(c, 48, 10, "#daa85a");
+    if (art) {
+      c.strokeStyle = "#daa85a";
+      c.lineWidth = 3;
+      c.stroke(new Path2D("M48 75 Q600 401 1152 75"));
+      for (let i = -5; i <= 5; i++) {
+        const x = i * 94,
+          y = 238 - 163 * (x / 552) ** 2;
+        at(c, 600 + x, y, -x / 950, () => {
+          for (const side of [-1, 1]) {
+            c.fillStyle = "#72a288";
+            c.fill(
+              new Path2D(
+                "M0 0 Q" +
+                  side * 53 +
+                  " 9 " +
+                  side * 42 +
+                  " 71 Q" +
+                  side * 5 +
+                  " 48 0 0",
+              ),
+            );
+          }
+          if (i % 2) c.scale(0.8, 0.8);
+          marigold(c);
+        });
+      }
+      for (const x of [118, 1082]) at(c, x, 1382, 0, () => marigold(c));
+    }
+  } else if (theme === 4) {
     c.fillStyle = "#e91e3e";
     c.fillRect(0, 0, 1200, 1500);
     for (let n = 0; n < 2; n++) {

@@ -1,4 +1,9 @@
 export const memories = [
+  "What did I make my whole personality for two weeks in 2026?",
+  "Which 2026 photo of us deserves to be framed, and which one needs deleting?",
+  "What was my most dramatic ‘I’m never doing that again’ this year?",
+  "Who got the first call when I had big news this year?",
+  "Which tiny inconvenience turned into our favourite inside joke?",
   "Which meal from 2026 would I order again right now?",
   "Which song did I play until everyone begged me to stop?",
   "What was my funniest mistake this year?",
@@ -17,6 +22,12 @@ export const memories = [
 ];
 
 export const likely = [
+  "start a countdown ten seconds early and take the whole room with them",
+  "vanish at midnight and come back with a plate of momos",
+  "send a ‘home safe’ text from the dance floor",
+  "ask for the group photo and then request 14 retakes",
+  "start a 2027 fitness group and mute it by January 2",
+  "make friends with the DJ and take over the playlist",
   "turn a quick coffee into a three-hour adventure",
   "send a voice note at exactly midnight",
   "learn a whole dance before breakfast",
@@ -36,6 +47,26 @@ export const likely = [
 ];
 
 export const dilemmas = [
+  [
+    "Your last unsent text goes on the big screen",
+    "Your friends get to send it",
+  ],
+  [
+    "Your entire 2026 camera roll becomes a slideshow",
+    "Your saved videos play on the TV all night",
+  ],
+  [
+    "Always have to say exactly what you mean",
+    "Always have to hear what everyone else means",
+  ],
+  [
+    "Bring back one person from your past",
+    "Skip ahead to meet someone from your future",
+  ],
+  [
+    "Miss the countdown stuck in a lift with your crush",
+    "Host the perfect party with your ex as the DJ",
+  ],
   [
     "Relive your best day of 2026 with no memory of it",
     "See one day of 2027 but never know the date",

@@ -1,6 +1,7 @@
+import { ShareButton } from "@/components/ShareButton";
 import { CopyText } from "@/components/CopyText";
 import { useEffect, useRef, useState } from "react";
-import { Download, Share2 } from "lucide-react";
+import { Download } from "lucide-react";
 import { output, lines, cover, photo, serif, sans } from "@/lib/export";
 import { notice } from "@/lib/storage";
 import { signPaths, signs } from "./PlayArt";
@@ -140,13 +141,12 @@ export function PlayPrint({ id, era, message }: PrintProps) {
         >
           <Download /> Download PNG
         </button>
-        <button
+        <ShareButton
           className="btn alt"
+          canvas={ref}
+          name={file}
           disabled={!ready}
-          onClick={() => output(ref.current!, file, true)}
-        >
-          <Share2 /> Share
-        </button>
+        />
         <CopyText text={[title, message, footer].join("\n")} />
       </div>
     </div>

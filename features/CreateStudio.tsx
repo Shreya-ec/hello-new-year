@@ -11,7 +11,7 @@ export function Create() {
   const { goodies, reset } = activities;
   return (
     <StudioPreview>
-      <div className={s.bottomPair}>
+      <div className={s.bottomPair + " desktopResource"}>
         <Link
           prefetch={false}
           href={goodies.href}

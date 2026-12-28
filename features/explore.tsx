@@ -1,6 +1,8 @@
 "use client";
+import { scrollScene } from "@/lib/parallax";
 import { useSelection } from "@/components/ReturnPlace";
 import Link from "next/link";
+import { ChapterLink } from "@/components/ChapterLink";
 import { useState, useEffect, useRef } from "react";
 import {
   ArrowRight,
@@ -95,8 +97,8 @@ function Celebration({ slug }: { slug: Plan }) {
           </button>
         ))}
       </div>
-      <div className={styles.inspiration}>
-        <figure className={styles.print}>
+      <div {...scrollScene} className={styles.inspiration}>
+        <figure className={styles.print} data-depth="paper">
           <img src={muse(plan.photo)} alt="" width="480" height="480" />
           <figcaption>
             {slug === "outdoors" ? "January 1" : "December 31"}
@@ -238,7 +240,7 @@ export function Explore() {
         : 0;
   return (
     <div className={styles.explore}>
-      <div className={styles.tabs} role="group" aria-label="Explore">
+      <div className={styles.tabs} role="group" aria-label="Celebrate">
         {exploreTabs.map(({ label, href }, i) => (
           <button
             key={href}
@@ -266,9 +268,9 @@ export function Explore() {
         <Link prefetch={false} href={activities.wrapped.href}>
           Rewind 2026 <ArrowUpRight aria-hidden size={17} />
         </Link>
-        <Link prefetch={false} href="/#dream">
-          Imagine 2027 <ArrowUpRight aria-hidden size={17} />
-        </Link>
+        <ChapterLink prefetch={false} href="/#dream">
+          Vision Board Studio <ArrowUpRight aria-hidden size={17} />
+        </ChapterLink>
       </div>
     </div>
   );

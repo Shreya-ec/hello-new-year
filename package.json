@@ -16,8 +16,10 @@
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "latest",
     "@fontsource-variable/dm-sans": "latest",
+    "@fontsource-variable/noto-serif-devanagari": "6.0.0",
     "@fontsource-variable/space-grotesk": "latest",
     "@fontsource/pinyon-script": "latest",
+    "fflate": "^0.8.4",
     "idb-keyval": "^6",
     "jspdf": "latest",
     "lucide-react": "latest",

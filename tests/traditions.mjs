@@ -1,3 +1,4 @@
+import { expectSharePreview } from "./share-preview.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -27,6 +28,7 @@ for (const [width, height, path] of [
     await page.locator(".pageGrip").press("Enter");
     await page.locator('header[data-reading="traditions"]').waitFor();
     assert.equal(await page.locator("#traditions li").count(), 3);
+    assert.equal(await page.locator('a[href*="naturalearthdata"]').count(), 0);
     await page.getByRole("link", { name: "Explore all 10 traditions" }).click();
     await page.waitForURL("**/explore/#traditions");
   }
@@ -38,6 +40,21 @@ for (const [width, height, path] of [
     .getByRole("group", { name: "Choose a country" })
     .getByRole("button");
   assert.equal(await countryButtons.count(), traditions.length);
+  assert.equal(await gallery.locator('a[href*="naturalearthdata"]').count(), 0);
+  const hanging = await countryButtons.evaluateAll((buttons) =>
+    buttons.map((button) => ({
+      clip: getComputedStyle(button, "::before").backgroundImage.includes(
+        "/traditions/peg.svg",
+      ),
+      top: button.getBoundingClientRect().top,
+    })),
+  );
+  assert.ok(hanging.every(({ clip }) => clip === (width > 740)));
+  if (width > 740) {
+    const middle = hanging[Math.floor(hanging.length / 2)];
+    assert.ok(middle.top > hanging[0].top + 15);
+    assert.ok(middle.top > hanging.at(-1).top + 15);
+  }
   const control = (name) => gallery.getByRole("button", { name, exact: true });
   const next = control("Next destination"),
     prev = control("Previous destination");
@@ -56,12 +73,15 @@ for (const [width, height, path] of [
     const card = gallery.getByRole("article");
     assert.equal(await card.locator("p").first().innerText(), t.story);
     assert.equal(await card.locator("p").count(), 1);
-    assert.equal(
-      await gallery
-        .getByRole("link", { name: t.country + " source, " + t.source })
-        .getAttribute("href"),
-      t.url,
-    );
+    const source = gallery.getByRole("link", {
+      name: t.country + " source, " + t.source,
+    });
+    if (width <= 740)
+      assert.equal(
+        await gallery.locator("a[target=_blank]:visible").count(),
+        0,
+      );
+    else assert.equal(await source.getAttribute("href"), t.url);
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth),
       width,
@@ -160,6 +180,9 @@ for (const [width, height, path] of [
     };
   });
   const share = control("Share story");
+  const unexpected = [];
+  const onDownload = (d) => unexpected.push(d.suggestedFilename());
+  page.on("download", onDownload);
   await share.click();
   await page.waitForFunction(() => window.sent);
   assert.deepEqual(await page.evaluate(() => window.sent), [
@@ -168,9 +191,6 @@ for (const [width, height, path] of [
     first.length,
     true,
   ]);
-  const unexpected = [];
-  const onDownload = (d) => unexpected.push(d.suggestedFilename());
-  page.on("download", onDownload);
   await page.evaluate(() => {
     navigator.share = async () => {
       throw new DOMException("Cancelled", "AbortError");
@@ -178,19 +198,38 @@ for (const [width, height, path] of [
   });
   await share.click();
   await page.waitForTimeout(120);
-  page.off("download", onDownload);
-  assert.deepEqual(unexpected, []);
+  const preview = page.getByRole("dialog", { name: "Share image" });
+  assert.equal(await preview.isVisible(), false);
   await page.evaluate(() => {
     navigator.canShare = () => false;
   });
-  assert((await exportCard(0, "Share story")).equals(first));
+  await expectSharePreview(page, share, first.length);
   await page.evaluate(() => {
     navigator.canShare = () => true;
     navigator.share = async () => {
       throw new DOMException("Unavailable", "NotAllowedError");
     };
   });
-  assert((await exportCard(0, "Share story")).equals(first));
+  await expectSharePreview(page, share, first.length);
+  if (width === 390) {
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          async write([item]) {
+            window.copiedSize = (await item.getType("image/png")).size;
+          },
+        },
+      });
+    });
+    await share.tap();
+    await preview.getByRole("button", { name: "Copy image" }).tap();
+    await preview.getByText(/Image copied/).waitFor();
+    assert.equal(await page.evaluate(() => window.copiedSize), first.length);
+    await page.keyboard.press("Escape");
+    await preview.waitFor({ state: "hidden" });
+  }
+  page.off("download", onDownload);
+  assert.deepEqual(unexpected, []);
   for (let i = 1; i < traditions.length; i++) {
     if (mobile) await next.tap();
     else await control(traditions[i].country).click();
@@ -209,7 +248,7 @@ for (const [width, height, path] of [
       .click();
     await page.getByText("A two-film time capsule").waitFor();
     await page
-      .getByRole("button", { name: "New Year Around the World", exact: true })
+      .getByRole("button", { name: "World Traditions", exact: true })
       .click();
     await waitForPosition(2);
   }

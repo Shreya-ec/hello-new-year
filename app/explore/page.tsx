@@ -22,7 +22,7 @@ export default function Page() {
                 {country} · {title}
               </h3>
               <p>{story}</p>
-              <a className="under" href={url}>
+              <a className="under desktopResource" href={url}>
                 {source}
               </a>
             </article>

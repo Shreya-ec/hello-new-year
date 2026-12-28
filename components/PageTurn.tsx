@@ -9,9 +9,11 @@ import {
   type ReactNode,
 } from "react";
 import { phoneFold, type Grip } from "@/lib/phoneFold";
+import { scrollToChapter, watchChapterWheel } from "./ChapterLink";
 import { CanReturn, useSelection } from "./ReturnPlace";
 import { pullVelocity, samplePull, type PullPoint } from "@/lib/pull";
 import { countTurn } from "@/lib/feedback";
+import { trackScene } from "@/lib/parallax";
 import { desktopFold } from "@/lib/desktopFold";
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
@@ -103,6 +105,15 @@ export default function PageTurn({
   const { p, tilt } = state,
     turned = p === 1,
     desktop = layout === "desktop";
+  useEffect(() => {
+    if (!turned || !root.current) return;
+    const stopDepth = trackScene(root.current);
+    const stopWheel = watchChapterWheel(root.current);
+    return () => {
+      stopDepth?.();
+      stopWheel();
+    };
+  }, [turned]);
   useLayoutEffect(() => {
     // Use the actual sheet bounds so the fold keeps its proportions on rotation.
     const update = () => {
@@ -138,10 +149,7 @@ export default function PageTurn({
     if (!turned || history.state?.helloPlace?.y !== undefined) return;
     const chapter = linkedChapter();
     if (!chapter) return;
-    const frame = requestAnimationFrame(() => {
-      chapter.focus({ preventScroll: true });
-      chapter.scrollIntoView({ block: "start" });
-    });
+    const frame = requestAnimationFrame(() => scrollToChapter(chapter));
     return () => cancelAnimationFrame(frame);
   }, [turned]);
   function settle(
@@ -356,6 +364,7 @@ export default function PageTurn({
   return (
     <div
       className="book"
+      data-scene=""
       ref={root}
       onPointerDown={begin}
       onPointerMove={move}

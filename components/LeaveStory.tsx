@@ -1,6 +1,7 @@
 "use client";
+import { ShareButton } from "@/components/ShareButton";
 import { useEffect, useRef, useState } from "react";
-import { Download, Share2 } from "lucide-react";
+import { Download } from "lucide-react";
 import { photo, output, serif, sans } from "@/lib/export";
 import { drawStory, storyPages, script } from "@/lib/leaveStory";
 
@@ -78,14 +79,13 @@ export default function LeaveStory({ items }: { items: string[] }) {
         </div>
       )}
       <div className="actions">
-        <button
+        <ShareButton
+          story
           className="btn"
+          canvas={canvas}
+          name={name}
           disabled={!art}
-          onClick={() => output(canvas.current!, name, true)}
-        >
-          <Share2 aria-hidden />
-          Share story
-        </button>
+        />
         <button
           className="btn alt"
           disabled={!art}

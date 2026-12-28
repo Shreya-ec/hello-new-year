@@ -2,8 +2,10 @@
 import type { Game } from "@/features/Games";
 import { CanReturn, CurrentGame, useReturnPlace } from "./ReturnPlace";
 import Link from "next/link";
+import { ChapterLink } from "./ChapterLink";
 import { usePathname } from "next/navigation";
 import {
+  Bookmark,
   ArrowLeft,
   ArrowUp,
   ArrowUpRight,
@@ -20,26 +22,11 @@ import { primary, sectionFor, shelf } from "@/lib/navigation";
 import { notice } from "@/lib/notice";
 import { database } from "@/lib/database";
 import { feedbackEnabled } from "@/lib/feedback";
-// Next skips scrolling if a visitor chooses the current fragment again
-// after scrolling to a different chapter by hand.
-function revisit(id: string, event: { preventDefault(): void }) {
-  if (location.pathname !== "/" || location.hash !== "#" + id) return;
-  const section = document.getElementById(id);
-  if (!section) return;
-  event.preventDefault();
-  section.focus({ preventScroll: true });
-  section.scrollIntoView({ block: "start" });
-}
-
 export function Logo() {
   const home = usePathname() === "/";
+  const HomeLink = home ? ChapterLink : Link;
   return (
-    <Link
-      prefetch={false}
-      href={home ? "/#main" : "/"}
-      onNavigate={(event) => revisit("main", event)}
-      className="brand"
-    >
+    <HomeLink prefetch={false} href={home ? "/#main" : "/"} className="brand">
       <svg className="brandPage" viewBox="0 0 64 64" aria-hidden>
         <path
           fill="currentColor"
@@ -65,7 +52,7 @@ export function Logo() {
         </g>
       </svg>
       <span className="brandYear">2027</span>
-    </Link>
+    </HomeLink>
   );
 }
 function Sound() {
@@ -155,6 +142,16 @@ export function Frame({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     set(false);
   }, [path]);
+  useEffect(() => {
+    const compact = matchMedia(
+      path === "/"
+        ? "(max-width: 740px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)"
+        : "(max-width: 960px)",
+    );
+    const closeMenu = () => set(false);
+    compact.addEventListener("change", closeMenu);
+    return () => compact.removeEventListener("change", closeMenu);
+  }, [path]);
   const section = sectionFor(path);
   const [reading, read] = useState<string | null>(null);
   useEffect(() => {
@@ -172,6 +169,7 @@ export function Frame({ children }: { children: React.ReactNode }) {
         !journey?.getClientRects().length ||
         journey.getBoundingClientRect().top > 0.5
       ) {
+        set(false);
         read(null);
         return;
       }
@@ -293,7 +291,7 @@ export function Frame({ children }: { children: React.ReactNode }) {
         </div>
         <nav id="main-nav" aria-label="Main" className={open ? "open" : ""}>
           {primary.map((item) => (
-            <Link
+            <ChapterLink
               prefetch={false}
               key={item.href}
               aria-current={
@@ -306,22 +304,30 @@ export function Frame({ children }: { children: React.ReactNode }) {
                     : undefined
               }
               href={"/#" + item.anchor}
-              onNavigate={(event) => revisit(item.anchor, event)}
             >
               {item.label}
-            </Link>
+            </ChapterLink>
           ))}
+          {home && (
+            <button className="menuSaved" onClick={library}>
+              Saved work <Bookmark size={17} aria-hidden />
+            </button>
+          )}
         </nav>
         <div className="tools">
           {home && (
-            <button className="savedShortcut" onClick={library}>
-              <LockKeyhole size={15} aria-hidden />
-              Saved work
+            <button
+              className="savedShortcut"
+              aria-label="Saved work"
+              onClick={library}
+            >
+              <Bookmark size={15} aria-hidden />
+              <span>Saved work</span>
             </button>
           )}
           <Sound />
           {path !== "/" && (
-            <Link
+            <ChapterLink
               prefetch={false}
               href="/#celebrate"
               className="mid"
@@ -329,19 +335,17 @@ export function Frame({ children }: { children: React.ReactNode }) {
             >
               <MoonStar size={18} aria-hidden />
               <span>Midnight</span>
-            </Link>
+            </ChapterLink>
           )}
-          {!home && (
-            <button
-              aria-label="Menu"
-              aria-controls="main-nav"
-              aria-expanded={open}
-              className="menu icon"
-              onClick={() => set(!open)}
-            >
-              {open ? <X /> : <Menu />}
-            </button>
-          )}
+          <button
+            aria-label="Menu"
+            aria-controls="main-nav"
+            aria-expanded={open}
+            className="menu icon"
+            onClick={() => set(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
         </div>
       </header>
       <main id="main" tabIndex={-1}>
@@ -407,6 +411,11 @@ export function Frame({ children }: { children: React.ReactNode }) {
           data or leaving a private session may erase them. Download anything
           you want to keep.
         </p>
+        <p>
+          Wishes from friends are stored separately on the server. Manage or
+          delete them in your Wish Jar. Keep your private code before clearing
+          cookies.
+        </p>
         {hasInbox && (
           <p>
             We count completed page turns. If you send a heart or a note, a
@@ -459,7 +468,7 @@ export function Frame({ children }: { children: React.ReactNode }) {
                       href={shelf.wishes.href}
                       onClick={() => dialog.current?.close()}
                     >
-                      Wish Jar
+                      My wishes
                       <ArrowUpRight size={16} aria-hidden />
                     </Link>
                   </div>

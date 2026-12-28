@@ -11,8 +11,9 @@ const origin = process.env.NEXT_PUBLIC_SITE_URL
   ? new URL(process.env.NEXT_PUBLIC_SITE_URL).origin
   : null;
 const paths = globSync("app/**/page.tsx").map((p) => p.slice(3, -8));
-const legacy = "/reflect/year-end/";
-const routes = paths.filter((path) => path !== legacy);
+const legacy = new Set(["/reflect/year-end/", "/reflect/gratitude/"]);
+const saved = "/saved/wishes/";
+const routes = paths.filter((path) => !legacy.has(path) && path!==saved);
 const robots = read("robots.txt");
 const titles = new Set(),
   descriptions = new Set(),
@@ -80,7 +81,13 @@ try {
     const { title, tags, headings, canonicals, schema } = data;
     assert.equal(headings.length, 1, path);
     assert(headings[0] && title && tags.description, path);
-    if (path !== legacy) {
+    if (path === saved) {
+      assert(tags.robots.includes("noindex"));
+      assert.equal(schema.length,0);
+      links.set(path,data.links);
+      continue;
+    }
+    if (!legacy.has(path)) {
       titles.add(title);
       descriptions.add(tags.description);
     }
@@ -98,7 +105,8 @@ try {
       assert.equal(schema.length, 0);
       continue;
     }
-    const target = origin + (path === legacy ? "/reflect/2026-wrapped/" : path);
+    const target =
+      origin + (legacy.has(path) ? "/reflect/2026-wrapped/" : path);
     assert.match(tags.robots, /^index, follow/);
     assert.deepEqual(canonicals, [target], path);
     assert.equal(tags["og:url"], target);

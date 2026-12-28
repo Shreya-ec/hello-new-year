@@ -18,31 +18,11 @@ export function png(canvas: HTMLCanvasElement) {
     ),
   );
 }
-export async function output(
-  canvas: HTMLCanvasElement,
-  name: string,
-  share = false,
-) {
+export async function output(canvas: HTMLCanvasElement, name: string) {
   try {
-    const blob = await png(canvas),
-      file = new File([blob], name + ".png", { type: "image/png" });
-    if (share) {
-      try {
-        if (navigator.share && navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ files: [file], title: name });
-          return;
-        }
-      } catch (error) {
-        // Dismissing the share sheet is intentional. Other failures can use the PNG.
-        if ((error as Error)?.name === "AbortError") return;
-      }
-    }
-    download(blob, file.name);
-    if (share)
-      notice("Native sharing unavailable. Your PNG is ready to share.");
-  } catch (e) {
-    if ((e as Error).name !== "AbortError")
-      notice("Could not export. Try the download again.");
+    download(await png(canvas), name + ".png");
+  } catch {
+    notice("Could not export. Try the download again.");
   }
 }
 export function surface(w: number, h: number, bg: string) {

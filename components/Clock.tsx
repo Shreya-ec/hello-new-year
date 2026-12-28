@@ -44,14 +44,28 @@ export function useClock(zone?: string) {
   };
 }
 
-export function Clock({ clock }: { clock: ReturnType<typeof useClock> }) {
+export function Clock({
+  clock,
+  animate = false,
+}: {
+  clock: ReturnType<typeof useClock>;
+  animate?: boolean;
+}) {
   return clock.done ? (
     <h2 role="status">Happy New Year!</h2>
   ) : (
     <div className="digits" role="timer">
       {clock.digits.map((v, i) => (
         <div key={i}>
-          {v}
+          {animate ? (
+            <span className="counterValue">
+              {[...v].map((digit, place) => (
+                <span key={place + ":" + digit}>{digit}</span>
+              ))}
+            </span>
+          ) : (
+            v
+          )}
           <small>{["Days", "Hours", "Minutes", "Seconds"][i]}</small>
         </div>
       ))}

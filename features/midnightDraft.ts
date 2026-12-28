@@ -80,7 +80,7 @@ export function useMidnightDrafts() {
         return promisifyRequest(store.transaction);
       });
       wish.display((current) => (current === wish.text ? "" : current));
-      notice("Wish added to your jar");
+      notice("Wish saved in Saved Work");
       return true;
     } catch {
       notice("Could not save your wish. Copy the text before leaving.");

@@ -106,6 +106,22 @@ try {
     "PASS template preview, touch drag, one commit per gesture, undo and redo",
   );
   await tap("Add");
+  const photos = p.getByRole("group", { name: "Photos to add" });
+  assert.equal(await photos.getByRole("button").count(), 15);
+  assert(
+    await photos.evaluate(
+      (el) =>
+        el.scrollWidth > el.clientWidth && el.scrollHeight <= el.clientHeight,
+    ),
+    "Sample photos should stay in one scrollable row",
+  );
+  await tap("Add photo of letter");
+  await saved();
+  assert.equal((await read("vision")).items.length, moved.items.length + 1);
+  await tap("Undo");
+  await saved();
+  assert.deepEqual(await read("vision"), moved);
+  await tap("Add");
   const input = p.locator("input[type=file]");
   await input.setInputFiles({
     name: "bad.png",
@@ -230,12 +246,12 @@ try {
     .getByText("What would make life feel a little lighter right now?")
     .waitFor();
   for (const area of [
-    "Mind",
-    "Body",
-    "Digital life",
-    "Space",
-    "Money",
-    "Habits",
+    "Clear your mind",
+    "Rest and recharge",
+    "Declutter your devices",
+    "Tidy your space",
+    "Review your spending",
+    "Build a small habit",
   ]) {
     await tap(area);
     assert.equal(await p.locator(".rest h2").count(), 1);
@@ -244,7 +260,7 @@ try {
     await tap("Choose another reset");
   }
   await p.reload();
-  await tap("Mind");
+  await tap("Clear your mind");
   await p.getByRole("heading", { name: /Fill half/ }).waitFor();
   const [pdf] = await Promise.all([
     p.waitForEvent("download"),

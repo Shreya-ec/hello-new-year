@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS wish_jars (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  recovery TEXT NOT NULL UNIQUE,
+  opens INTEGER NOT NULL,
+  paused INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS jar_sessions (
+  token TEXT PRIMARY KEY,
+  jar TEXT NOT NULL REFERENCES wish_jars(id) ON DELETE CASCADE,
+  expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sessions_by_jar ON jar_sessions(jar);
+CREATE TABLE IF NOT EXISTS jar_notes (
+  id TEXT PRIMARY KEY,
+  jar TEXT NOT NULL REFERENCES wish_jars(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  sender TEXT NOT NULL,
+  sent INTEGER NOT NULL,
+  opened INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS notes_by_jar ON jar_notes(jar, sent);

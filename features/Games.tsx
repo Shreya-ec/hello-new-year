@@ -5,35 +5,52 @@ import { PartyPrint, type PartyRow } from "./PartyPrint";
 import { memories, likely, dilemmas, deal } from "./partyPrompts";
 import { Stage } from "./PlayArt";
 import { Result } from "@/components/Choices";
-import { ArrowRight, RotateCcw, MoveLeft } from "lucide-react";
+import {
+  ArrowRight,
+  RotateCcw,
+  MoveLeft,
+  Shuffle,
+  Camera,
+  Split,
+  Trophy,
+} from "lucide-react";
 import s from "./play.module.css";
-const games = [
-  "2026 memory quiz",
-  "Would you rather",
-  "Most likely to",
-  "Guess the memory",
-];
+const games = ["2026 memory quiz", "Would you rather", "Most likely to"];
+const marks = [Camera, Split, Trophy];
+const packs = [memories, dilemmas, likely];
 const rules = [
   "One player writes a secret answer. Pass the phone, guess out loud and reveal. Score one point per match.",
   "Pass the phone and tap one choice each. See where the room agrees and which questions divide it.",
   "On three, point to a friend. Add the winner’s nickname or both names for a tie. Only named awards appear on your card.",
-  "Write a clue about a shared memory. Let the group guess who was there, then tell the story.",
 ];
-const rounds = [5, 6, 8, 1];
+const rounds = [5, 6, 8];
 
-function startGame(mode: number) {
+// Keep the question on the ticket as round one, then deal without replacement.
+function dealRounds<T>(pack: T[], count: number, first?: number) {
+  if (first === undefined) return deal(pack, count);
+  return [
+    pack[first],
+    ...deal(
+      pack.filter((_, index) => index !== first),
+      count - 1,
+    ),
+  ];
+}
+
+function startGame(mode: number, first?: number) {
   const total = rounds[mode];
   return {
     id: Date.now(),
     mode,
     deck:
       mode === 0
-        ? deal(memories, total)
+        ? dealRounds(memories, total - 1, first)
         : mode === 2
-          ? deal(likely, total)
+          ? dealRounds(likely, total, first)
           : [],
-    pairs: mode === 1 ? deal(dilemmas, total) : [],
+    pairs: mode === 1 ? dealRounds(dilemmas, total, first) : [],
     n: 0,
+    clue: "",
     answer: "",
     hidden: false,
     revealed: false,
@@ -53,6 +70,7 @@ function Round({
 }) {
   const { mode, n, answer, hidden, results, votes, deck, pairs } = game;
   const total = rounds[mode];
+  const sharedMemory = mode === 0 && n === total - 1;
   const names = [
     ...new Set(
       results.flatMap((row) => (row.kind === "award" ? [row.name] : [])),
@@ -62,7 +80,11 @@ function Round({
   function advance(correct?: boolean) {
     let row: PartyRow | undefined;
     if (mode === 0 && correct !== undefined)
-      row = { kind: "memory", question: deck[n], correct };
+      row = {
+        kind: "memory",
+        question: sharedMemory ? "Guess the Memory" : deck[n],
+        correct,
+      };
     if (mode === 1 && votes.length)
       row = { kind: "vote", options: pairs[n], counts };
     if (mode === 2 && answer.trim())
@@ -70,6 +92,7 @@ function Round({
     update({
       results: row ? [...results, row] : results,
       n: n + 1,
+      clue: "",
       answer: "",
       hidden: false,
       revealed: false,
@@ -96,11 +119,9 @@ function Round({
             <PartyPrint title={games[mode]} rows={results} />
           ) : (
             <p>
-              {mode === 3
-                ? "Pass the phone to the next storyteller."
-                : mode === 2
-                  ? "No names recorded. Your votes stayed in the room."
-                  : "No rounds scored."}
+              {mode === 2
+                ? "No names recorded. Your votes stayed in the room."
+                : "No rounds scored."}
             </p>
           )}
           <button className="btn" onClick={restart}>
@@ -113,11 +134,9 @@ function Round({
   return (
     <Result key={n} focus={n > 0}>
       <div className={"stack text-center " + s.round}>
-        {mode !== 3 && (
-          <div className="eyebrow">
-            Round {n + 1} of {total}
-          </div>
-        )}
+        <div className="eyebrow">
+          Round {n + 1} of {total}
+        </div>
         {mode === 2 && (
           <>
             <h2>Who is most likely to {deck[n]}?</h2>
@@ -151,7 +170,6 @@ function Round({
         )}
         {mode === 1 && (
           <>
-            <h2>Would you rather…</h2>
             {pairs[n].map((choice, i) => (
               <button
                 className={"chip " + s.vote}
@@ -165,6 +183,29 @@ function Round({
                 </small>
               </button>
             ))}
+            <div className={s.poll} role="status">
+              <div aria-hidden>
+                <span
+                  style={{
+                    width: votes.length
+                      ? (counts[0] * 100) / votes.length + "%"
+                      : "50%",
+                  }}
+                />
+              </div>
+              {votes.length === 0
+                ? "Who’s voting first?"
+                : votes.length === 1
+                  ? "Pass it on for the next vote."
+                  : counts[0] === counts[1]
+                    ? "Dead even. Who’s breaking the tie?"
+                    : !counts[0] || !counts[1]
+                      ? "So far, everyone agrees!"
+                      : (counts[0] > counts[1] ? "A" : "B") +
+                        " is ahead by " +
+                        Math.abs(counts[0] - counts[1]) +
+                        "."}
+            </div>
             <button
               className="under justify-self-center"
               disabled={!votes.length}
@@ -174,48 +215,67 @@ function Round({
             </button>
           </>
         )}
-        {(mode === 3 || mode === 0) && (
+        {mode === 0 && (
           <>
-            <h2>{mode === 3 ? "Guess the memory" : deck[n]}</h2>
+            <h2>{sharedMemory ? "Guess the Memory" : deck[n]}</h2>
             {!hidden ? (
               <>
+                {sharedMemory && (
+                  <label>
+                    Write a clue about a moment you shared with someone here.
+                    Leave their name out.
+                    <textarea
+                      value={game.clue}
+                      maxLength={220}
+                      placeholder="We missed the last train and walked home singing…"
+                      onChange={(e) => update({ clue: e.target.value })}
+                    />
+                  </label>
+                )}
                 <label>
-                  {mode === 3
-                    ? "Secretly write a memory you shared with someone here."
+                  {sharedMemory
+                    ? "Who was there? Keep their name secret."
                     : "Write your answer in private."}
                   <textarea
                     value={answer}
-                    maxLength={220}
+                    autoComplete="off"
+                    maxLength={sharedMemory ? 60 : 220}
                     onChange={(e) => update({ answer: e.target.value })}
                   />
                 </label>
                 <button
                   className="btn"
-                  disabled={!answer.trim()}
+                  disabled={
+                    !answer.trim() || (sharedMemory && !game.clue.trim())
+                  }
                   onClick={() => update({ hidden: true })}
                 >
-                  {mode === 3 ? "Show the clue" : "Hide and pass"}
+                  Hide and pass
                 </button>
               </>
-            ) : mode === 3 ? (
-              <>
-                <p>
-                  Read this memory aloud. Guess who shared it with the writer,
-                  then ask them to tell the story.
-                </p>
-                <h3 className="break-words">{answer}</h3>
-              </>
             ) : (
-              <Guess
-                answer={answer}
-                advance={advance}
-                reveal={game.revealed}
-                onReveal={() => update({ revealed: true })}
-              />
+              <>
+                {sharedMemory && (
+                  <>
+                    <h3 className="break-words">{game.clue}</h3>
+                    <p>
+                      {game.revealed
+                        ? "Time to tell the story!"
+                        : "Who shared this moment with the writer?"}
+                    </p>
+                  </>
+                )}
+                <Guess
+                  answer={answer}
+                  advance={advance}
+                  reveal={game.revealed}
+                  onReveal={() => update({ revealed: true })}
+                />
+              </>
             )}
           </>
         )}
-        {mode !== 0 && (mode !== 3 || hidden) && (
+        {mode !== 0 && (
           <button
             className="btn"
             disabled={mode === 1 && !votes.length}
@@ -224,14 +284,18 @@ function Round({
             {n === total - 1 ? "Finish round" : "Next round"}
           </button>
         )}
-        {(mode === 0 || mode === 1) && !hidden && !answer && !votes.length && (
-          <button
-            className="under justify-self-center"
-            onClick={() => advance()}
-          >
-            Skip round
-          </button>
-        )}
+        {(mode === 0 || mode === 1) &&
+          !hidden &&
+          !answer &&
+          !game.clue &&
+          !votes.length && (
+            <button
+              className="under justify-self-center"
+              onClick={() => advance()}
+            >
+              Skip round
+            </button>
+          )}
       </div>
     </Result>
   );
@@ -249,7 +313,7 @@ function Guess({
 }) {
   return reveal ? (
     <>
-      <h3>{answer}</h3>
+      <h3 className={s.revealed}>{answer}</h3>
       <div className="actions">
         <button className="btn" onClick={() => advance(true)}>
           Got it
@@ -273,6 +337,21 @@ export function Games() {
   const tableRef = useContext(CurrentGame);
   const [id, select] = useSelection("party", 0);
   const [game, change] = useState<Game | null>(null);
+  const [first, setFirst] = useState([0, 0, 0]);
+  function shuffle() {
+    setFirst(
+      packs.map(
+        (pack, i) =>
+          (first[i] + 1 + Math.floor(Math.random() * (pack.length - 1))) %
+          pack.length,
+      ),
+    );
+  }
+  const previews = [
+    memories[first[0]],
+    dilemmas[first[1]].join("  /  "),
+    "Who would " + likely[first[2]] + "?",
+  ];
   useLayoutEffect(() => {
     if (id && tableRef?.current?.id === id) change(tableRef.current);
   }, [id, tableRef]);
@@ -291,32 +370,48 @@ export function Games() {
           <h2>
             Pass the <em>phone.</em>
           </h2>
-          <p>One phone is all you need. Who’s going first?</p>
+          <p>Two or more friends. One phone. Pick your opening question.</p>
           <div className={s.lineup}>
-            {games.map((name, i) => (
-              <button
-                key={name}
-                onClick={() => play(startGame(i))}
-                aria-label={name}
-                aria-describedby={"rule-" + i}
-              >
-                <span>0{i + 1}</span>
-                <div>
-                  <strong>{name}</strong>
-                  <span id={"rule-" + i}>{rules[i]}</span>
-                </div>
-                <small>
-                  {rounds[i]} {rounds[i] === 1 ? "round" : "rounds"}{" "}
-                  <ArrowRight aria-hidden size={19} />
-                </small>
-              </button>
-            ))}
+            {games.map((name, i) => {
+              const Mark = marks[i];
+              return (
+                <button
+                  key={name}
+                  onClick={() => play(startGame(i, first[i]))}
+                  aria-label={name}
+                  aria-describedby={"rule-" + i}
+                >
+                  <span className={s.gameTitle}>
+                    <Mark size={22} aria-hidden />
+                    <strong>{name}</strong>
+                  </span>
+                  <span className={s.prompt} key={first[i]} id={"rule-" + i}>
+                    {previews[i]}
+                  </span>
+                  <small>
+                    {rounds[i]} rounds <ArrowRight aria-hidden size={19} />
+                  </small>
+                </button>
+              );
+            })}
           </div>
+          <button
+            type="button"
+            className={"btn alt " + s.shuffle}
+            onClick={shuffle}
+          >
+            <Shuffle size={17} aria-hidden /> Shuffle questions
+          </button>
         </div>
       ) : (
         <div className={s.game}>
           <div className={s.gameNav}>
-            <button onClick={() => play(null)}>
+            <button
+              onClick={() => {
+                shuffle();
+                play(null);
+              }}
+            >
               <MoveLeft size={17} /> Other games
             </button>
             <button onClick={restart}>

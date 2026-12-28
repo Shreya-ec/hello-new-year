@@ -1,3 +1,4 @@
+import { localJar } from "./jar.mjs";
 import { createServer } from "node:http";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
@@ -22,6 +23,7 @@ if (!dev && !existsSync("out/index.html"))
   throw Error("Build the site first with npm run build.");
 const store = openInbox(folder);
 const submit = receiver(store);
+const jar = localJar(folder);
 let handle;
 if (dev) {
   const { default: next } = await import("next");
@@ -49,6 +51,7 @@ const site = createServer((req, res) => {
     });
     return res.end('{"enabled":true}');
   }
+  if (path === "/api/jar") return jar(req, res);
   if (path === "/api/feedback") return submit(req, res);
   return handle(req, res);
 });

@@ -112,8 +112,18 @@ try {
     await go("play/party-games/");
     await shot("party");
     assert.equal(await button("New Year trivia").count(), 0);
+    const openings = p.locator('button [id^="rule-"]');
+    const initial = await openings.allTextContents();
+    await click("Shuffle questions");
+    const shuffled = await openings.allTextContents();
+    assert.equal(shuffled.length, 3);
+    assert(shuffled.every((question, i) => question !== initial[i]));
     await click("Most likely to");
     const firstAward = await p.locator(".result h2").innerText();
+    assert.equal(
+      firstAward.replace("Who is most likely to ", "Who would "),
+      shuffled[2],
+    );
     await p.locator("input").first().fill("Mia & Sam");
     await shot("round");
     await click("Next round");
@@ -136,22 +146,41 @@ try {
       await click(i === 7 ? "Finish round" : "Next round");
     assert.equal(await button("Share").count(), 0);
     await click("Other games");
+    assert.equal(await button("Guess the memory").count(), 0);
+    const memory = await openings.first().textContent();
     await click("2026 memory quiz");
+    assert.equal(await p.locator(".result h2").textContent(), memory);
     await p.locator("textarea").fill("Soup");
     await click("Hide and pass");
     assert(!(await p.locator("main").innerText()).includes("Soup"));
     await click("Reveal answer");
     await click("Missed it");
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       await p.locator("textarea").fill("Test");
       await click("Hide and pass");
       await click("Reveal answer");
       await click("Got it");
     }
+    await p.getByRole("heading", { name: "Guess the Memory" }).waitFor();
+    await p.getByLabel(/Write a clue/).fill("Missed the last train");
+    assert(await button("Hide and pass").isDisabled());
+    await p.getByLabel(/Who was there/).fill("Kai");
+    await click("Hide and pass");
+    assert(!(await p.locator("main").innerText()).includes("Kai"));
+    await p.getByText("Missed the last train").waitFor();
+    await click("Reveal answer");
+    await p.getByText("Kai", { exact: true }).waitFor();
+    await click("Got it");
     await p.getByText("4 out of 5").waitFor();
+    assert.match(await label(), /Guess the Memory/);
+    assert.doesNotMatch(await label(), /Kai|Missed the last train/);
     await click("Other games");
+    const pair = await openings.nth(1).textContent();
     await click("Would you rather");
+    const options = await p.locator(".chip span").allTextContents();
+    assert.equal(options.join("  /  "), pair);
     await p.locator(".chip").first().click();
+    await p.getByText("Pass it on for the next vote.").waitFor();
     await click("Undo last vote");
     await shot("rather");
     for (let i = 0; i < 6; i++) {
@@ -173,7 +202,7 @@ try {
     await button("Turn the page to the midnight sky").press("Enter");
     await p.getByRole("link", { name: "Explore the experience" }).click();
     await click("More adventure");
-    await p.getByRole("link", { name: "Take to my Wish Jar" }).click();
+    await p.getByRole("link", { name: "Write a personal wish" }).click();
     await p.waitForFunction(() =>
       document.querySelector("textarea")?.value.includes("adventure"),
     );
@@ -181,7 +210,7 @@ try {
     await shot("jar");
     await p.getByText("Your first wish goes here").waitFor();
     await p.locator("textarea").fill("My next adventure is a train ride");
-    await click("Drop into my jar");
+    await click("Save wish");
     await button("Open wish 1").waitFor();
     await p.reload();
     await click("Open wish 1");

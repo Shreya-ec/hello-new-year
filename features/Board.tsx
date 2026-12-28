@@ -78,7 +78,7 @@ export default function Board() {
         title="Vision Board Studio"
         tone={"lilac " + css.templates}
         wide
-        sub="Pick a starting point. Every photo, word and colour is yours to change."
+        sub="Pick a board to make your own."
       >
         <fieldset className="stack" disabled={!ready}>
           {exists && (

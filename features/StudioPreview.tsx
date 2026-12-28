@@ -1,4 +1,6 @@
 "use client";
+import { ActivityMenu } from "@/components/ActivityMenu";
+import { scrollScene } from "@/lib/parallax";
 import { useSelection } from "@/components/ReturnPlace";
 import Link from "next/link";
 import {
@@ -52,13 +54,14 @@ export function StudioPreview({
           </Heading>
           <p>
             {home
-              ? "What would you love to see in next year’s photos? Pick a layout and fill it with places, people and plans."
-              : "Choose a layout, then swap in your own photos. Drag them around until the board feels like yours."}
+              ? "What belongs in your 2027?"
+              : "Pick a layout, then add your own photos."}
           </p>
         </div>
-        <div className={s.easel}>
+        <div {...scrollScene} className={s.easel}>
           <div
             ref={sheet}
+            data-depth="paper"
             className={s.sheet}
             onPointerDown={(e) => {
               if (!e.isPrimary || e.pointerType !== "touch") return;
@@ -106,88 +109,87 @@ export function StudioPreview({
             Open the studio
           </Link>
           {!home && (
-            <small>
-              Save in this browser or download a wallpaper, Story or square
-              post.
-            </small>
+            <small>Save here or download as a wallpaper, Story or post.</small>
           )}
         </div>
       </section>
-      <div className={home ? s.worktable + " " + s.samplers : s.worktable}>
-        <p className={s.label}>More ways to create</p>
-        <div className={s.paperPair}>
+      <ActivityMenu area="createMenu" label="Cards, letters & more">
+        <div className={home ? s.worktable + " " + s.samplers : s.worktable}>
+          <p className={s.label}>More ways to create</p>
+          <div className={s.paperPair}>
+            <Link
+              prefetch={false}
+              className={s.tickets}
+              href={bucket.href}
+              aria-label={bucket.label}
+            >
+              <div aria-hidden>
+                <img loading="lazy" src={muse(140)} alt="" />
+                <span>
+                  <Compass /> 2027
+                  <br />
+                  Take a night train
+                  <br />
+                  to the coast
+                </span>
+              </div>
+              <Title>
+                {bucket.label} <ArrowRight aria-hidden />
+              </Title>
+              <p>Make a list of firsts, big trips and tiny adventures.</p>
+            </Link>
+            <Link
+              prefetch={false}
+              className={s.post}
+              href={letter.href}
+              aria-label={letter.label}
+            >
+              <div aria-hidden>
+                <Mail />
+                <span>Dear future me,</span>
+                <small>I hope you still remember…</small>
+              </div>
+              <Title>
+                {letter.label} <ArrowRight aria-hidden />
+              </Title>
+              <p>Write something you’ll want to read a year from now.</p>
+            </Link>
+          </div>
           <Link
             prefetch={false}
-            className={s.tickets}
-            href={bucket.href}
-            aria-label={bucket.label}
+            href={greeting.href}
+            aria-label={greeting.label}
+            className={s.greeting}
           >
-            <div aria-hidden>
-              <img loading="lazy" src={muse(140)} alt="" />
+            <div>
+              <Title>
+                {greeting.label} <ArrowRight aria-hidden />
+              </Title>
+              <p>
+                Write the card you’d send to just one person. We’ll help with
+                the first line.
+              </p>
+            </div>
+            <div aria-hidden className={s.cards}>
+              <b>
+                ✦<br />A little magic
+                <br />
+                for 2027
+              </b>
               <span>
-                <Compass /> 2027
-                <br />
-                Take a night train
-                <br />
-                to the coast
+                Happy New Year!
+                <small>
+                  More late nights
+                  <br />
+                  laughing with you.
+                </small>
+                ♡
               </span>
             </div>
-            <Title>
-              {bucket.label} <ArrowRight aria-hidden />
-            </Title>
-            <p>Make a list of firsts, big trips and tiny adventures.</p>
           </Link>
-          <Link
-            prefetch={false}
-            className={s.post}
-            href={letter.href}
-            aria-label={letter.label}
-          >
-            <div aria-hidden>
-              <Mail />
-              <span>Dear future me,</span>
-              <small>I hope you still remember…</small>
-            </div>
-            <Title>
-              {letter.label} <ArrowRight aria-hidden />
-            </Title>
-            <p>Write something you’ll want to read a year from now.</p>
-          </Link>
+          {children}
         </div>
-        <Link
-          prefetch={false}
-          href={greeting.href}
-          aria-label={greeting.label}
-          className={s.greeting}
-        >
-          <div>
-            <Title>
-              {greeting.label} <ArrowRight aria-hidden />
-            </Title>
-            <p>
-              Write the card you’d send to just one person. We’ll help with the
-              first line.
-            </p>
-          </div>
-          <div aria-hidden className={s.cards}>
-            <b>
-              ✦<br />A little magic
-              <br />
-              for 2027
-            </b>
-            <span>
-              Happy New Year!
-              <small>
-                More late nights
-                <br />
-                laughing with you.
-              </small>
-              ♡
-            </span>
-          </div>
-        </Link>
-        {children}
-      </div>
+      </ActivityMenu>
     </div>
   );
 }

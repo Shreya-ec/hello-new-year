@@ -5,7 +5,7 @@
   overflow-wrap: anywhere;
 }
 .desk.albumDesk {
-  background: var(--grain), #f4e2e2;
+  background: var(--album-paper);
 }
 .cover,
 .keepsakes,
@@ -520,10 +520,11 @@
     padding: 0 0 24px;
   }
   .art {
-    width: min(65%, 250px);
+    width: min(65%, 27svh, 250px);
     padding: 26px 0 40px;
   }
   .invite {
+    width: 100%;
     text-align: center;
   }
   .invite :is(h1, h2) {
@@ -549,14 +550,16 @@
     padding: 18px 5px;
   }
   .toolbar {
-    grid-template-columns: 1fr 1fr;
-    margin-bottom: 14px;
+    grid-template-columns: 1fr auto;
+    margin-bottom: 10px;
+    column-gap: 8px;
+  }
+  .toolbar > div[aria-hidden] {
+    display: none;
   }
   .toolbar h1 {
-    grid-row: 2;
-    grid-column: 1/-1;
-    text-align: center;
-    margin: 3px 0 8px;
+    font-size: clamp(1.55rem, 7.6vw, 2rem);
+    margin: 0;
   }
   .toolbar > a,
   .toolbar button {
@@ -581,11 +584,11 @@
     gap: 5px;
   }
   .leaf {
-    padding: 22px 5%;
+    padding: 18px 5%;
   }
   .leaf h2 {
     font-size: clamp(1.8rem, 7.8vw, 2.25rem);
-    margin: 21px auto;
+    margin: 16px auto;
   }
   .folio .kicker {
     font-size: 0.64rem;
@@ -617,6 +620,9 @@
     top: 7px;
     right: 7px;
   }
+  .controls > * {
+    min-width: var(--tap);
+  }
   .controls {
     gap: 9px;
     flex-wrap: wrap;
@@ -634,6 +640,9 @@
     font-size: 0.8rem;
     text-wrap: balance;
   }
+  .result canvas {
+    max-width: min(100%, clamp(210px, 34svh, 355px));
+  }
   .result {
     gap: 12px;
   }
@@ -642,6 +651,7 @@
   }
 }
 @media (max-width: 355px) {
+  .toolbar button svg,
   .controls svg,
   .extras svg {
     display: none;
@@ -676,8 +686,22 @@
   min-height: 0;
 }
 @media (max-width: 650px) {
+  .albumDesk {
+    padding-bottom: 24px;
+  }
+  .albumDesk .cover {
+    min-height: 0;
+  }
+  .albumDesk .keepsakes {
+    grid-template-columns: 1fr;
+    padding-block: 12px;
+    gap: 0;
+    border-bottom: 0;
+  }
+  .albumDesk .keepsakes a {
+    justify-content: space-between;
+  }
   :global(#stories) .art {
-    width: min(65%, 27svh, 250px);
     padding-block: 22px 36px;
   }
   :global(#stories) .cover {
@@ -685,8 +709,40 @@
   }
   :global(#stories) .keepsakes {
     grid-template-columns: 1fr;
+    gap: 0;
+    padding-block: 12px;
+    border: 0;
+  }
+  :global(#stories) .keepsakes .kicker {
+    display: none;
   }
   :global(#stories) .keepsakes a {
     justify-content: space-between;
   }
+}
+@media (max-width: 740px) {
+  :global(#stories) .invite .kicker {
+    display: none;
+  }
+  :global(#stories) .keepsakes {
+    max-width: 410px;
+    margin-inline: auto;
+  }
+}
+
+.gratitude {
+  margin-top: 20px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.gratitude summary {
+  color: #74304e;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 12px 0;
+  min-height: var(--tap);
+}
+.gratitude p {
+  line-height: 1.5;
+  font-size: 0.94rem;
 }

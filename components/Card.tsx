@@ -1,9 +1,10 @@
 "use client";
+import { ShareButton } from "@/components/ShareButton";
 import { CopyText } from "@/components/CopyText";
 import { useEffect, useState, useRef } from "react";
-import { Download, Share2 } from "lucide-react";
-import { output, lines, photo, serif, sans } from "@/lib/export";
-import { drawGreeting, greetingFonts } from "@/lib/greetingLayouts";
+import { Download } from "lucide-react";
+import { output, png, lines, photo, serif, sans } from "@/lib/export";
+import { devanagari, drawGreeting, greetingFonts } from "@/lib/greetingLayouts";
 import { notice } from "@/lib/storage";
 import { designs, drawTheme, signature } from "@/lib/greetingThemes";
 export function Card({
@@ -17,6 +18,9 @@ export function Card({
   foot = "HELLO 2027",
   paper,
   recipient,
+  personal = false,
+  hindi = false,
+  whatsapp = false,
 }: {
   title: string;
   body: string;
@@ -28,13 +32,18 @@ export function Card({
   foot?: string;
   paper?: number;
   recipient?: string;
+  personal?: boolean;
+  hindi?: boolean;
+  whatsapp?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null),
     [ready, set] = useState(false);
+  const [shareFile, setShareFile] = useState<File>();
   const content = recipient ? recipient + ",\n\n" + body : body;
   useEffect(() => {
     let active = true;
     set(false);
+    setShareFile(undefined);
     async function paint() {
       const design = designs[theme];
       const im = back ? await photo(artwork ?? design.photo) : null;
@@ -42,6 +51,13 @@ export function Card({
       await Promise.all([
         document.fonts.load("600 80px " + serif),
         document.fonts.load("45px " + sans),
+        ...(hindi || /\p{Script=Devanagari}/u.test(body + recipient + foot)
+          ? [
+              document.fonts
+                .load("500 64px " + devanagari, "शुभ नववर्ष")
+                .catch(() => []),
+            ]
+          : []),
         ...(paper === undefined
           ? []
           : greetingFonts.map((face) => document.fonts.load(face))),
@@ -52,7 +68,25 @@ export function Card({
         face = [serif, sans, "Georgia"][font];
       drawTheme(c, theme, paper === signature, im);
       if (paper !== undefined) {
-        drawGreeting(c, { theme, paper, font, decor, body, recipient, foot });
+        drawGreeting(c, {
+          theme,
+          paper,
+          font,
+          decor,
+          body,
+          recipient,
+          foot,
+          hindi,
+        });
+        // Prepare the file before the tap so the share sheet opens within the user gesture.
+        if (whatsapp) {
+          const image = await png(ref.current).catch(() => null);
+          if (!active) return;
+          if (image)
+            setShareFile(
+              new File([image], "Hello-2027.png", { type: "image/png" }),
+            );
+        }
         set(true);
         return;
       }
@@ -91,7 +125,20 @@ export function Card({
     return () => {
       active = false;
     };
-  }, [title, body, theme, font, decor, back, artwork, foot, paper, recipient]);
+  }, [
+    title,
+    body,
+    theme,
+    font,
+    decor,
+    back,
+    artwork,
+    foot,
+    paper,
+    recipient,
+    hindi,
+    whatsapp,
+  ]);
   return (
     <div className="stack justify-items-center" aria-busy={!ready}>
       <canvas
@@ -99,6 +146,7 @@ export function Card({
         width="1200"
         height="1500"
         ref={ref}
+        lang={hindi ? "hi" : undefined}
         aria-label={title + " " + content + " " + foot}
         role="img"
         tabIndex={-1}
@@ -112,16 +160,25 @@ export function Card({
           <Download />
           Download PNG
         </button>
-        <button
-          className="btn alt"
-          disabled={!ready}
-          onClick={() => output(ref.current!, "Hello-2027", true)}
-        >
-          <Share2 />
-          Share
-        </button>
-        <CopyText text={[title, content, foot].join("\n")} />
+        {!personal && (
+          <>
+            <ShareButton
+              className="btn alt"
+              {...(shareFile
+                ? { file: shareFile }
+                : { canvas: ref, name: "Hello-2027" })}
+              disabled={!ready}
+            />
+            <CopyText text={[title, content, foot].join("\n")} />
+          </>
+        )}
       </div>
+      {whatsapp && (
+        <p className="whatsappHint">
+          Tap <strong>Share</strong> and choose WhatsApp, or attach the
+          downloaded card in a chat.
+        </p>
+      )}
     </div>
   );
 }

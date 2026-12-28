@@ -1,0 +1,55 @@
+/* A scene stays in normal flow. Only its decorative layers change speed.
+   At the centre of the viewport every layer is in its original position. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-scene] {
+    view-timeline-name: --scene;
+  }
+  [data-depth="print"] {
+    --travel: -5px;
+  }
+  .wishing button:nth-child(even) [data-depth="print"] {
+    --travel: 5px;
+  }
+  [data-depth="near"] {
+    --travel: clamp(-20px, -2svh, -10px);
+  }
+  [data-depth="far"] {
+    --travel: clamp(12px, 2.4svh, 28px);
+  }
+  [data-depth="paper"] {
+    --travel: clamp(-12px, -1.25svh, -6px);
+  }
+  [data-scene] [data-depth="sky"]::before {
+    --travel: min(7svh, 84px);
+    inset-block: calc(-1 * var(--travel));
+  }
+  #traditions::after {
+    --travel: min(11svh, 98px);
+  }
+  .book[data-sheet="night"]::before {
+    --travel: min(12svh, 120px);
+  }
+  #traditions::after,
+  [data-depth]:not([data-depth="sky"]),
+  [data-depth="sky"]::before,
+  .book[data-sheet="night"]::before {
+    translate: 0 calc(var(--travel) * var(--pass, 0));
+  }
+  @supports (animation-timeline: view()) {
+    #traditions::after,
+    [data-depth]:not([data-depth="sky"]),
+    [data-depth="sky"]::before,
+    .book[data-sheet="night"]::before {
+      animation: passThrough 1ms linear both;
+      animation-timeline: --scene;
+    }
+  }
+}
+@keyframes passThrough {
+  from {
+    translate: 0 calc(-1 * var(--travel));
+  }
+  to {
+    translate: 0 var(--travel);
+  }
+}

@@ -1,4 +1,5 @@
 "use client";
+import { activities } from "@/lib/navigation";
 import { useSelection } from "@/components/ReturnPlace";
 import css from "./create.module.css";
 import { muse, Pages } from "@/components/Choices";
@@ -7,42 +8,42 @@ import { strings, useProject } from "@/lib/storage";
 import { pdf } from "@/lib/export";
 const plans = [
   [
-    "Mind",
+    "Clear your mind",
     "Write down one thing you can let go of",
     "Fill half a page without editing yourself",
     "Spend a quiet minute noticing sounds around you",
     "Pick one screen-free part of the day",
   ],
   [
-    "Body",
+    "Rest and recharge",
     "Choose a time to start winding down tonight",
     "Plan a movement break you enjoy",
     "Put a glass of water where you’ll see it",
     "Leave something ready for tomorrow’s breakfast",
   ],
   [
-    "Digital life",
+    "Declutter your devices",
     "Sort the five largest files in Downloads",
     "Favourite one photo from each month",
     "Unsubscribe from three unread newsletters",
     "Review screen time and mute one distracting app",
   ],
   [
-    "Space",
+    "Tidy your space",
     "Return five things to their proper rooms",
     "Fill one small bag to donate",
     "Clear your desk and wipe it down",
     "Make a home for your keys and everyday essentials",
   ],
   [
-    "Money",
+    "Review your spending",
     "Compare last month’s plans with actual spending",
     "Name a savings goal and why it matters",
     "Check the next renewal date of every subscription",
     "Collect important bills in one private folder",
   ],
   [
-    "Habits",
+    "Build a small habit",
     "Choose a two-minute version of a new routine",
     "Pair it with something you already do",
     "Remove one cue for a habit you want to drop",
@@ -51,12 +52,12 @@ const plans = [
 ];
 const topics = plans.map(([name]) => name);
 const needs = [
-  "A quieter head",
-  "A gentler evening",
-  "Fewer distractions",
-  "A corner to breathe in",
-  "A clearer picture",
-  "An easier routine",
+  "Journaling and screen breaks",
+  "Sleep, movement and meals",
+  "Files, inbox and notifications",
+  "One drawer or desk at a time",
+  "Bills, subscriptions and savings",
+  "One change you can repeat",
 ];
 const covers = [109, 110, 111, 112, 113, 114];
 const pauses = [
@@ -89,7 +90,7 @@ export function Reset() {
   }
   return (
     <Sheet
-      title="Reset Lounge"
+      title={activities.reset.label}
       tone={"reset " + css.lounge}
       wide
       sub={

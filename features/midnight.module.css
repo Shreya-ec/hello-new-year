@@ -331,7 +331,7 @@
   justify-self: center;
   display: inline-flex;
   align-items: center;
-  min-height: 42px;
+  min-height: var(--tap);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -420,6 +420,18 @@
   }
   .actions button {
     width: min(100%, 226px);
+  }
+  .stage[data-panel] .composition {
+    gap: 16px;
+  }
+  .drawer {
+    gap: 12px;
+  }
+  .drawer canvas {
+    width: min(100%, clamp(210px, 32svh, 280px));
+  }
+  .drawer :global(.stack) {
+    gap: 12px;
   }
   .stage[data-panel] .actions {
     flex-direction: row;
@@ -525,4 +537,12 @@
 
 :global(#celebrate) .sky::before {
   mask-image: linear-gradient(transparent, black 36%);
+}
+@media (max-width: 740px) {
+  :global(#celebrate) .stage:not([data-panel]) .actions {
+    display: none;
+  }
+  :global(#celebrate) .stage {
+    min-height: calc(100svh - var(--chapter-bar));
+  }
 }

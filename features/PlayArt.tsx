@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import s from "./play.module.css";
 
@@ -71,78 +72,56 @@ export function Oracle({ id }: { id: number }) {
   );
 }
 export const colours = ["#d2baff", "#ffdb8a", "#ffadab", "#9de2d0"];
+const wheelIcons = [
+  signPaths[1],
+  signPaths[0],
+  "M22 8H78Q92 8 92 22V78Q92 92 78 92H22Q8 92 8 78V22Q8 8 22 8 M29 22a7 7 0 1 0 .1 0M71 22a7 7 0 1 0 .1 0M50 43a7 7 0 1 0 .1 0M29 64a7 7 0 1 0 .1 0M71 64a7 7 0 1 0 .1 0",
+  "M50 90L12 51C-14 21 28 -6 50 23C72 -6 114 21 88 51Z",
+];
+
 export function Wheel({ spin }: { spin: number }) {
   return (
-    <svg viewBox="-210 -210 420 420" aria-hidden>
-      <circle r="198" fill="#39254e" stroke="#ffd38a" strokeWidth="3" />
-      <circle
-        r="189"
-        stroke="#ffdc98"
-        strokeWidth="5"
-        strokeDasharray=".1 14.744"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <g className={s.rotor} style={{ transform: `rotate(${spin}deg)` }}>
-        {Array.from({ length: 8 }, (_, i) => (
-          <g key={i} transform={`rotate(${i * 45})`} fill={colours[i % 4]}>
-            <path
-              d="M0 0L-68.88 -166.3A180 180 0 0 1 68.88 -166.3Z"
-              stroke="#311d4c"
-              strokeWidth="2"
-            />
-            <path
-              d="M0 -67L-37 -152Q0 -168 37 -152Z"
-              stroke="#422659"
-              fill="none"
-              opacity=".45"
-            />
-            <circle cy="-168" r="4" fill="#422659" />
-            <circle cy="-126" r="36" stroke="#422659" strokeWidth="1.4" />
-            <g transform="translate(-24 -150) scale(.48)" fill="#311d4c">
+    <>
+      <span
+        className={s.rotor}
+        style={{ transform: `rotate(${spin}deg)` }}
+        aria-hidden
+      >
+        {/* Repeat the four enamel colours on the opposite half. */}
+        <Image src="/prize-wheel.webp" alt="" width={900} height={900} />
+        <Image src="/prize-wheel.webp" alt="" width={900} height={900} />
+        <svg viewBox="-210 -210 420 420" fill="#351735">
+          {Array.from({ length: 8 }, (_, i) => (
+            <g key={i} transform={`rotate(${i * 45})`}>
               <path
+                transform="translate(-26 -144) scale(.52)"
+                d={wheelIcons[i % 4]}
                 fillRule="evenodd"
-                d={
-                  [
-                    signPaths[1],
-                    signPaths[0],
-                    "M22 8H78Q92 8 92 22V78Q92 92 78 92H22Q8 92 8 78V22Q8 8 22 8 M29 22a7 7 0 1 0 .1 0M71 22a7 7 0 1 0 .1 0M50 43a7 7 0 1 0 .1 0M29 64a7 7 0 1 0 .1 0M71 64a7 7 0 1 0 .1 0",
-                    "M50 90L12 51C-14 21 28 -6 50 23C72 -6 114 21 88 51Z",
-                  ][i % 4]
-                }
               />
             </g>
-          </g>
-        ))}
-        <circle r="77" fill="#32204a" stroke="#ffda93" strokeWidth="2" />
-        {Array.from({ length: 32 }, (_, i) => (
-          <path
-            key={i}
-            transform={`rotate(${i * 11.25})`}
-            d={i % 2 ? "M0 -52V-66" : "M-3 -52L0 -73L3 -52Z"}
-            stroke="#ffd891"
-            fill="#ffd891"
-          />
-        ))}
-      </g>
-      <circle r="47" fill="#ffdc98" />
-      <text
-        textAnchor="middle"
-        y="6"
-        fontSize="17"
-        fontFamily="var(--number)"
-        fontWeight="700"
-        letterSpacing="2"
-        fill="#2e1a46"
-      >
-        SPIN
-      </text>
-      <path
-        d="M-19 -206H19L0 -163Z"
-        fill="#ffdf94"
-        stroke="#2e1a46"
-        strokeWidth="3"
-      />
-    </svg>
+          ))}
+        </svg>
+      </span>
+      <svg viewBox="-210 -210 420 420" aria-hidden>
+        <text
+          textAnchor="middle"
+          y="7"
+          fontSize="19"
+          fontFamily="var(--number)"
+          fontWeight="700"
+          letterSpacing="2"
+          fill="#fff1bd"
+        >
+          SPIN
+        </text>
+        <path
+          d="M-18 -205Q0 -215 18 -205L0 -158Z"
+          fill="#411834"
+          stroke="#ffdf94"
+          strokeWidth="3"
+        />
+        <circle cy="-196" r="6" fill="#ffdf94" />
+      </svg>
+    </>
   );
 }

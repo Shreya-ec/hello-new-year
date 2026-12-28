@@ -1,7 +1,7 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import sharp from "sharp";
+import { expectSharePreview } from "./share-preview.mjs";
 
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage({
@@ -83,7 +83,7 @@ try {
       "create/bucket-list",
       [{ goal: "Old", category: -1, done: true }],
     ],
-    ["wishes", "play/wish-jar", ["One", null]],
+    ["wishes", "saved/wishes", ["One", null]],
     ["vision", "create/vision-board", { items: "invalid" }],
     ["midnight-city", "midnight", {}],
   ]) {
@@ -117,6 +117,7 @@ try {
   await page.evaluate(() => {
     navigator.canShare = () => true;
     navigator.share = async () => {
+      window.dismissed = true;
       throw new DOMException("Dismissed", "AbortError");
     };
   });
@@ -163,20 +164,17 @@ try {
   let downloads = 0;
   page.on("download", () => downloads++);
   await click("Share");
-  await page.waitForTimeout(400);
+  await page.waitForFunction(() => window.dismissed);
   assert.equal(downloads, 0);
   await page.evaluate(() => {
     navigator.share = async () => {
       throw new DOMException("Denied", "NotAllowedError");
     };
   });
-  const [fallback] = await Promise.all([
-    page.waitForEvent("download", { timeout: 2200 }).catch(() => null),
-    click("Share"),
-  ]);
-  if (!fallback) errors.push("Share rejected without fallback");
-  else
-    assert.equal((await sharp(await fallback.path()).metadata()).width, 1200);
+  await expectSharePreview(
+    page,
+    page.getByRole("button", { name: "Share", exact: true }),
+  );
   console.log(
     "Checked panel switching, share dismissal and permission failure",
   );

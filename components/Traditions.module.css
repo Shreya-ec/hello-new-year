@@ -4,10 +4,20 @@
 }
 .stage {
   padding: clamp(30px, 3.6vw, 60px) 5% 22px;
-  background:
-    linear-gradient(100deg, #170e30a8, #160e2bd9),
-    url("/sky.webp") center 26% / cover;
   color: #fff9ef;
+}
+.stage[data-depth] {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.stage[data-depth]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--atlas-paper);
 }
 .label {
   font: var(--label);
@@ -259,7 +269,7 @@
   background: var(--gold-light);
   color: var(--ink);
 }
-.strip button:hover .stamp,
+.strip button:is(:hover, :focus-visible) .stamp,
 .strip button[aria-pressed="true"] .stamp {
   transform: translateY(-5px) scale(1.07);
 }
@@ -277,7 +287,7 @@
   font-size: 0.87rem;
   line-height: 1.7;
   padding: 12px 5%;
-  background: #19112e;
+  background: var(--atlas-blue);
   text-wrap: balance;
 }
 .credit a {
@@ -302,7 +312,7 @@
     gap: 4px;
   }
 }
-@media (max-width: 1050px) {
+@media (max-width: 1056px) {
   .stage {
     padding-inline: 0;
   }
@@ -312,6 +322,63 @@
   }
   .strip {
     padding-inline: 3vw;
+  }
+}
+/* Keep the cord and the stamps in the same scrollable coordinate space. */
+@media (min-width: 741px) {
+  .strip.hanging {
+    --slot: max(95px, 100% / var(--count));
+    border: none;
+    padding: 18px 0 6px;
+    width: 100%;
+  }
+  .hanging::before {
+    content: "";
+    position: absolute;
+    inset: 18px auto auto 0;
+    width: calc(var(--slot) * var(--count));
+    height: 32px;
+    background: url("/traditions/cord.svg") center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  .hanging li {
+    flex-basis: var(--slot);
+    padding-top: var(--drop);
+  }
+  .hanging button {
+    position: relative;
+    padding-top: 8px;
+    gap: 13px;
+  }
+  .hanging button::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: -17px;
+    width: 14px;
+    height: 34px;
+    background: url("/traditions/peg.svg") center / contain no-repeat;
+    filter: drop-shadow(1px 2px 1px #34162645);
+    rotate: -4deg;
+  }
+  .hanging li:nth-child(even) button::before {
+    rotate: 5deg;
+  }
+  .hanging .stamp {
+    transition:
+      rotate 0.22s ease-out,
+      transform 0.22s ease-out;
+  }
+  .hanging li:nth-child(3n) .stamp {
+    rotate: 2deg;
+  }
+  .hanging button:is(:hover, :focus-visible) .stamp {
+    rotate: 0deg;
+  }
+}
+@media (min-width: 741px) and (max-width: 1056px) {
+  .strip.hanging {
+    width: 94%;
   }
 }
 @media (max-width: 720px) {
@@ -363,6 +430,13 @@
   .actions {
     margin-top: 14px;
   }
+  .gallery:not(:global(#traditions)) .strip {
+    border-top: none;
+    scroll-snap-type: x proximity;
+  }
+  .strip li {
+    scroll-snap-align: center;
+  }
   .strip {
     padding-block: 10px 4px;
     margin-top: 4px;
@@ -393,5 +467,26 @@
   }
   .controls {
     gap: 3px;
+  }
+}
+
+/* Keep swipe and arrows on the preview. The full gallery has the stamp rail. */
+@media (max-width: 740px) {
+  :global(#traditions) .strip,
+  :global(#traditions) .selectCountry p {
+    display: none;
+  }
+  :global(#traditions) .actions button {
+    background: none;
+    color: inherit;
+    border-color: transparent;
+    padding: 6px 10px;
+  }
+}
+
+@media (max-width: 740px), (pointer: coarse) and (max-height: 500px) {
+  .gallery .source,
+  .gallery .credit {
+    display: none;
   }
 }

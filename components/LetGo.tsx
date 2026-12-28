@@ -76,8 +76,7 @@ export default function LetGo({ custom = false }: { custom?: boolean }) {
         Things I’m not carrying <em>into 2027</em>
       </h2>
       <p>
-        Cross out what you’re leaving behind, then preview your Story card. Your
-        list isn’t saved.
+        Cross things off to make a Story card. Your list isn’t saved.
       </p>
       <div className="releaseList">
         {options.map((choice) => (

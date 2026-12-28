@@ -8,6 +8,12 @@ The shared logo in `components/Frame.tsx` pairs the turning page with a hand-let
 
 The built-in imagegen tool created the original artwork. The hero uses an optimised WebP photograph and a separate inline SVG paper fold. The six square photographs are cropped from a generated contact sheet. All artwork ships locally. No stock image service or user upload is required.
 
+## public/prize-wheel.webp
+
+Generated with the built-in image tool and compressed to a 900 px transparent WebP. The Play component repeats the right half of the dial so that each activity has two matching sectors. The icons, pointer and lettering are separate from the photograph.
+
+A square, isolated photorealistic product photograph cutout of a beautiful vintage hand-built physical spinning prize wheel disc, viewed perfectly straight on, orthographic dead centre from directly above the circular face, no tilted perspective. Full perfectly round disc almost filling square with a thin transparent margin, no stand, no pointer, no base, no scene. Eight equal 45-degree radial sectors of smooth polished pastel enamel, each separated by slender raised champagne gold brass spokes. Sector centers at the four compass points and four diagonals. Wedges clockwise starting at twelve o'clock: soft lilac, pale honey gold, blush pink, mint turquoise, soft lilac, pale honey gold, blush pink, mint turquoise. The middle of the top lilac wedge points straight up to twelve o'clock. Keep the interiors of the enamel wedges completely blank for later overlay of game symbols. Substantial concentric antique polished brass outer rim with realistic glints, delicate milled knurling, tiny inset warm ivory pearl lights evenly spaced all along its circumference. Dark midnight plum enamel centre hub about 25 percent of wheel diameter bordered by raised polished golden brass rings, empty centre. Absolutely no labels, letters, numbers, icons, symbols, markings, text or logos anywhere. Believable materials, fine brushed metal detail, soft studio light and authentic highlights. Elegant heirloom object for a midnight party, refined and playful. No background shadow. Transparent background.
+
 ## public/tree.webp
 
 Vertical 2:3 high-end editorial photograph to fill the LEFT margin of a warm ivory website. Extreme close crop of the RIGHT SIDE of a real, lush, luxurious indoor Christmas fir tree, branches entering from beyond the left edge, from top to bottom. Tree fills the left 45% at top and 75% at bottom, right side fades seamlessly into a plain, luminous warm white ivory background (#fcf9f2) with subtle golden bokeh. Beautifully lit soft dark olive evergreen needles with many glowing warm tiny fairy lights, a few exquisite large pale champagne gold ribbed glass ball ornaments, a glitter gold bauble, delicate ivory pearl ornaments staggered down the tree. A very photogenic gold ornament centrally placed among the branches. Photographic, tactile, dreamy shallow depth of field, soft bokeh circles, mixture of soft focus and crisp detail on the main ornament and nearby needles. Expensive understated holiday decor catalog, soft morning sunlight, bright highlights. No red, no presents, no text or frame, no room or floor, no top of tree visible.
@@ -33,6 +39,8 @@ The six Make a Wish photographs in `public/wishes/` are square WebP crops. All a
 The image generation tool produced a square nine-photo sheet for the original journey. The locally optimised cells are muse6 through muse14 (mountains, friends, painting, shoreline, instant camera, disco ball, fern, reading nook and letter).
 
 ## New Year traditions
+
+The interactive globe uses [Natural Earth land polygons at 1:110m](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/).
 
 The generated transparent cutouts in `public/traditions.webp` form a four-by-four sprite sheet. The posters use live, selectable text over pastel backgrounds. The supplied grape poster informed the numbered fruit, scattered arrangement and red typography. The collection follows [Brut’s ten traditions](https://www.brut.media/in/articles/india/society/from-12-grapes-to-empty-suitcases-10-new-year-traditions-around-the-world), with local sources for each story in `lib/traditions.ts`.
 

@@ -94,7 +94,7 @@ try {
   assert.deepEqual(await record("wishes"), { malformed: true });
   await record("wishes", ["Existing wish", "Another tab"]);
   await click("Add a wish");
-  await page.getByText(/Wish added to your jar/).waitFor();
+  await page.getByText(/Wish saved in Saved Work/).waitFor();
   assert.equal(await record(wd), undefined);
   assert.equal(await record(sd), "S. 8472");
   assert.deepEqual(await record("wishes"), [

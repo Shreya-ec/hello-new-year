@@ -5,20 +5,12 @@ import { useSelection } from "@/components/ReturnPlace";
 import Link from "next/link";
 import { Result, muse } from "@/components/Choices";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
-import { Wishes } from "./Wishes";
 import { winner } from "@/lib/quiz";
 import { Stage, Oracle, signs } from "./PlayArt";
 import { PlayPrint } from "./PlayPrint";
 import s from "./play.module.css";
 export { Games } from "./Games";
 
-export function Jar() {
-  return (
-    <Stage title={activities.wishes.label} tone={s.lilac}>
-      <Wishes />
-    </Stage>
-  );
-}
 const fortunes = [
   "A tiny detour will introduce you to a new favourite place.",
   "The message you almost don’t send will start a lovely conversation.",
@@ -294,7 +286,22 @@ export function Era() {
                   <dt>For the bucket list</dt>
                   <dd>{idea}</dd>
                 </dl>
-                <Link href={routes[id][1]} className="btn">
+                {routes[id][1] === activities.reset.href && (
+                  <Link
+                    href={exploreTabs[1].href + "-cosy"}
+                    className="btn phoneSuggestion"
+                  >
+                    Plan a quiet night <ArrowRight />
+                  </Link>
+                )}
+                <Link
+                  href={routes[id][1]}
+                  className={
+                    routes[id][1] === activities.reset.href
+                      ? "btn desktopResource"
+                      : "btn"
+                  }
+                >
                   {routes[id][0]} <ArrowRight />
                 </Link>
                 {controls}

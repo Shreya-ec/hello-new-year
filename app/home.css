@@ -9,6 +9,28 @@
 html:has(.book:not([data-sheet="night"])) {
   overscroll-behavior-y: none;
 }
+/* Snap the open book only. Keep long chapters in document flow so readers
+   can move through them, and give the footer its own reachable endpoint. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.book[data-sheet="night"]) {
+    scroll-snap-type: y mandatory;
+  }
+  .book[data-sheet="night"],
+  .journey > section {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .journey > section {
+    min-height: calc(100svh - var(--chapter-offset, 80px));
+    align-content: center;
+  }
+  .journey > #wishing {
+    min-height: 100svh;
+  }
+  .shell:has(.journey) footer {
+    scroll-snap-align: end;
+  }
+}
 /* The printed year and the curl keep their original coordinates. */
 @media (prefers-reduced-motion: no-preference) {
   .book[data-cover="compact"][data-sheet="night"] .heroCopy {
@@ -172,10 +194,10 @@ html:has(.book:not([data-sheet="night"])) {
     margin: 0;
   }
 }
-/* The album, prints and stationery sit on one sheet of paper. */
+/* The ivory opening gives way to the album, studio and night chapters. */
 .journey {
   --cream: #fcf8ef;
-  --dusk: #f5eff3;
+  --chapter-offset: var(--chapter-bar, 66px);
   --sky: #19122f;
   --breath: clamp(44px, 5.5vw, 84px);
   overflow: clip;
@@ -250,11 +272,11 @@ html:has(.book:not([data-sheet="night"])) {
   rotate: var(--turn);
   transition:
     rotate 0.24s ease-out,
-    translate 0.24s ease-out;
+    transform 0.24s ease-out;
 }
 .wishing button[aria-pressed="true"] .wishPrint {
   rotate: 0deg;
-  translate: 0 -5px;
+  transform: translateY(-5px);
 }
 .wishing button[aria-pressed="true"]::after {
   content: "";
@@ -269,14 +291,14 @@ html:has(.book:not([data-sheet="night"])) {
     center/80% no-repeat;
   border-radius: 50%;
 }
-.wishing button[aria-pressed="true"] span {
+.wishing button[aria-pressed="true"] .wishLabel {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 @media (hover: hover) {
   .wishing button:hover .wishPrint {
     rotate: 0deg;
-    translate: 0 -5px;
+    transform: translateY(-5px);
   }
 }
 @media (max-width: 950px) {
@@ -287,6 +309,9 @@ html:has(.book:not([data-sheet="night"])) {
     margin: auto;
   }
 }
+.wishLabel span:last-child {
+  display: none;
+}
 @media (max-width: 550px) {
   .wishing {
     gap: 23px 5%;
@@ -295,9 +320,42 @@ html:has(.book:not([data-sheet="night"])) {
     gap: 12px;
     font-size: clamp(0.81rem, 3.55vw, 0.96rem);
   }
-  .wishing button span {
-    max-width: 10ch;
-    line-height: 1.28;
+  .wishLabel span:first-child {
+    display: none;
+  }
+  .wishLabel span:last-child {
+    display: inline;
+    text-transform: capitalize;
+  }
+  #wishing .forYou .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    margin-top: 12px;
+  }
+  #wishing .forYou .under {
+    justify-content: center;
+    text-wrap: balance;
+    line-height: 1.55;
+    text-underline-offset: 3px;
+    font-size: 0.9rem;
+  }
+  .forYou .under svg {
+    flex: none;
+  }
+  .forYou .jarLink {
+    grid-column: 1 / -1;
+    justify-self: center;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--cream);
+    text-decoration: none;
+  }
+  #wishing .jarLink:active,
+  #wishing .jarLink:hover {
+    color: white;
+    background: var(--plum);
   }
 }
 .forYou {
@@ -349,7 +407,7 @@ html:has(.book:not([data-sheet="night"])) {
 }
 @media (max-width: 760px) {
   #wishing {
-    padding: clamp(108px, 14svh, 124px) 5% 26px;
+    padding: clamp(76px, 10svh, 96px) 5% 26px;
   }
   #wishing h2 {
     margin: 14px auto clamp(24px, 3.6svh, 32px);
@@ -366,16 +424,16 @@ html:has(.book:not([data-sheet="night"])) {
     max-width: 17ch;
   }
   .keepReading {
-    margin-top: 24px;
+    margin-top: 16px;
     font-size: 0.88rem;
   }
 }
 
 #stories {
-  background: var(--grain), linear-gradient(var(--cream), #f9ede9);
+  background: var(--album-paper);
 }
 #dream {
-  background: var(--grain), linear-gradient(#f9ede9, var(--dusk));
+  background: var(--studio-paper);
   padding-block: 0 var(--breath);
 }
 #stories > div,
@@ -385,24 +443,6 @@ html:has(.book:not([data-sheet="night"])) {
   padding-block: 0;
 }
 
-/* A narrow printer's ornament connects the next spread. */
-#stories::before,
-#play::before {
-  content: "";
-  display: block;
-  width: min(90%, var(--wide));
-  height: 24px;
-  margin: auto;
-  color: #aa8153;
-  background:
-    linear-gradient(currentColor 0 0) left center / calc(50% - 28px) 1px
-      no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='24'%3E%3Cpath fill='%23bc9353' d='M10 0Q11 11 20 12Q11 13 10 24Q9 13 0 12Q9 11 10 0'/%3E%3C/svg%3E")
-      center no-repeat,
-    linear-gradient(currentColor 0 0) right center / calc(50% - 28px) 1px
-      no-repeat;
-  opacity: 0.62;
-}
 #stories > div {
   padding-top: 16px;
 }
@@ -413,13 +453,21 @@ html:has(.book:not([data-sheet="night"])) {
 /* One horizon between the stationery and the night sky. */
 #traditions,
 #play {
-  background-image: url("/night-specks.svg");
-}
-#traditions {
-  --arch: clamp(38px, 5.6vw, 108px);
   position: relative;
   isolation: isolate;
   overflow: clip;
+}
+#traditions::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -100px 0;
+  z-index: -2;
+  background: url("/night-specks.svg") center;
+}
+#traditions {
+  background: var(--atlas-paper);
+  --arch: clamp(38px, 5.6vw, 108px);
   padding-block: calc(var(--arch) + var(--breath)) var(--breath);
 }
 #traditions::before {
@@ -429,9 +477,9 @@ html:has(.book:not([data-sheet="night"])) {
   inset: auto -9% 100%;
   height: calc(2 * var(--arch));
   border-radius: 0 0 50% 50%;
-  background: var(--grain), var(--dusk);
+  background: var(--studio-paper);
   box-shadow:
-    0 10px var(--sky),
+    0 10px var(--atlas-blue),
     0 11px #d9b96c80;
   transform: translateY(var(--arch));
 }
@@ -461,6 +509,9 @@ html:has(.book:not([data-sheet="night"])) {
 .worldIntro em {
   font-weight: 500;
   color: var(--champagne);
+}
+#play {
+  background: var(--theatre-paper);
 }
 #play > div {
   background: none;
@@ -524,9 +575,10 @@ html:has(.book:not([data-sheet="night"])) {
 }
 .coverNav #main-nav a {
   display: grid;
-  align-items: center;
+  place-items: center;
   border: 0;
-  min-height: 44px;
+  min-width: var(--tap);
+  min-height: var(--tap);
   padding: 0;
   font-weight: 550;
 }
@@ -563,6 +615,18 @@ html:has(.book:not([data-sheet="night"])) {
   background: #19122f;
   color: #fff8ec;
 }
+.shell .coverNav[data-reading="stories"] {
+  background-color: #faeae4;
+}
+.shell .coverNav[data-reading="dream"] {
+  background-color: #f1eefb;
+}
+.shell .coverNav[data-reading="traditions"] {
+  background-color: var(--atlas-blue);
+}
+.shell .coverNav[data-reading="play"] {
+  background-color: #371b40;
+}
 .coverNav:is(
     [data-reading="traditions"],
     [data-reading="play"],
@@ -573,7 +637,7 @@ html:has(.book:not([data-sheet="night"])) {
   color: var(--champagne);
 }
 .journey > section:not(#wishing) {
-  scroll-margin-top: 80px;
+  scroll-margin-top: var(--chapter-offset);
 }
 .journey :is(button, a, input, textarea, select) {
   scroll-margin-top: 78px;
@@ -625,7 +689,11 @@ html:has(.book:not([data-sheet="night"])) {
 .fullMidnight:hover {
   color: var(--champagne);
 }
-@media (max-width: 960px) {
+.menuSaved {
+  display: none;
+}
+@media (min-width: 741px) and (max-width: 960px) {
+  .coverNav .menu,
   .coverNav .savedShortcut {
     display: none;
   }
@@ -633,72 +701,110 @@ html:has(.book:not([data-sheet="night"])) {
     gap: 2.5vw;
   }
 }
-@media (max-width: 740px) {
+@media (max-width: 740px),
+  (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+  .shell:has(.coverNav) {
+    --chapter-bar: 54px;
+  }
   .shell .coverNav {
     grid-template-columns: 1fr auto;
-    grid-template-rows: 44px 44px;
-    height: 89px;
-    padding: 0 4%;
+    height: var(--chapter-bar);
+    padding: 0 3%;
   }
+  .coverNav .savedShortcut,
   .coverNav #main-nav {
-    grid-area: 2/1/3/-1;
-    justify-content: space-between;
-    gap: 0;
+    display: none;
   }
-  .coverNav #main-nav a {
-    min-width: 44px;
-    padding: 0 0.4vw;
-    font-size: clamp(0.775rem, 3.55vw, 1rem);
+  .coverNav .menu {
+    display: flex;
   }
   .coverNav .icon {
     border: 0;
   }
-  .coverNav .savedShortcut {
-    display: flex;
-    margin: 0;
-    font-size: 0.79rem;
-  }
   .coverNav .tools {
     gap: 0;
   }
-  .journey > section:not(#wishing),
+  .coverNav #main-nav.open {
+    display: grid;
+    position: absolute;
+    inset: 100% 0 auto;
+    background: inherit;
+    color: inherit;
+    padding: 6px 5% 12px;
+    gap: 0;
+    max-height: calc(100dvh - var(--chapter-bar));
+    overscroll-behavior: contain;
+    border-top: 1px solid #ad865c44;
+    box-shadow: 0 18px 28px #140c291c;
+    animation: openMenu var(--ease);
+  }
+  .coverNav #main-nav a,
+  .coverNav .menuSaved {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding-inline: 8px;
+    font-size: 1rem;
+    text-decoration: none;
+  }
+  .coverNav #main-nav a[aria-current]::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .coverNav .menuSaved {
+    border-top: 1px solid #ad865c44;
+    font-size: 0.9rem;
+  }
   .journey :is(button, a, input, textarea, select) {
-    scroll-margin-top: 104px;
+    scroll-margin-top: var(--chapter-offset);
   }
-}
-@media (max-width: 370px) {
-  .coverNav .savedShortcut {
-    display: none;
-  }
-}
-@media (max-width: 740px) and (orientation: landscape) {
-  .shell .coverNav {
-    height: 45px;
-    grid-template-columns: auto 1fr auto;
-    grid-template-rows: 44px;
-    gap: 2vw;
-  }
-  .coverNav #main-nav {
-    grid-area: 1/2;
-  }
-  .coverNav .brandGroup .brand,
-  .coverNav .savedShortcut {
-    display: none;
-  }
-  .journey > section:not(#wishing),
-  .journey :is(button, a, input, textarea, select) {
-    scroll-margin-top: 54px;
+  @media (max-height: 500px) {
+    .coverNav #main-nav.open {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 20px;
+    }
+    .coverNav .menuSaved {
+      border: 0;
+    }
   }
 }
 @media (max-width: 600px) {
   .exploreExtras,
   .studioExtras {
-    flex-direction: column;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px 0 0;
+  }
+  .exploreExtras {
+    margin-top: 4px;
   }
   .exploreExtras a,
   #dream .studioExtras a {
-    justify-content: space-between;
+    font: 570 clamp(0.875rem, 3.7vw, 1rem)/1.4 var(--sans);
+    text-align: center;
+    text-wrap: balance;
+    justify-content: center;
+    gap: 5px;
+  }
+  :is(.exploreExtras, .studioExtras) svg {
+    flex-shrink: 0;
+    width: 15px;
+  }
+  #traditions > p {
+    margin-top: 12px;
+    font-size: 0.81rem;
+  }
+  .worldIntro {
+    margin-bottom: 18px;
+  }
+  #traditions ol {
+    margin-top: 0;
+    padding-block: 0;
   }
 }
 
@@ -715,15 +821,78 @@ html:has(.book:not([data-sheet="night"])) {
     touch-action: manipulation;
   }
   #stories > div {
-    padding-top: 6px;
+    padding-block: 18px 24px;
   }
   #traditions {
     --arch: 26px;
+    padding-block: calc(var(--arch) + 16px) 10px;
+  }
+  #traditions .exploreExtras {
+    padding-top: 2px;
+  }
+  .shell:has(.book) footer {
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 740px) {
+  /* The active navigation item already identifies each chapter. */
+  .journey .chapterName,
+  #wishing .eyebrow,
+  .keepReading[data-chosen="true"] {
+    display: none;
+  }
+  .journey {
+    --breath: clamp(36px, 5.8svh, 58px);
+  }
+  #wishing {
+    padding-bottom: var(--breath);
+  }
+  #dream > div > section {
+    padding-bottom: 12px;
   }
   #play > div {
     padding-top: 12px;
   }
-  .shell:has(.book) footer {
-    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  #celebrate .fullMidnight {
+    text-shadow: none;
+    margin-top: 28px;
+    border-radius: 999px;
+    background: var(--champagne);
+    color: var(--ink);
+    text-decoration: none;
+    min-height: 50px;
+    padding: 12px 28px;
+    font-weight: 650;
+  }
+}
+
+/* A changing digit rolls into its fixed cell. The labels and colons stay put. */
+.counterValue {
+  display: inline-flex;
+  vertical-align: top;
+  overflow: clip;
+}
+.counterValue > span {
+  width: 1ch;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .book[data-sheet="night"] .counterValue > span {
+    animation: countIn 270ms cubic-bezier(0.2, 0.7, 0.28, 1);
+  }
+}
+@keyframes countIn {
+  from {
+    transform: translateY(-65%);
+    opacity: 0.3;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@media (max-width: 740px) {
+  .book .centered .heroCopy .actions {
+    margin-top: clamp(5px, calc(4svh - 17px), 20px);
   }
 }

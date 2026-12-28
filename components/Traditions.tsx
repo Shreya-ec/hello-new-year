@@ -1,5 +1,7 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { ShareButton } from "@/components/ShareButton";
+import { scrollScene } from "@/lib/parallax";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { collectionSource, traditions } from "@/lib/traditions";
 import styles from "./Traditions.module.css";
 
@@ -7,7 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
-  Share2,
   ArrowUpRight,
 } from "lucide-react";
 import { decorations, tileUrl, type Story } from "@/lib/traditionArt";
@@ -16,7 +17,6 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { exploreTabs } from "@/lib/navigation";
 import { useInView } from "./useInView";
-import { notice } from "@/lib/storage";
 
 const TraditionGlobe = dynamic(() => import("./TraditionGlobe"));
 const highlights = traditions.filter((story) =>
@@ -56,7 +56,6 @@ function CardActions({ story }: { story: Story }) {
   const row = useRef<HTMLDivElement>(null);
   const [file, setFile] = useState<File>();
   const [failed, setFailed] = useState(false);
-  const [sharing, setSharing] = useState(false);
 
   // Prepare only cards near the viewport. Sharing must start during the tap.
   useEffect(() => {
@@ -86,24 +85,6 @@ function CardActions({ story }: { story: Story }) {
     };
   }, [story, file, failed]);
 
-  async function share() {
-    if (!file) return;
-    setSharing(true);
-    try {
-      const data = { files: [file] };
-      if (navigator.share && navigator.canShare?.(data)) {
-        await navigator.share(data);
-        return;
-      }
-    } catch (error) {
-      if ((error as Error).name === "AbortError") return;
-    } finally {
-      setSharing(false);
-    }
-    download(file, file.name);
-    notice("Add the downloaded image to your Instagram Story.");
-  }
-
   return (
     <div
       ref={row}
@@ -117,17 +98,14 @@ function CardActions({ story }: { story: Story }) {
         </button>
       ) : (
         <>
-          <button type="button" disabled={!file || sharing} onClick={share}>
-            <Share2 aria-hidden size={16} />
-            Share story
-          </button>
+          <ShareButton story file={file} />
           <button
             type="button"
-            disabled={!file || sharing}
+            disabled={!file}
             onClick={() => file && download(file, file.name)}
           >
             <Download aria-hidden size={16} />
-            Download
+            <span>Download</span>
           </button>
         </>
       )}
@@ -173,9 +151,10 @@ export default function Traditions({
 
   return (
     <section
+      {...scrollScene}
       id={preview ? "traditions" : undefined}
       className={styles.gallery}
-      aria-label={preview ? "Explore" : "New Year traditions"}
+      aria-label={preview ? "Celebrate" : "New Year traditions"}
       tabIndex={preview ? -1 : undefined}
       aria-roledescription="carousel"
       onKeyDown={(e) => {
@@ -195,10 +174,10 @@ export default function Traditions({
           });
       }}
     >
-      <div className={styles.stage}>
+      <div className={styles.stage} data-depth={preview ? undefined : "sky"}>
         {preview ? (
           <div className="worldIntro">
-            <p className="chapterName">Explore</p>
+            <p className="chapterName">Celebrate</p>
             <p>
               Around the <em>world</em>
             </p>
@@ -288,11 +267,24 @@ export default function Traditions({
           </div>
         </div>
         <div role="group" aria-label="Choose a country">
-          <ol className={styles.strip} ref={strip}>
+          <ol
+            className={
+              preview ? styles.strip : styles.strip + " " + styles.hanging
+            }
+            style={{ "--count": count } as CSSProperties}
+            ref={strip}
+          >
             {list.map((t, i) => {
               const tile = decorations(t.motif, false)[0].id;
+              // Height of the quadratic cord at the centre of this stamp.
+              const x = (i + 0.5) / count;
               return (
-                <li key={t.country}>
+                <li
+                  key={t.country}
+                  style={
+                    { "--drop": 2 + 112 * x * (1 - x) + "px" } as CSSProperties
+                  }
+                >
                   <button aria-pressed={i === index} onClick={() => choose(i)}>
                     <span
                       className={styles.stamp + " stamp"}
@@ -351,21 +343,9 @@ export default function Traditions({
         </div>
       )}
       <p className={styles.credit}>
-        {preview ? null : "Inspired by "}
         <a href={collectionSource} target="_blank" rel="noreferrer">
-          {preview
-            ? "Traditions via Brut"
-            : "Brut’s collection of New Year traditions"}
+          Traditions via Brut
         </a>
-        {preview ? " · " : ". Globe outlines from "}
-        <a
-          href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          {preview ? "Globe via Natural Earth" : "Natural Earth"}
-        </a>
-        {!preview && "."}
       </p>
     </section>
   );

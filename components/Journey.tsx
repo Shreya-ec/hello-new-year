@@ -1,11 +1,13 @@
 "use client";
+import { scrollScene } from "@/lib/parallax";
 import { useSelection } from "@/components/ReturnPlace";
 
 import Image from "next/image";
 import DeveloperNote from "./DeveloperNote";
 import Link from "next/link";
+import { ChapterLink } from "./ChapterLink";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { activities, exploreTabs } from "@/lib/navigation";
+import { activities, exploreTabs, shelf } from "@/lib/navigation";
 import { wishSeeds } from "@/lib/wishSeeds";
 import { RewindCover } from "@/features/RewindCover";
 import { StudioPreview } from "@/features/StudioPreview";
@@ -22,7 +24,7 @@ const wishes = [
     welcome: "If you could leave on Friday, where would you go?",
     links: [
       ["Find a tradition", "#traditions"],
-      ["Collect a trip", activities.bucket.href],
+      ["Plan a trip", activities.bucket.href],
     ],
   },
   {
@@ -48,7 +50,7 @@ const wishes = [
     photo: "/wishes/growth.webp",
     welcome: "What would you love to be able to do by next December?",
     links: [
-      ["Write to December", activities.letter.href],
+      ["Write to my future self", activities.letter.href],
       ["Make a vision board", activities.vision.href],
     ],
   },
@@ -82,22 +84,27 @@ function Wishes() {
         <h2>
           What are you wishing for in <em>2027?</em>
         </h2>
-        <div className="wishing">
+        <div {...scrollScene} className="wishing">
           {wishes.map(({ label, photo }, i) => (
             <button
               type="button"
               key={label}
+              aria-label={label}
               aria-pressed={mood === i}
               onClick={() => pick(i === mood ? -1 : i)}
             >
               <Image
                 className="wishPrint"
+                data-depth="print"
                 src={photo}
                 width={480}
                 height={480}
                 alt=""
               />
-              <span>{label}</span>
+              <span className="wishLabel">
+                <span>{label}</span>
+                <span>{label.split(" ").at(-1)}</span>
+              </span>
             </button>
           ))}
         </div>
@@ -108,27 +115,46 @@ function Wishes() {
                 <div className="forYou">
                   <h3>{chosen.welcome}</h3>
                   <div className="actions justify-center">
-                    {chosen.links.map(([label, href]) => (
+                    {chosen.label === "More balance" && (
                       <Link
+                        className="under phoneSuggestion"
                         prefetch={false}
-                        className="under"
-                        href={href}
-                        key={href}
+                        href={exploreTabs[1].href + "-cosy"}
                       >
-                        {label} <ArrowUpRight size={16} aria-hidden />
+                        Plan a quiet night{" "}
+                        <ArrowUpRight size={16} aria-hidden />
                       </Link>
-                    ))}
+                    )}
+                    {chosen.links.map(([label, href]) => {
+                      const Destination = href.startsWith("#")
+                        ? ChapterLink
+                        : Link;
+                      return (
+                        <Destination
+                          prefetch={false}
+                          className={
+                            href === activities.reset.href
+                              ? "under desktopResource"
+                              : "under"
+                          }
+                          href={href}
+                          key={href}
+                        >
+                          {label} <ArrowUpRight size={16} aria-hidden />
+                        </Destination>
+                      );
+                    })}
                     {wishSeeds[chosen.label] && (
                       <Link
                         prefetch={false}
-                        className="under"
+                        className="under jarLink"
                         href={
-                          activities.wishes.href +
+                          shelf.wishes.href +
                           "#wish=" +
                           encodeURIComponent(chosen.label)
                         }
                       >
-                        Take to my Wish Jar{" "}
+                        Write a personal wish{" "}
                         <ArrowUpRight size={16} aria-hidden />
                       </Link>
                     )}
@@ -138,10 +164,15 @@ function Wishes() {
             </Result>
           )}
         </div>
-        <a className="keepReading" href="#stories">
+        <ChapterLink
+          prefetch={false}
+          className="keepReading"
+          data-chosen={!!chosen}
+          href="#stories"
+        >
           {chosen ? "Keep exploring" : "Continue without choosing"}{" "}
           <ArrowDown size={17} aria-hidden />
-        </a>
+        </ChapterLink>
       </div>
     </section>
   );

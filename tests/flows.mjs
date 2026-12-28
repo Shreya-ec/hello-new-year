@@ -1,3 +1,4 @@
+import { expectSharePreview } from "./share-preview.mjs";
 import { chromium } from "playwright-core";
 import { strict as assert } from "node:assert";
 import { readFile } from "node:fs/promises";
@@ -63,12 +64,12 @@ if (["all", "reflect"].includes(phase)) {
   );
   await click("Celebration Ideas");
   await click("Solo & peaceful");
-  await click("Before the Year Ends");
+  await click("Year-End Activities");
   await el("input").check();
   await wait();
   await page.reload();
   await wait();
-  await click("Before the Year Ends");
+  await click("Year-End Activities");
   assert(await el("input").isChecked());
   await go("reflect/2026-wrapped");
   await click("A trip");
@@ -119,11 +120,14 @@ if (["all", "reflect"].includes(phase)) {
   await download("Download collage");
   await click("Remove");
   await go("reflect/gratitude");
-  await fill("Warm coffee");
+  await page.getByLabel("Save a thought").fill("Warm coffee");
   await click("Save a thought");
   await wait();
   await page.reload();
-  await page.getByText(/Warm coffee/).waitFor();
+  await page
+    .locator("details")
+    .getByText(/Warm coffee/)
+    .waitFor();
   await download("Download gratitude journal", "pdf");
   await go("reflect/leave-it");
   await fill("Worry");
@@ -227,7 +231,7 @@ if (["all", "create"].includes(phase)) {
   await click("Share");
   await page.waitForFunction(() => window.shared === "image/png");
   await page.evaluate(() => (navigator.canShare = () => false));
-  await download("Share");
+  await expectSharePreview(page, button("Share"));
   await go("create/goodies");
   for (const item of [
     "Wallpaper",
@@ -254,7 +258,7 @@ if (["all", "play"].includes(phase)) {
   }
   await page.reload();
   await wait();
-  await click("Mind");
+  await click("Clear your mind");
   assert.match(await el(".rest").innerText(), /half a page/);
   await click("Skip");
   await click("Finish here");
@@ -276,10 +280,13 @@ if (["all", "play"].includes(phase)) {
   await click("Most likely to");
   await click("Next round");
   await click("Other games");
-  await click("Guess the memory");
+  await click("2026 memory quiz");
+  for (let i = 0; i < 4; i++) await click("Skip round");
   await fill("We went to the beach");
-  await click("Show the clue");
-  await click("Finish round");
+  await page.getByLabel(/Who was there/).fill("Kai");
+  await click("Hide and pass");
+  await click("Reveal answer");
+  await click("Got it");
   await click("Play again");
   await click("Other games");
   await click("Would you rather");
@@ -291,9 +298,9 @@ if (["all", "play"].includes(phase)) {
   await click("Hide and pass");
   await click("Reveal answer");
   await click("Got it");
-  await go("play/wish-jar");
+  await go("saved/wishes");
   await fill("A sunny day");
-  await click("Drop into my jar");
+  await click("Save wish");
   await click("Open wish 1");
   await click("Fold it back up");
   await wait();

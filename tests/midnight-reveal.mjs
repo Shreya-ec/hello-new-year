@@ -95,7 +95,7 @@ try {
       "Private midnight note",
     );
     await click("Add a wish");
-    await page.getByText("Wish added to your jar").waitFor();
+    await page.getByText("Wish saved in Saved Work").waitFor();
     await click("Close");
     await city.selectOption({ label: "Los Angeles" });
     await page.locator(".digits").waitFor();

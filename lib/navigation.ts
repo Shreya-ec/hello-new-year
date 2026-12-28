@@ -2,15 +2,15 @@
 export const primary = [
   { label: "Reflect", href: "/reflect", anchor: "stories" },
   { label: "Create", href: "/create", anchor: "dream" },
-  { label: "Explore", href: "/explore", anchor: "traditions" },
+  { label: "Celebrate", href: "/explore", anchor: "traditions" },
   { label: "Play", href: "/play", anchor: "play" },
   { label: "Midnight", href: "/midnight", anchor: "celebrate" },
 ] as const;
 
 export const exploreTabs = [
-  { label: "New Year Around the World", href: "/explore/#traditions" },
+  { label: "World Traditions", href: "/explore/#traditions" },
   { label: "Celebration Ideas", href: "/explore/#ideas" },
-  { label: "Before the Year Ends", href: "/explore/#before" },
+  { label: "Year-End Activities", href: "/explore/#before" },
 ] as const;
 
 // Keep the existing project keys independent of their customer-facing names.
@@ -27,7 +27,7 @@ export const activities = {
     detail: "Turn favourite photographs into a dated collage.",
   },
   thanks: {
-    label: "Gratitude",
+    label: "Rewind 2026 · Gratitude",
     href: "/reflect/gratitude",
     detail: "Keep a list of small kindnesses.",
   },
@@ -52,17 +52,17 @@ export const activities = {
     detail: "Seal a thought for another day.",
   },
   greeting: {
-    label: "Greeting Studio",
+    label: "Greeting Cards",
     href: "/create/greeting",
     detail: "Pick a wish and make it yours.",
   },
   goodies: {
-    label: "Digital Goodies",
+    label: "Wallpapers & Printables",
     href: "/create/goodies",
     detail: "Wallpapers, calendars and printable pages.",
   },
   reset: {
-    label: "Reset Lounge",
+    label: "Guided Reset",
     href: "/reset",
     detail: "Choose a small change for your space, habits or routine.",
   },
@@ -72,29 +72,24 @@ export const activities = {
     detail: "Five choices, six possible new beginnings.",
   },
   fortune: {
-    label: "Fortune",
+    label: "Fortune Cards",
     href: "/play/fortune",
     detail: "Draw a message from the stars.",
   },
   games: {
     label: "Party Games",
     href: "/play/party-games",
-    detail: "Four games to play around the table.",
+    detail: "Three games to play around the table.",
   },
   wishes: {
     label: "Wish Jar",
     href: "/play/wish-jar",
-    detail: "Fold a little hope into the year ahead.",
+    detail: "Invite friends to leave you a folded note.",
   },
 } as const;
 
 export const hubs = {
-  reflect: [
-    activities.wrapped,
-    activities.museum,
-    activities.thanks,
-    activities.leave,
-  ],
+  reflect: [activities.wrapped, activities.museum, activities.leave],
   create: [
     activities.vision,
     activities.bucket,
@@ -128,6 +123,6 @@ export const shelf: Record<string, { label: string; href: string }> = {
   letter: activities.letter,
   greeting: activities.greeting,
   reset: activities.reset,
-  wishes: activities.wishes,
+  wishes: { label: "My wishes", href: "/saved/wishes/" },
   before: exploreTabs[2],
 };

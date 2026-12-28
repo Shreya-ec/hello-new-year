@@ -1,5 +1,5 @@
 .room {
-  background: var(--grain), #eee8f4;
+  background: var(--studio-paper);
   padding: 0 var(--gutter) min(7vw, 90px);
   overflow: clip;
 }
@@ -551,7 +551,7 @@
     gap: 22px;
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 740px) {
   .room {
     padding: 0 5% 50px;
   }
@@ -562,6 +562,9 @@
     align-items: center;
     padding: 32px 0 38px;
     text-align: center;
+  }
+  .intro {
+    width: 100%;
   }
   .intro .label {
     justify-content: center;
@@ -588,11 +591,8 @@
   :global(#dream) .feature {
     gap: clamp(12px, 2.2svh, 22px);
   }
-  :global(#dream) .sheet {
-    width: min(76%, 320px, 32svh);
-  }
   .sheet {
-    width: min(78%, 325px, 35svh);
+    width: min(76%, 320px, 32svh);
     border-width: 6px;
   }
   .carousel span {
@@ -611,56 +611,67 @@
     width: min(91%, 370px);
     text-wrap: balance;
   }
-  .paperPair,
+  .room:has(.bottomPair) .feature {
+    gap: 16px;
+    padding-block: 22px 28px;
+  }
   .bottomPair {
-    grid-template-columns: 1fr;
-    gap: 35px;
-    padding-top: 34px;
+    grid-column: 1 / -1;
+    gap: 4%;
+    padding-top: 10px;
   }
-  .paperPair {
-    padding-bottom: 35px;
+  .worktable .bottomPair a {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    gap: 0;
+    background: none;
   }
-  .tickets > div,
-  .post > div,
-  .goodies > div {
-    height: 172px;
-    margin-bottom: 20px;
+  .bottomPair .goodies > div,
+  .bottomPair .reset img {
+    height: clamp(80px, 23vw, 115px);
+    margin-bottom: 12px;
   }
-  .tickets span {
-    font-size: 1rem;
-    padding: 10px 16px;
+  .bottomPair .reset > div {
+    padding: 0;
   }
-  .post > div svg {
-    margin: 0 6% 0;
+  .bottomPair .reset > div > svg {
+    display: none;
   }
-  .post span {
-    font-size: clamp(2rem, 8vw, 3rem);
+  .templates .samples {
+    gap: 12px;
+    width: min(100%, clamp(290px, 42svh, 410px));
+    margin-inline: auto;
   }
-  .post small {
-    font-size: 1.1rem;
+  .stickers {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
   }
-  .worktable .greeting {
-    grid-template-columns: 1fr;
-    gap: 30px;
-    padding: 36px 7% 24px;
+  .photoRoll {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(70px, 24%, 96px);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    padding: 4px;
+    scrollbar-width: thin;
   }
-  .cards {
-    grid-row: 1;
-    font-size: clamp(1rem, 4.7vw, 1.5rem);
+  .photoRoll button {
+    scroll-snap-align: start;
   }
-  .cards b,
-  .cards span {
-    width: min(52%, 172px);
-    gap: 8px;
+  .editor :global(.studio .panel) {
+    padding: 10px clamp(10px, 3.5vw, 16px) 20px;
+    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .worktable .reset {
-    grid-template-columns: 26% 1fr;
+  .lounge .needs img {
+    height: clamp(66px, 11svh, 120px);
   }
-  .worktable .reset h2 {
-    font-size: 1.8rem;
+  .needs button span {
+    padding-top: 7px;
   }
   .samples {
-    gap: 15px;
     grid-template-columns: 1fr 1fr;
   }
   .samples button {
@@ -674,9 +685,6 @@
     font-size: 0.8rem;
     margin: 3px 0 12px;
     gap: 1px 10px;
-  }
-  .editor :global(.studio .panel) {
-    padding: 10px 16px 20px;
   }
   .editor :global(.studio .actions) {
     gap: 6px;
@@ -723,9 +731,14 @@
     font-size: 0.82rem;
   }
 }
+@media (max-width: 318px) {
+  .stickers {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
 @media (max-width: 350px) {
   .printDetail {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(128px, 1fr);
   }
   .fullPrint {
     max-height: 210px;
@@ -824,7 +837,7 @@
   }
 }
 
-/* The home spread shows three small stationery samples side by side. */
+/* Share the homepage stationery layout with the studio on phones. */
 .samplers {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -884,84 +897,111 @@
   font-size: 0.95rem;
 }
 @media (max-width: 740px) {
-  .samplers {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .samplers .tickets,
-  .samplers .post,
-  .samplers .greeting {
+  /* Keep the three pieces of stationery together under the featured board. */
+  .worktable {
     display: grid;
-    grid-template-columns: 28% 1fr;
-    gap: 4px 5%;
-    align-content: center;
-    min-height: 100px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 3%;
+    align-items: start;
   }
-  .samplers a:not(.greeting) > div,
-  .samplers .cards {
-    grid-area: 1/1/3/2;
-    height: 82px;
-    margin: 0;
-    align-self: center;
+  .worktable .paperPair {
+    display: contents;
   }
-  .samplers a h3 {
-    font-size: clamp(1.25rem, 5.7vw, 1.8rem);
-    margin: 0;
-    align-self: end;
+  .worktable .greeting {
+    display: flex;
+    flex-direction: column-reverse;
+    background: none;
+    color: inherit;
+    padding: 0;
+    gap: 0;
   }
-  .samplers a p {
-    font-size: 0.85rem;
-    line-height: 1.4;
-    align-self: start;
+  .worktable .tickets > div {
+    background: transparent;
   }
-  .samplers .tickets img {
+  .worktable > .label {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+  .worktable > .label::after,
+  .worktable a :is(h2, h3) svg,
+  .worktable a p {
+    display: none;
+  }
+  .worktable :is(.tickets, .post, .greeting) {
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+    align-items: center;
+  }
+  .worktable a:is(.tickets, .post) > div,
+  .worktable .cards {
+    width: min(100%, 106px);
+    height: clamp(62px, 17vw, 78px);
+    margin: 0 auto 12px;
+  }
+  .worktable .post > div {
+    width: min(85%, 92px);
+  }
+  .worktable a :is(h2, h3) {
+    display: block;
+    font-size: clamp(1.12rem, 5vw, 1.38rem);
+    margin: auto;
+    text-wrap: balance;
+    line-height: 1.12;
+    max-width: 10ch;
+  }
+  .worktable .bottomPair h2 {
+    max-width: none;
+  }
+  .worktable :is(.tickets, .post, .greeting):active {
+    transform: translateY(2px);
+  }
+  .worktable .tickets img {
     width: 86%;
     height: 80%;
     border-width: 4px;
   }
-  .samplers .tickets span {
+  .worktable .tickets span {
     font-size: 0;
     margin-left: -36%;
     padding: 8px;
   }
-  .samplers .tickets span svg {
+  .worktable .tickets span svg {
     margin: 0;
     width: 20px;
   }
-  .samplers .post > div {
+  .worktable .post > div {
     background-size: 100% 16px;
     background-image: linear-gradient(transparent 94%, #c8a19566 94%);
   }
-  .samplers .post > div svg {
+  .worktable .post > div svg {
     align-self: center;
     margin: 0;
   }
-  .samplers .post :is(span, small) {
+  .worktable .post :is(span, small) {
     display: none;
   }
-  .samplers .greeting {
-    grid-template-rows: 1fr;
-  }
-  .samplers .greeting > div:first-child {
-    grid-area: 1/2;
-  }
-  .samplers .greeting p {
-    display: block;
-    margin-top: 4px;
-  }
-  .samplers .cards :is(b, span) {
-    width: min(54%, 62px);
+  .worktable .cards :is(b, span) {
+    width: min(46%, 54px);
     font-size: 0;
     padding: 3px;
     outline-offset: -3px;
   }
-  .samplers .cards b::before {
+  .worktable .cards b::before {
     content: "✦";
     font-size: 1.15rem;
   }
-  .samplers .cards span::before {
+  .worktable .cards span::before {
     content: "♡";
     font-size: 1.12rem;
+  }
+}
+@media (max-width: 740px) {
+  :global(#dream) .intro .label,
+  :global(#dream) .samplers > .label {
+    display: none;
+  }
+  :global(#dream) .samplers {
+    margin-top: 18px;
   }
 }

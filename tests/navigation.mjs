@@ -13,25 +13,24 @@ page.on("pageerror", (e) => errors.push(e.message));
 const link = (name) => page.getByRole("link", { name, exact: true });
 const button = (name) => page.getByRole("button", { name, exact: true });
 const nav = page.locator("#main-nav");
-const menu = ["Reflect", "Create", "Explore", "Play", "Midnight"];
+const menu = ["Reflect", "Create", "Celebrate", "Play", "Midnight"];
 const groups = {
   Reflect: {
     "Rewind 2026": "reflect/2026-wrapped",
     "Memory Scrapbook": "reflect/memory-museum",
-    Gratitude: "reflect/gratitude",
     "Leave It in 2026": "reflect/leave-it",
   },
   Create: {
     "Vision Board Studio": "create/vision-board",
     "Bucket List": "create/bucket-list",
     "Letter to Future Self": "create/future-self",
-    "Greeting Studio": "create/greeting",
-    "Digital Goodies": "create/goodies",
-    "Reset Lounge": "reset",
+    "Greeting Cards": "create/greeting",
+    "Wallpapers & Printables": "create/goodies",
+    "Guided Reset": "reset",
   },
   Play: {
     "2027 Era Quiz": "play/2027-era",
-    Fortune: "play/fortune",
+    "Fortune Cards": "play/fortune",
     "Party Games": "play/party-games",
     "Wish Jar": "play/wish-jar",
   },
@@ -124,8 +123,9 @@ try {
     console.log("PASS", section, "destinations and return links");
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  await button("Menu").click();
   await checkMenu();
-  await link("Explore").click();
+  await link("Celebrate").click();
   await page.waitForURL(base + "#traditions");
   await link("Celebration Ideas").click();
   await page.waitForURL(base + "explore/#ideas");
@@ -134,7 +134,7 @@ try {
   await page.reload();
   const awards = page.getByRole("heading", { name: "The tiny awards show" });
   await awards.waitFor();
-  await button("Before the Year Ends").click();
+  await button("Year-End Activities").click();
   const task = page.getByRole("checkbox").first();
   await task.check();
   await page.goBack();
@@ -144,13 +144,13 @@ try {
   assert(await task.isChecked());
   await button("Celebration Ideas").click();
   await awards.waitFor();
-  await button("Before the Year Ends").click();
+  await button("Year-End Activities").click();
   await page.reload();
   await page.locator("input:checked").waitFor();
-  await button("New Year Around the World").click();
+  await button("World Traditions").click();
   await page.getByRole("heading", { name: "The Grape Theory" }).waitFor();
   await button("Privacy & saved work").click();
-  await link("Before the Year Ends").click();
+  await link("Year-End Activities").click();
   await page.locator("input:checked").waitFor();
   console.log(
     "PASS Explore tabs, history, saved checklist and return from Saved work",
@@ -180,11 +180,11 @@ try {
   );
   await button("Privacy & saved work").click();
   for (const name of [
-    "Gratitude",
-    "Wish Jar",
+    "Rewind 2026 · Gratitude",
+    "My wishes",
     "Memory Scrapbook",
     "Year-end journal",
-    "Reset Lounge",
+    "Guided Reset",
   ])
     await link(name).waitFor();
   await link("Year-end journal").click();
@@ -193,9 +193,9 @@ try {
     () => document.querySelector("textarea")?.value === "A moment to remember",
   );
   await button("Privacy & saved work").click();
-  await link("Reset Lounge").click();
+  await link("Guided Reset").click();
   await page.waitForURL(base + "reset/");
-  await button("Space").click();
+  await button("Tidy your space").click();
   await page.getByRole("heading", { name: /Fill one small bag/ }).waitFor();
   await button("Menu").click();
   await checkMenu();
@@ -203,14 +203,15 @@ try {
   await link("Midnight").click();
   await page.waitForURL(base + "#celebrate");
   await page.locator("header[data-reading=celebrate]").waitFor();
+  assert.equal(await button("Make a wish").count(), 0);
+  await link("Enter Midnight").click();
+  await page.waitForURL(base + "midnight/");
   await button("Make a wish").click();
   await page.getByRole("heading", { name: "My midnight wish" }).waitFor();
   await button("Close").click();
   await button("Celebration card").click();
-  await page.locator("#celebrate canvas").waitFor();
+  await page.locator("main canvas").waitFor();
   await button("Close").click();
-  await link("Enter Midnight").click();
-  await page.waitForURL(base + "midnight/");
   await page.locator("select").waitFor();
   assert.deepEqual(errors, []);
   console.log("PASS existing projects, mobile navigation, Midnight");

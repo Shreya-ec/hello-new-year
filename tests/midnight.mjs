@@ -18,13 +18,16 @@ await page.locator('[data-sheet="night"]').waitFor();
 assert.equal(await button("Drag up for 2026").count(), 0);
 await page.getByRole("link", { name: "Explore the experience" }).click();
 await button("Ambient sound").waitFor();
-assert.equal(await button("Menu").isVisible(), false);
-await page.getByRole("link", { name: "Greeting Studio" }).click();
+await button("Menu").waitFor();
+assert.equal(await page.locator("#main-nav").isVisible(), false);
+await click("Cards, letters & more");
+await page.getByRole("link", { name: "Greeting Cards" }).click();
 await page.waitForURL("**/create/greeting/");
 await ready();
 await click("Menu");
 await page.getByRole("link", { name: "Reflect", exact: true }).click();
 await page.waitForURL("**/#stories");
+await click("Menu");
 await page.getByRole("link", { name: "Midnight", exact: true }).click();
 await page.waitForURL("**/#celebrate");
 const checkSelector = async () => {
@@ -99,7 +102,8 @@ const [download] = await Promise.all([
 ]);
 assert.equal(await download.failure(), null);
 await click("Close");
-await page.goto(base + "play/wish-jar/");
+await page.goto(base + "play/wish-jar/#mine");
+await page.waitForURL("**/saved/wishes/");
 await click("Open a random wish");
 assert.match(
   await page.locator("canvas").getAttribute("aria-label"),

@@ -51,8 +51,8 @@ try {
     );
     await link("Explore all 10 traditions").click();
     await button("Japan").click();
-    const y = await center(link("Imagine 2027"));
-    await link("Imagine 2027").click();
+    const y = await center(link("Vision Board Studio"));
+    await link("Vision Board Studio").click();
     await link("Open the studio").waitFor();
     await back.click();
     await p.getByRole("heading", { name: "108 Chimes" }).waitFor();
@@ -82,8 +82,11 @@ try {
     await first.click();
     const choice = await first.innerText();
     if (width < 961) await button("Menu").click();
-    await p.locator("#main-nav").getByText("Explore", { exact: true }).click();
-    await button("Japan").waitFor();
+    await p
+      .locator("#main-nav")
+      .getByText("Celebrate", { exact: true })
+      .click();
+    await button(width < 500 ? "Next destination" : "Japan").waitFor();
     await back.click();
     await first.waitFor();
     assert.equal(await first.innerText(), choice);

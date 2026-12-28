@@ -2,21 +2,25 @@
 
 **[Turn the page →](https://hellonewyear.pages.dev/)** · [Latest build](https://github.com/Shreya-ec/hello-new-year/actions/workflows/deploy.yml)
 
-What would you take into 2027, and what would you leave on the last page of 2026?
-
 [![A gold paper corner peels back to reveal the new year against a midnight sky.](docs/cover.png)](https://hellonewyear.pages.dev/)
 
-Pull the gold corner halfway and let go. The page waits for you. Pull past 60% or give it a quick flick, and the new year takes over. Prefer the keyboard? Focus the fold with **Tab** and press **Enter**.
+Pull the corner halfway and the page waits for you. Give it a flick, drag past 60% or press **Enter** on the fold to step into 2027.
 
-## Five ways to spend the last night of the year
+## Five stops before midnight
 
-- **[Reflect](https://hellonewyear.pages.dev/#stories)** · Pick a photo. Write down the part the camera missed.
-- **[Create](https://hellonewyear.pages.dev/#dream)** · Make a vision board or write a letter to next December’s version of you.
-- **[Explore](https://hellonewyear.pages.dev/#traditions)** · Find out what twelve grapes in Madrid and an empty suitcase in Colombia have in common.
-- **[Play](https://hellonewyear.pages.dev/#play)** · Tell a story without naming names. Can your friends guess who was there?
-- **[Midnight](https://hellonewyear.pages.dev/#celebrate)** · Pick a city, tuck a wish into the jar and watch the clock strike twelve.
+- **[Reflect](https://hellonewyear.pages.dev/#stories)** · Open the blush album. Pick a photo and write down the part the camera missed.
+- **[Create](https://hellonewyear.pages.dev/#dream)** · Pin a dream to lavender paper or [make a greeting](https://hellonewyear.pages.dev/create/greeting/). Choose **Parents & Elders** for English and Hindi blessings in lotus and marigold designs.
+- **[Celebrate](https://hellonewyear.pages.dev/#traditions)** · Spin the globe. What do twelve grapes in Spain and an empty suitcase in Colombia have in common?
+- **[Play](https://hellonewyear.pages.dev/#play)** · Spin the prize wheel, test the group’s memory or [invite friends to fill your Wish Jar](https://hellonewyear.pages.dev/play/wish-jar/).
+- **[Midnight](https://hellonewyear.pages.dev/#celebrate)** · Find your city under the stars, make a wish and watch the clock strike twelve.
 
-No account needed. Your photos, wishes and creations stay in this browser on this device. Download favourites before clearing site data. The site counts completed page turns. Hearts and notes you choose to send go to the developer’s private inbox.
+## What stays private
+
+No account needed. Photos, drafts and [personal wishes](https://hellonewyear.pages.dev/saved/wishes/) stay in this browser. Download favourites before clearing site data.
+
+**Wish Jar** replies live on the server until deleted. Send friends the invitation link and keep your recovery key private. With two or more replies, you can share the collection as a Story. Signatures are omitted, so check the messages themselves before posting.
+
+The site counts completed page turns. Hearts and notes sent to the developer go to a separate private inbox.
 
 ## Run locally
 
@@ -29,10 +33,8 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000). The [local inbox](http://127.0.0.1:3001/) uses a separate SQLite database. For a production preview, run `npm run build && npm run preview` and open [localhost:3177](http://localhost:3177).
 
-## How updates go live
+## Publishing
 
-Every branch push runs [GitHub Actions](.github/workflows/deploy.yml) to check types, lint, test the site and inbox, build the static pages and verify search metadata. With Cloudflare credentials configured, passing pushes to **`2027`**, the default production branch, publish the site, feedback endpoint and private inbox to Cloudflare Pages. Other branches run checks only.
+[GitHub Actions](.github/workflows/deploy.yml) checks every push. With production credentials configured, passing pushes to **`2027`** publish the site, Wish Jar, feedback endpoint and private inbox to Cloudflare Pages. Apply database migrations separately before releasing code that needs them.
 
-The production environment supplies `CLOUDFLARE_ACCOUNT_ID` and the encrypted `CLOUDFLARE_API_TOKEN`. Both projects share the existing D1 database. Deployments leave stored feedback and the inbox sign-in key in place. Apply any future schema changes separately before releasing code that needs them.
-
-[Design system](DESIGN-SYSTEM.md) · [Artwork credits](ARTWORK.md) · [Tradition sources](lib/traditions.ts) · [Tests](tests/) · [Deployment notes](docs/deployment.md)
+[Deployment notes](docs/deployment.md) · [Tests](tests/) · [Design system](DESIGN-SYSTEM.md) · [Artwork](ARTWORK.md) · [Tradition sources](lib/traditions.ts)

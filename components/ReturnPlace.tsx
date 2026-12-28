@@ -15,6 +15,8 @@ export const CanReturn = createContext(false);
 export const CurrentGame = createContext<RefObject<Game | null> | null>(null);
 type Selections = {
   peel: number;
+  reflectMenu: boolean;
+  createMenu: boolean;
   wish: number;
   country: number;
   before: number;
@@ -114,7 +116,7 @@ export function useReturnPlace() {
     function capture(e: MouseEvent) {
       if (
         (e.target as Element).closest(
-          'a[href]:not([download]):not([target="_blank"]), header button[aria-label="Back"],[role="group"][aria-label="Explore"] button, [aria-label="Celebration styles"] button',
+          'a[href]:not([download]):not([target="_blank"]), header button[aria-label="Back"],[role="group"][aria-label="Celebrate"] button, [aria-label="Celebration styles"] button',
         )
       )
         savePosition();

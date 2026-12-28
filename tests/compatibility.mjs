@@ -1,3 +1,4 @@
+import { expectSharePreview } from "./share-preview.mjs";
 import { chromium, webkit, firefox } from "playwright-core";
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
@@ -75,7 +76,8 @@ for (const name of (process.env.ENGINES || "chrome,webkit,firefox").split(
             () => document.documentElement.scrollWidth <= innerWidth,
           ),
         );
-        await p.locator("#traditions").scrollIntoViewIfNeeded();
+        if (mobile) await go("explore/");
+        await p.locator(".stamp img").first().scrollIntoViewIfNeeded();
         await p.waitForFunction(() =>
           Array.from(document.querySelectorAll(".stamp img")).every(
             (i) => i.naturalWidth > 0,
@@ -97,7 +99,7 @@ for (const name of (process.env.ENGINES || "chrome,webkit,firefox").split(
         await press("Make a wish");
         assert.equal(await input.inputValue(), "Still private");
         await press("Add a wish");
-        await p.getByText("Wish added to your jar").waitFor();
+        await p.getByText("Wish saved in Saved Work").waitFor();
         await press("Celebration card");
         assert.equal(await p.locator("main input").inputValue(), "Ari");
         await p.clock.setFixedTime(new Date("2026-12-31T18:15:00Z"));
@@ -114,7 +116,10 @@ for (const name of (process.env.ENGINES || "chrome,webkit,firefox").split(
             configurable: true,
           });
         });
-        await exportFile("Share", 1200, 1500);
+        await expectSharePreview(
+          p,
+          p.getByRole("button", { name: "Share", exact: true }),
+        );
         await press("Copy text");
         const field = p.getByRole("dialog").getByRole("textbox");
         assert.match(await field.inputValue(), /Ari/);
@@ -122,7 +127,7 @@ for (const name of (process.env.ENGINES || "chrome,webkit,firefox").split(
         await p.keyboard.press("Escape");
         await p.getByRole("dialog").waitFor({ state: "hidden" });
         await p.locator("main input").waitFor();
-        await go("play/wish-jar/");
+        await go("saved/wishes/");
         await press("Open wish 1");
         assert.match(
           await p.locator("canvas").getAttribute("aria-label"),
@@ -136,7 +141,10 @@ for (const name of (process.env.ENGINES || "chrome,webkit,firefox").split(
         await exportFile("Download", 1080, 1920);
         await press("Next destination");
         await p
-          .getByRole("heading", { name: "Colombia", exact: true })
+          .getByRole("heading", {
+            name: "New Year traditions in Colombia",
+            exact: true,
+          })
           .waitFor();
         await exportFile("Download", 1080, 1920);
         await go("create/future-self/");

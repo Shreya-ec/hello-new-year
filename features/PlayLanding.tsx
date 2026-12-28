@@ -1,10 +1,12 @@
 "use client";
-import { hubs } from "@/lib/navigation";
+import { activities, hubs } from "@/lib/navigation";
 import { useState, useEffect } from "react";
 import { savePosition } from "@/components/ReturnPlace";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowUpRight, Moon, Sun, Heart, Dice5 } from "lucide-react";
+import { ArrowUpRight, Moon, Sun, Dice5 } from "lucide-react";
+import Image from "next/image";
+import { Envelope } from "./Envelope";
 import { Wheel, colours } from "./PlayArt";
 import s from "./play.module.css";
 
@@ -41,7 +43,7 @@ export function Play({ home = false }: { home?: boolean }) {
           <Heading>
             A little <em>magic</em>
           </Heading>
-          <p>Choose a game or let the wheel decide.</p>
+          <p>Pick your favourite or let the wheel decide.</p>
         </div>
         <div className={s.show}>
           <button
@@ -72,7 +74,8 @@ export function Play({ home = false }: { home?: boolean }) {
           </button>
           <div className={s.bill}>
             {hubs.play.map(({ href, label }, i) => {
-              const Icon = [Sun, Moon, Dice5, Heart][i];
+              const jar = href === activities.wishes.href;
+              const Icon = [Sun, Moon, Dice5][i];
               return (
                 <Link
                   prefetch={false}
@@ -83,9 +86,23 @@ export function Play({ home = false }: { home?: boolean }) {
                     setPick(null);
                     reveal(false);
                   }}
+                  className={jar ? s.jarInvite : undefined}
                   data-picked={!!result && pick === i}
                 >
-                  <Icon color={colours[i]} strokeWidth={1.5} aria-hidden />
+                  {jar ? (
+                    <span className={s.miniJar} aria-hidden>
+                      <Image
+                        src="/wish-jar.svg"
+                        width={84}
+                        height={85}
+                        alt=""
+                      />
+                      <Envelope />
+                      <Envelope />
+                    </span>
+                  ) : (
+                    <Icon color={colours[i]} strokeWidth={1.5} aria-hidden />
+                  )}
                   <div>
                     <Title>{label}</Title>
                     <p>
@@ -93,8 +110,8 @@ export function Play({ home = false }: { home?: boolean }) {
                         [
                           "Pick five pictures. Find your era.",
                           "Choose the moon, sun or star to draw a fortune.",
-                          "How well do your friends remember 2026?",
-                          "Write a wish you can come back to.",
+                          "Who in the group chat knows you best?",
+                          "Collect little notes from your favourite people.",
                         ][i]
                       }
                     </p>

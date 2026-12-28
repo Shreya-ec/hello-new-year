@@ -5,7 +5,37 @@ export const audiences = [
   "Partner",
   "Colleagues",
   "Everyone",
+  "Parents & Elders",
 ];
+export const elders = audiences.indexOf("Parents & Elders");
+
+// Keep each Hindi wish paired with the same sentiment in English.
+export const hindiWishes = [
+  [
+    "शुभकामनाएँ",
+    "ईश्वर आपको उत्तम स्वास्थ्य और दीर्घायु का आशीर्वाद दें। आपके घर में सदा सुख, शांति और समृद्धि बनी रहे।",
+  ],
+  [
+    "माँ-पापा",
+    "आपने बरसों हमारे सपने सँवारे। माँ-पापा, इस साल अपने मन की कीजिए। हम हर कदम पर आपके साथ हैं।",
+  ],
+  [
+    "आशीर्वाद",
+    "नए साल की शुरुआत आपके चरण स्पर्श से हो, यही मेरी कामना है। आपका स्नेह और आशीर्वाद सदा बना रहे।",
+  ],
+  [
+    "बचपन की यादें",
+    "बचपन में आपसे सुनी कहानियाँ आज भी याद हैं। इस साल आपके पास बैठकर आपके बचपन की कहानियाँ भी सुननी हैं।",
+  ],
+  [
+    "सेहत और सुकून",
+    "हर सुबह मन में उमंग हो, हर शाम अपनों का साथ हो। आप स्वस्थ रहें और यूँ ही मुस्कुराते रहें।",
+  ],
+  [
+    "दूर से प्रणाम",
+    "आज भले ही हम दूर हैं, पर नए साल की पहली याद आपकी ही आई। दूर से ही मेरा प्यार और प्रणाम स्वीकार कीजिए।",
+  ],
+] as const;
 export const wishes = [
   [
     [
@@ -135,6 +165,32 @@ export const wishes = [
     [
       "Soft launch",
       "I hope 2027 gives you mornings you don’t rush through, a place that knows your order and someone who saves you the seat by the window.",
+    ],
+  ],
+  [
+    [
+      "Blessings",
+      "May God bless you with good health and a long life. May peace, joy and prosperity always fill your home.",
+    ],
+    [
+      "Mum & Dad",
+      "You spent years making our dreams come true. Mum and Dad, this year it’s your turn. We’re right beside you.",
+    ],
+    [
+      "With respect",
+      "As the year begins, I bow to touch your feet and ask for your blessings. Your love has guided me every step of the way.",
+    ],
+    [
+      "Grandparents",
+      "I still remember the stories you told me as a child. This year, I want to sit beside you and hear the stories of your own childhood.",
+    ],
+    [
+      "Good health",
+      "May you wake up with a spring in your step and end each day surrounded by those you love. Wishing you good health and a happy heart.",
+    ],
+    [
+      "From afar",
+      "You were the first person I thought of as the year turned. Until I can visit, I’m sending you my love and a warm pranam from afar.",
     ],
   ],
 ] as const;

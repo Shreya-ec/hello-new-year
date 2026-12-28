@@ -1,4 +1,6 @@
 "use client";
+import { ActivityMenu } from "@/components/ActivityMenu";
+import { scrollScene } from "@/lib/parallax";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Bookmark } from "lucide-react";
@@ -28,13 +30,13 @@ export function RewindCover({
   return (
     <div className={s.desk + " " + s.albumDesk}>
       <div className={s.cover}>
-        <div className={s.art} aria-hidden="true">
-          <div className={s.album}>
+        <div {...scrollScene} className={s.art} aria-hidden="true">
+          <div className={s.album} data-depth="near">
             <span>JAN — DEC</span>
-            <div className={s.backPrint}>
+            <div className={s.backPrint} data-depth="far">
               <img loading="lazy" src={picture ? holi : muse(144)} alt="" />
             </div>
-            <figure>
+            <figure data-depth="paper">
               <img
                 loading="lazy"
                 src={picture || holi}
@@ -56,21 +58,12 @@ export function RewindCover({
             Rewind <em>2026</em>
           </Heading>
           {home ? (
-            <p>
-              Find the photo you sent to everyone this year. What was happening
-              just outside the frame? Start your scrapbook there.
-            </p>
+            <p>Which moment would you live twice?</p>
           ) : (
-            <>
-              <p>
-                What’s the story behind a photo you kept sending to people this
-                year?
-              </p>
-              <p>
-                Start with a picture or a few words. Skip any page and come back
-                to it later.
-              </p>
-            </>
+            <p>
+              Which moment would you live twice? Start with a photo or a few
+              words. Skip any page.
+            </p>
           )}
           <div className="actions">
             <Link className="btn" prefetch={false} href={book}>
@@ -93,25 +86,26 @@ export function RewindCover({
           )}
         </div>
       </div>
-      <div className={s.keepsakes}>
-        <span className={s.kicker}>Elsewhere in the album</span>
-        {[
-          activities.museum,
-          activities.thanks,
-          activities.leave,
-          ...(hasJournal ? [activities.journal] : []),
-        ].map((a) => (
-          <Link
-            id={a === activities.leave ? "leave-behind" : undefined}
-            prefetch={false}
-            href={a.href}
-            key={a.href}
-          >
-            {a.label}
-            <ArrowRight size={17} aria-hidden />
-          </Link>
-        ))}
-      </div>
+      <ActivityMenu area="reflectMenu" label="More ways to reflect">
+        <div className={s.keepsakes}>
+          <span className={s.kicker}>Elsewhere in the album</span>
+          {[
+            activities.museum,
+            activities.leave,
+            ...(hasJournal ? [activities.journal] : []),
+          ].map((a) => (
+            <Link
+              id={a === activities.leave ? "leave-behind" : undefined}
+              prefetch={false}
+              href={a.href}
+              key={a.href}
+            >
+              {a.label}
+              <ArrowRight size={17} aria-hidden />
+            </Link>
+          ))}
+        </div>
+      </ActivityMenu>
     </div>
   );
 }

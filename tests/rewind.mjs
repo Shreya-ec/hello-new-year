@@ -1,3 +1,4 @@
+import { expectSharePreview } from "./share-preview.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import sharp from "sharp";
@@ -28,7 +29,7 @@ page.on("request", (r) => {
 const button = (name) => page.getByRole("button", { name, exact: true });
 const click = (name) => button(name).click();
 const link = (name) => page.getByRole("link", { name, exact: true }).click();
-const text = page.locator("textarea");
+const text = page.locator("textarea:visible");
 const canvas = page.locator("canvas");
 async function projects(items = {}) {
   return page.evaluate(
@@ -142,11 +143,7 @@ try {
   await page.evaluate(() =>
     Object.defineProperty(navigator, "canShare", { value: () => false }),
   );
-  const [file] = await Promise.all([
-    page.waitForEvent("download"),
-    click("Share"),
-  ]);
-  assert.equal(file.suggestedFilename(), "Rewind-2026-1.png");
+  await expectSharePreview(page, button("Share"), size);
   console.log(
     "PASS empty book, save & resume, private release, PNG sharing and fallback",
   );
