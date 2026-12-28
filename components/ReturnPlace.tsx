@@ -15,9 +15,7 @@ export const CanReturn = createContext(false);
 export const CurrentGame = createContext<RefObject<Game | null> | null>(null);
 type Selections = {
   peel: number;
-  reflectMenu: boolean;
-  createMenu: boolean;
-  wish: number;
+  jarSample: number;
   country: number;
   before: number;
   template: number;

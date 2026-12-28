@@ -177,10 +177,22 @@ try {
   for (const [k, v] of Object.entries(old)) assert.deepEqual(all[k], v);
   assert(!JSON.stringify(all.rewind).includes("Old private text"));
   await click("Edit memories");
+  assert.equal(await page.locator('a[href*="memory-museum"]').count(), 0);
+  // Albums saved before photo creation moved to Vision Board remain editable.
+  const museum = await Promise.all(
+    ["public/muse3.webp", "public/muse7.webp"].map(async (file) => ({
+      src:
+        "data:image/jpeg;base64," +
+        (await sharp(file).resize(128).jpeg().toBuffer()).toString("base64"),
+      caption: "",
+      date: "",
+    })),
+  );
+  await projects({ museum });
+  await click("Privacy & saved work");
   await link("Memory Scrapbook");
-  await page
-    .locator("input[type=file]")
-    .setInputFiles(["public/muse3.webp", "public/muse7.webp"]);
+  await page.waitForURL(base + "memory-museum/");
+  assert.equal(await page.locator("input[type=file]").count(), 0);
   await page.locator("input[type=text]").first().fill("Italy");
   await page.locator("input[type=date]").first().fill("2026-06-01");
   await button("Later").first().click();
@@ -223,7 +235,7 @@ try {
   assert.match(await canvas.getAttribute("aria-label"), /Old caption/);
   assert.doesNotMatch(await canvas.getAttribute("aria-label"), /hidden/);
   await page.getByText(/missing photo/).waitFor();
-  await link("Open Memory Scrapbook");
+  await link("Open saved scrapbook");
   await page
     .getByText(/Photo unavailable/)
     .first()

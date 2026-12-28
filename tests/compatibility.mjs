@@ -76,7 +76,7 @@ for (const name of (process.env.ENGINES || "chrome,webkit,firefox").split(
             () => document.documentElement.scrollWidth <= innerWidth,
           ),
         );
-        if (mobile) await go("explore/");
+        await go("explore/");
         await p.locator(".stamp img").first().scrollIntoViewIfNeeded();
         await p.waitForFunction(() =>
           Array.from(document.querySelectorAll(".stamp img")).every(

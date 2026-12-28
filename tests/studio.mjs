@@ -68,7 +68,7 @@ try {
   await p.getByText("Soft Life", { exact: true }).waitFor();
   await tap("Next template");
   await p.getByText("Growth", { exact: true }).waitFor();
-  await p.getByText("Use this template").tap();
+  await p.getByText("Start creating").tap();
   await board.waitFor();
   await loaded();
   assert.equal(await read("vision"), undefined);
@@ -205,7 +205,7 @@ try {
   assert.deepEqual([...pixel], [170, 187, 204]);
   await p.goto(base + "create/");
   await tap("Previous template");
-  await p.getByText("Use this template").tap();
+  await p.getByText("Start creating").tap();
   await button("Continue my board").waitFor();
   p.once("dialog", (d) => d.dismiss());
   await tap("Start with Adventure");

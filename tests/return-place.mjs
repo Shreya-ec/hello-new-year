@@ -29,10 +29,9 @@ try {
     });
     await p.goto(base);
     await button("Turn the page to the midnight sky").press("Enter");
-    await link("Explore the experience").click();
-    await button("More fun").click();
-    const before = await center(link("Start a party game"));
-    await link("Start a party game").click();
+    await link("Let’s begin").click();
+    const before = await center(link("Party Games"));
+    await link("Party Games").click();
     await button("Would you rather").waitFor();
     await back.waitFor();
     assert(
@@ -44,7 +43,7 @@ try {
     await p.waitForURL(base + "*");
     await p.waitForTimeout(500);
     assert.equal(await position(), before);
-    assert.equal(await button("More fun").getAttribute("aria-pressed"), "true");
+    assert(await link("Party Games").isVisible());
     assert.equal(
       await p.locator("[data-progress]").getAttribute("data-progress"),
       "100",
@@ -53,7 +52,7 @@ try {
     await button("Japan").click();
     const y = await center(link("Vision Board Studio"));
     await link("Vision Board Studio").click();
-    await link("Open the studio").waitFor();
+    await link("Start creating").waitFor();
     await back.click();
     await p.getByRole("heading", { name: "108 Chimes" }).waitFor();
     await p.waitForTimeout(520);
@@ -86,15 +85,12 @@ try {
       .locator("#main-nav")
       .getByText("Celebrate", { exact: true })
       .click();
-    await button(width < 500 ? "Next destination" : "Japan").waitFor();
+    await button("Next destination").waitFor();
     await back.click();
     await first.waitFor();
     assert.equal(await first.innerText(), choice);
     await p.close();
-    console.log(
-      "PASS return to selected wish, country, scroll and wheel",
-      width,
-    );
+    console.log("PASS return to game, country, scroll and wheel", width);
   }
 } finally {
   await browser.close();

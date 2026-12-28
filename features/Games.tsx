@@ -370,7 +370,7 @@ export function Games() {
           <h2>
             Pass the <em>phone.</em>
           </h2>
-          <p>Two or more friends. One phone. Pick your opening question.</p>
+          <p>Two or more friends? Start with the 2026 memory quiz.</p>
           <div className={s.lineup}>
             {games.map((name, i) => {
               const Mark = marks[i];

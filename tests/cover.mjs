@@ -26,7 +26,7 @@ try {
       for (const selector of [".journey", "footer", "header"])
         assert.equal(await page.locator(selector).isVisible(), false, selector);
       assert.equal(
-        await page.getByRole("button", { name: "More fun" }).count(),
+        await page.getByRole("link", { name: "Open Wish Jar" }).count(),
         0,
       );
     };

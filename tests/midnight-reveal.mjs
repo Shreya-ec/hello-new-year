@@ -80,6 +80,9 @@ try {
         .locator(".digits div")
         .evaluateAll((els) => els.map((el) => el.firstChild.textContent));
     assert.deepEqual(await units(), ["12", "00", "00", "00"]);
+    const primaryAction = () =>
+      page.locator("button.btn:not(.alt)").first().innerText();
+    assert.equal(await primaryAction(), "Make a wish");
     await shot("before");
     await jump("2026-12-31T10:14:59.860Z");
     await page.locator("[data-final=true]").waitFor();
@@ -106,6 +109,7 @@ try {
     await jump("2027-01-01T08:00:01Z");
     await page.getByText("Happy New Year!").waitFor();
     await page.waitForTimeout(900);
+    assert.equal(await primaryAction(), "Celebration card");
     await shot("after");
     if (width === 320)
       assert.equal(await page.locator(".celebrate").count(), 0);

@@ -444,80 +444,6 @@ dialog p[role="alert"] {
     transform: rotate(360deg);
   }
 }
-.emptyAlbum {
-  display: flex;
-  gap: clamp(24px, 5vw, 70px);
-  align-items: center;
-  max-width: 700px;
-  margin: 0 auto var(--space-5);
-}
-.actions:has(.emptyAlbum) {
-  flex-direction: column;
-}
-.emptyAlbum h2 {
-  font-size: clamp(2rem, 3.2vw, 3.1rem);
-  margin-bottom: var(--space-3);
-}
-.emptyAlbum p {
-  max-width: 36ch;
-  color: var(--muted);
-  text-wrap: pretty;
-}
-.samplePrints {
-  position: relative;
-  flex: none;
-  width: clamp(200px, 24vw, 275px);
-  aspect-ratio: 1.35;
-  margin: var(--space-5) 0;
-}
-.samplePrints img {
-  position: absolute;
-  width: 66%;
-  padding: 7px 7px 22px;
-  background: var(--ivory);
-  box-shadow: 0 10px 23px #43263c21;
-  transform: rotate(-10deg);
-}
-.samplePrints img:last-child {
-  right: 0;
-  bottom: 0;
-  transform: rotate(8deg);
-}
-.choosePhotos {
-  position: relative;
-  cursor: pointer;
-  overflow: hidden;
-}
-.choosePhotos:focus-within {
-  outline: 3px solid var(--focus);
-  outline-offset: 4px;
-}
-.choosePhotos input[type="file"] {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  height: 100%;
-  opacity: 0;
-}
-@media (max-width: 640px) {
-  .emptyAlbum {
-    flex-direction: column;
-    text-align: center;
-    gap: var(--space-3);
-    margin-bottom: var(--space-3);
-  }
-  .emptyAlbum p {
-    margin: auto;
-    text-wrap: balance;
-  }
-  .emptyAlbum h2 {
-    font-size: 1.8rem;
-  }
-  .samplePrints {
-    width: min(56vw, 205px);
-    margin-block: var(--space-3);
-  }
-}
 @media (max-height: 800px) and (min-width: 961px) {
   .sheet:not(.greetingSheet) {
     padding-top: var(--space-5);
@@ -688,38 +614,6 @@ footer .collectionLink:hover {
   }
 }
 
-/* Only the phone journey folds secondary choices. Collection pages keep
-   their full set of links, even when opened directly. */
-.activityToggle {
-  display: none;
-}
-.activityLinks {
-  display: contents;
-}
-@media (max-width: 740px) {
-  .journey .activityToggle {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin: 0 auto;
-    padding-inline: 12px;
-    font-weight: 550;
-    font-size: 0.95rem;
-  }
-  .journey .activityLinks {
-    display: block;
-    scroll-margin-bottom: 16px;
-  }
-  .journey .activityToggle[aria-expanded="false"] + .activityLinks {
-    display: none;
-  }
-  .activityToggle[aria-expanded="true"] svg {
-    transform: rotate(180deg);
-  }
-}
-
 @media (min-width: 741px) and (min-height: 501px),
   (min-width: 741px) and (pointer: fine) {
   .shell main .phoneSuggestion,
@@ -729,7 +623,6 @@ footer .collectionLink:hover {
 }
 @media (max-width: 740px), (pointer: coarse) and (max-height: 500px) {
   .shell main .desktopResource,
-  #dream .studioExtras,
   #wishing .forYou .desktopResource {
     display: none;
   }

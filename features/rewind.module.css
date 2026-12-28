@@ -8,7 +8,6 @@
   background: var(--album-paper);
 }
 .cover,
-.keepsakes,
 .toolbar,
 .spread {
   max-width: var(--wide);
@@ -135,14 +134,14 @@
   text-transform: uppercase;
   letter-spacing: var(--tracking);
 }
-.invite p:not(.kicker) {
+.invite > p:not(.kicker) {
   max-width: 25em;
   margin: 14px 0;
   font-size: clamp(1rem, 1.35vw, 1.18rem);
   line-height: 1.55;
   text-wrap: pretty;
 }
-.invite > div {
+.invite > :global(.actions) {
   margin: 28px 0 14px;
 }
 .invite small,
@@ -160,23 +159,6 @@
 .hint {
   color: #694f60;
 }
-.keepsakes {
-  border-block: 1px solid #ae929065;
-  padding: 24px 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.keepsakes a {
-  font: 600 clamp(1.4rem, 2vw, 1.78rem)/1.3 var(--serif);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: var(--tap);
-}
-.keepsakes a:hover,
 .toolbar > a:hover,
 .toolbar button:hover,
 .extras > *:hover,
@@ -506,9 +488,6 @@
   .leaf {
     min-height: 0;
   }
-  .keepsakes .kicker {
-    width: 100%;
-  }
 }
 @media (max-width: 650px) {
   .desk {
@@ -535,19 +514,14 @@
     display: inline;
     padding: 0;
   }
-  .invite p:not(.kicker) {
+  .invite > p:not(.kicker) {
     max-width: 24em;
     margin: 10px auto;
     text-wrap: balance;
   }
-  .invite > div {
+  .invite > :global(.actions) {
     justify-content: center;
     margin: 18px 0 10px;
-  }
-  .keepsakes {
-    display: grid;
-    gap: 6px;
-    padding: 18px 5px;
   }
   .toolbar {
     grid-template-columns: 1fr auto;
@@ -682,9 +656,6 @@
   text-wrap: balance;
 }
 
-:global(#stories) .cover {
-  min-height: 0;
-}
 @media (max-width: 650px) {
   .albumDesk {
     padding-bottom: 24px;
@@ -692,44 +663,7 @@
   .albumDesk .cover {
     min-height: 0;
   }
-  .albumDesk .keepsakes {
-    grid-template-columns: 1fr;
-    padding-block: 12px;
-    gap: 0;
-    border-bottom: 0;
-  }
-  .albumDesk .keepsakes a {
-    justify-content: space-between;
-  }
-  :global(#stories) .art {
-    padding-block: 22px 36px;
-  }
-  :global(#stories) .cover {
-    padding-bottom: 12px;
-  }
-  :global(#stories) .keepsakes {
-    grid-template-columns: 1fr;
-    gap: 0;
-    padding-block: 12px;
-    border: 0;
-  }
-  :global(#stories) .keepsakes .kicker {
-    display: none;
-  }
-  :global(#stories) .keepsakes a {
-    justify-content: space-between;
-  }
 }
-@media (max-width: 740px) {
-  :global(#stories) .invite .kicker {
-    display: none;
-  }
-  :global(#stories) .keepsakes {
-    max-width: 410px;
-    margin-inline: auto;
-  }
-}
-
 .gratitude {
   margin-top: 20px;
   text-align: left;
@@ -745,4 +679,254 @@
 .gratitude p {
   line-height: 1.5;
   font-size: 0.94rem;
+}
+
+/* The scrapbook and the loose page share a baseline on the reading desk. */
+.choices {
+  margin: auto;
+  width: min(92%, 1100px);
+  text-align: center;
+  padding-block: clamp(22px, 4svh, 52px);
+}
+.pair {
+  --art-height: clamp(210px, 42svh, 440px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 5%;
+  margin-top: clamp(16px, 3svh, 38px);
+}
+.pair .art,
+.paperArt {
+  width: 100%;
+  height: var(--art-height);
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.pair .album {
+  width: min(58%, calc(var(--art-height) * 0.63));
+  margin-right: 5%;
+}
+.pair h2 {
+  font: 550 clamp(2.55rem, min(5.1vw, 8.25svh), 5rem)/1.05 var(--serif);
+  letter-spacing: -0.045em;
+  margin: clamp(18px, 3svh, 32px) auto 10px;
+}
+.pair h2 em {
+  color: #87526a;
+  font: 400 1em/1 var(--script);
+  letter-spacing: 0;
+}
+.pair p {
+  font-size: clamp(1rem, 1.3vw, 1.18rem);
+  text-wrap: balance;
+}
+.pair a {
+  margin-top: clamp(18px, 3svh, 32px);
+  min-width: 190px;
+}
+.releasePage a {
+  border-color: #83435d;
+  color: #6e334e;
+}
+.releasePage a:hover:not(:disabled) {
+  background: #f1d4d8;
+}
+.releasePage a svg {
+  color: currentColor;
+}
+.paperArt {
+  filter: drop-shadow(0 13px 14px #562d4424);
+}
+.fragment {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: min(91%, calc(var(--art-height) * 1.12));
+  height: 76%;
+  rotate: 5deg;
+  font: 400 clamp(1.7rem, min(3.35vw, 5.6svh), 3.4rem)/1.28 var(--script);
+  color: #654353;
+}
+.fragment::before,
+.fragment::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.fragment::before {
+  z-index: -1;
+  inset: 0;
+  background:
+    var(--grain),
+    repeating-linear-gradient(
+        transparent 0 calc(1.28em - 1px),
+        #8f919c47 calc(1.28em - 1px) 1.28em
+      )
+      center 54% / 100% 1.28em,
+    #fffaf0;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 97%,
+    94% 98%,
+    91% 96%,
+    88% 98%,
+    80% 97%,
+    78% 99%,
+    69% 97%,
+    63% 98%,
+    58% 95%,
+    54% 98%,
+    48% 96%,
+    39% 99%,
+    35% 97%,
+    29% 98%,
+    24% 96%,
+    20% 97%,
+    16% 95%,
+    13% 98%,
+    7% 96%,
+    3% 99%,
+    0 98%
+  );
+}
+.fragment::after {
+  top: -5%;
+  width: 33%;
+  height: 12%;
+  rotate: -9deg;
+  background: #dfbd88a6;
+}
+.fragment span {
+  position: relative;
+}
+.fragment span::after {
+  content: "";
+  position: absolute;
+  inset: 48% -6% auto;
+  height: 2px;
+  background: #973952;
+  border-radius: 50%;
+  rotate: -4deg;
+}
+.fragment span:nth-child(2)::after {
+  rotate: 2deg;
+}
+@media (max-width: 740px) and (min-height: 501px), (max-width: 519px) {
+  .choices {
+    width: min(91%, 460px);
+    padding-block: clamp(10px, 2svh, 22px);
+  }
+  .pair {
+    --art-height: min(30svh, 282px, max(25svh, 100svh - 570px));
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 6px;
+    row-gap: clamp(28px, 5.5svh, 56px);
+  }
+  .pair h2 {
+    font-size: clamp(2.6rem, 12vw, 3.7rem);
+    margin: 10px auto 6px;
+  }
+  .pair p {
+    font-size: 1rem;
+  }
+  .pair a {
+    min-width: min(100%, 228px);
+    margin-top: 15px;
+  }
+  .releasePage {
+    position: relative;
+    isolation: isolate;
+    padding: clamp(18px, 3.5svh, 34px) 10px clamp(24px, 4svh, 38px);
+  }
+  .releasePage h2 {
+    margin-top: 6px;
+    font-size: clamp(2.2rem, 10.4vw, 3.2rem);
+  }
+  .paperArt {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 8px #562d441a);
+  }
+  .fragment {
+    height: 100%;
+    width: 100%;
+    rotate: -2deg;
+    font-size: 1.6rem;
+  }
+  .fragment span {
+    display: none;
+  }
+  .fragment::before {
+    background: var(--grain), #fffaf0;
+  }
+  .fragment::after {
+    rotate: 6deg;
+    width: 26%;
+  }
+}
+@media (max-width: 740px) and (min-height: 501px) and (max-height: 765px),
+  (max-width: 519px) and (max-height: 500px) {
+  .pair {
+    --art-height: 25svh;
+    row-gap: 24px;
+  }
+  .pair h2 {
+    font-size: 2.23rem;
+    margin-block: 6px 3px;
+  }
+  .pair p {
+    font-size: 0.94rem;
+  }
+  .pair a {
+    margin-top: 10px;
+    min-height: 44px;
+    padding-block: 8px;
+  }
+  .releasePage {
+    padding-block: 13px 23px;
+  }
+}
+
+@media (max-width: 740px) and (min-height: 636px) {
+  .releasePage {
+    padding-top: 56px;
+  }
+  .fragment span:first-child {
+    display: block;
+    position: absolute;
+    top: 16px;
+    font-size: 1.65rem;
+  }
+}
+
+@media (min-width: 520px) and (max-height: 500px) {
+  .choices {
+    padding-block: 8px;
+  }
+  .pair {
+    --art-height: clamp(92px, 100svh - 228px, 238px);
+    margin-top: 4px;
+    column-gap: 3%;
+  }
+  .pair h2 {
+    font-size: clamp(1.85rem, 4.2vw, 2.6rem);
+    margin-block: 8px 3px;
+  }
+  .pair p {
+    font-size: 0.94rem;
+  }
+  .pair a {
+    margin-top: 9px;
+  }
+  .fragment {
+    width: min(87%, 63svh);
+    height: 82%;
+    font-size: min(3.6vw, 6.5svh);
+  }
 }

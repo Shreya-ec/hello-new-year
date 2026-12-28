@@ -93,7 +93,7 @@ export function MidnightStage({
   close,
   children,
 }: {
-  actions?: ReactNode;
+  actions?: (done: boolean) => ReactNode;
   home?: boolean;
   panel?: Panel | null;
   close?: () => void;
@@ -146,47 +146,56 @@ export function MidnightStage({
       <Sky done={done} motion={motion} />
       <div className={s.composition}>
         <div className={s.center}>
-          <div className={s.location}>
-            <Globe2 size={17} aria-hidden />
-            <select
-              aria-label="Countdown city"
-              disabled={!ready}
-              value={place?.city ?? ""}
-              onChange={(e) => saveCity(e.target.value)}
-            >
-              <option value="">My timezone</option>
-              {places.map((p) => (
-                <option key={p.city} value={p.city}>
-                  {p.city}
-                </option>
-              ))}
-            </select>
-            <ChevronDown aria-hidden size={16} />
-          </div>
-          <p className={s.local}>
-            {live ? formatter.format(clock.now) : "Local time"}
-          </p>
+          {!home && (
+            <>
+              <div className={s.location}>
+                <Globe2 size={17} aria-hidden />
+                <select
+                  aria-label="Countdown city"
+                  disabled={!ready}
+                  value={place?.city ?? ""}
+                  onChange={(e) => saveCity(e.target.value)}
+                >
+                  <option value="">My timezone</option>
+                  {places.map((p) => (
+                    <option key={p.city} value={p.city}>
+                      {p.city}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown aria-hidden size={16} />
+              </div>
+              <p className={s.local}>
+                {live ? formatter.format(clock.now) : "Local time"}
+              </p>
+            </>
+          )}
           <div
             className={s.moment}
             data-final={live && clock.finalSeconds}
             data-done={done}
           >
-            <div className={s.eyeline}>
-              <i aria-hidden />
-              {done ? "A thousand possibilities" : "Countdown to 2027"}
-              <i aria-hidden />
-            </div>
-            <Heading key={done ? "hello" : "until"}>
+            {!home && (
+              <div className={s.eyeline}>
+                <i aria-hidden />
+                {done ? "A thousand possibilities" : "Countdown to 2027"}
+                <i aria-hidden />
+              </div>
+            )}
+            <Heading
+              key={done ? "hello" : "until"}
+              aria-live={home ? "polite" : undefined}
+            >
               {done ? (
                 "Hello, 2027"
               ) : (
                 <>
-                  Until midnight
+                  {home ? "Meet me at midnight." : "Until midnight"}
                   <span className="sr-only"> – New Year countdown to 2027</span>
                 </>
               )}
             </Heading>
-            {live ? (
+            {home && done ? null : live ? (
               <Clock clock={clock} />
             ) : (
               <div className={s.wait} aria-label="Loading countdown" />
@@ -197,20 +206,19 @@ export function MidnightStage({
                 : clock.finalSeconds
                   ? "Take a breath. Make a wish."
                   : home
-                    ? "Make a wish or send a card at midnight."
+                    ? "Wherever you are, let’s welcome the new year together."
                     : "One last wish before the year turns."}
             </p>
           </div>
-          <div className={s.actions}>{actions}</div>
-          {home && (
-            <Link
-              prefetch={false}
-              href="/midnight"
-              className="under fullMidnight"
-            >
-              Enter Midnight <ArrowRight size={16} aria-hidden />
-            </Link>
-          )}
+          <div className={s.actions}>
+            {home ? (
+              <Link prefetch={false} href="/midnight" className="btn">
+                Celebrate with me <ArrowRight size={16} aria-hidden />
+              </Link>
+            ) : (
+              actions?.(done)
+            )}
+          </div>
         </div>
         {children?.(place?.city)}
       </div>

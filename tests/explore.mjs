@@ -27,7 +27,7 @@ try {
         .getByRole("group", { name: "Celebration styles" })
         .getByRole("button")
         .count(),
-      6,
+      7,
     );
     for (const [label, title] of [
       ["Solo & peaceful", "A table for one"],
@@ -48,7 +48,7 @@ try {
     await heading("A long-distance listening party");
     await click("Together in person? Try the awards show");
     await heading("The tiny awards show");
-    await click("Year-End Activities");
+    await click("Year-end rituals");
     const check = page.getByRole("checkbox", { name: "I did this" });
     await check.waitFor();
     const prompt = page.locator("main h2");
@@ -81,9 +81,12 @@ try {
     await page.waitForURL("**/#dream");
     const studio = page
       .locator("#dream")
-      .getByRole("link", { name: "Open the studio" });
+      .getByRole("link", { name: "Start creating" });
     await studio.waitFor();
-    assert.equal(await studio.getAttribute("href"), "/create/vision-board/");
+    assert.equal(
+      await studio.getAttribute("href"),
+      "/create/vision-board/#template-0",
+    );
     await page.close();
     console.log(
       "PASS",

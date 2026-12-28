@@ -11,25 +11,36 @@ import { PlayPrint } from "./PlayPrint";
 import s from "./play.module.css";
 export { Games } from "./Games";
 
-const fortunes = [
-  "A tiny detour will introduce you to a new favourite place.",
-  "The message you almost don’t send will start a lovely conversation.",
-  "A skill you learn for fun will come in handy at exactly the right moment.",
-  "You will hear a song that feels like someone wrote it about your life.",
-  "An ordinary Tuesday will give you a story you tell for years.",
-  "A recipe scribbled on scrap paper will become a new tradition.",
-  "Someone will remember a small kindness you thought went unnoticed.",
-  "A long-standing inside joke will turn into an actual travel plan.",
-];
+const fortunes = {
+  Moon: [
+    "A voice note you almost delete will turn into a two-hour call.",
+    "A rainy Friday will bring your old group chat back to life.",
+    "An old friend will remember the tiny detail you thought everyone forgot.",
+    "Somebody will send you a song that feels like coming home.",
+  ],
+  Sun: [
+    "A hobby you picked up for fun will earn you your first paying customer.",
+    "Your loudest cheer will come from someone you helped get started.",
+    "Someone will ask for your autograph on a book you wrote.",
+    "The idea hiding in your notes app will finally get a launch date.",
+  ],
+  Star: [
+    "That trip in the group chat will finally have a booking number.",
+    "A wrong turn will lead you to a place you’ll bring everyone back to.",
+    "A last-minute train ticket will give you a new favourite city.",
+    "You’ll go to a concert alone and leave with plans for the next one.",
+  ],
+};
+
 export function Fortune() {
-  const [last, setLast] = useState(-1);
+  const [last, setLast] = useState("");
   const [sign, choose] = useState(-1);
   const [revealed, reveal] = useState(false);
   useEffect(() => {
     if (sign < 0) return;
     const timer = setTimeout(
       () => reveal(true),
-      matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 210,
+      matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 460,
     );
     return () => clearTimeout(timer);
   }, [sign]);
@@ -40,7 +51,11 @@ export function Fortune() {
           <h2>
             Which one <em>calls to you?</em>
           </h2>
-          <p>Pick a card for your 2027 fortune.</p>
+          <p aria-live="polite">
+            {sign < 0
+              ? "Moon for friendship, Sun for ambition, Star for adventure."
+              : "Turning over the " + signs[sign] + "…"}
+          </p>
           <div className={s.fan}>
             {signs.map((name, i) => (
               <button
@@ -48,9 +63,9 @@ export function Fortune() {
                 disabled={sign >= 0}
                 data-lift={sign === i}
                 onClick={() => {
-                  const options = fortunes
-                    .map((_, j) => j)
-                    .filter((j) => j !== last);
+                  const options = fortunes[name].filter(
+                    (message) => message !== last,
+                  );
                   setLast(options[Math.floor(Math.random() * options.length)]);
                   choose(i);
                 }}
@@ -65,7 +80,7 @@ export function Fortune() {
       ) : (
         <Result>
           <div className={s.reading}>
-            <PlayPrint id={sign} message={fortunes[last]} />
+            <PlayPrint id={sign} message={last} />
             <button
               className={s.textButton}
               onClick={() => {

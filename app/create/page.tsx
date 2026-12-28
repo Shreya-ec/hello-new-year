@@ -1,4 +1,4 @@
-import { Create } from "@/features/CreateStudio";
+import { StudioPreview } from "@/features/StudioPreview";
 import { pageSeo } from "@/lib/seo";
 
 const seo = pageSeo(
@@ -11,7 +11,7 @@ export const metadata = seo.metadata;
 export default function Page() {
   return (
     <>
-      <Create />
+      <StudioPreview />
       {seo.schema}
     </>
   );

@@ -10,7 +10,6 @@ export const primary = [
 export const exploreTabs = [
   { label: "World Traditions", href: "/explore/#traditions" },
   { label: "Celebration Ideas", href: "/explore/#ideas" },
-  { label: "Year-End Activities", href: "/explore/#before" },
 ] as const;
 
 // Keep the existing project keys independent of their customer-facing names.
@@ -18,13 +17,13 @@ export const activities = {
   wrapped: {
     label: "Rewind 2026",
     href: "/reflect/2026-wrapped",
-    detail: "Revisit your year in six chapters and make a personal scrapbook.",
+    detail: "Revisit your year in six chapters and save a personal recap.",
   },
   journal: { label: "Year-end journal", href: "/reflect/year-end" },
   museum: {
     label: "Memory Scrapbook",
     href: "/reflect/memory-museum",
-    detail: "Turn favourite photographs into a dated collage.",
+    detail: "Reopen an existing photo album.",
   },
   thanks: {
     label: "Rewind 2026 · Gratitude",
@@ -74,7 +73,7 @@ export const activities = {
   fortune: {
     label: "Fortune Cards",
     href: "/play/fortune",
-    detail: "Draw a message from the stars.",
+    detail: "Pick the Moon, Sun or Star to flip your card.",
   },
   games: {
     label: "Party Games",
@@ -89,7 +88,7 @@ export const activities = {
 } as const;
 
 export const hubs = {
-  reflect: [activities.wrapped, activities.museum, activities.leave],
+  reflect: [activities.wrapped, activities.leave],
   create: [
     activities.vision,
     activities.bucket,
@@ -124,5 +123,5 @@ export const shelf: Record<string, { label: string; href: string }> = {
   greeting: activities.greeting,
   reset: activities.reset,
   wishes: { label: "My wishes", href: "/saved/wishes/" },
-  before: exploreTabs[2],
+  before: { label: "Year-end rituals", href: "/explore/#ideas-rituals" },
 };

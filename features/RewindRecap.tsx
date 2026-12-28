@@ -315,8 +315,8 @@ export default function Recap({
       {empty ? (
         <>
           <p>
-            There’s room for a first memory. Pick a picture, write a line or add
-            a photo to make this page yours.
+            There’s room for a first memory. Pick a picture or write a line to
+            make this page yours.
           </p>
           <button className="btn" onClick={edit}>
             Back to my pages
@@ -396,9 +396,11 @@ export default function Recap({
           )}
         </>
       )}
-      <Link className={s.hint} href={activities.museum.href}>
-        Open Memory Scrapbook
-      </Link>
+      {photos.length > 0 && (
+        <Link className={s.hint} href={activities.museum.href}>
+          Open saved scrapbook
+        </Link>
+      )}
     </div>
   );
 }

@@ -64,12 +64,12 @@ if (["all", "reflect"].includes(phase)) {
   );
   await click("Celebration Ideas");
   await click("Solo & peaceful");
-  await click("Year-End Activities");
+  await click("Year-end rituals");
   await el("input").check();
   await wait();
   await page.reload();
   await wait();
-  await click("Year-End Activities");
+  await click("Year-end rituals");
   assert(await el("input").isChecked());
   await go("reflect/2026-wrapped");
   await click("A trip");
@@ -107,18 +107,9 @@ if (["all", "reflect"].includes(phase)) {
   await click("See my recap");
   await download("Download journal PDF", "pdf");
   await go("reflect/memory-museum");
-  await el("input[type=file]").setInputFiles([
-    "public/muse2.webp",
-    "public/muse3.webp",
-  ]);
-  await el("input[type=text]").fill("One");
-  await click("Later");
-  assert.equal(
-    await page.locator("input[type=text]").nth(1).inputValue(),
-    "One",
-  );
-  await download("Download collage");
-  await click("Remove");
+  assert.equal(await page.locator("input[type=file]").count(), 0);
+  await page.getByRole("link", { name: "Open Vision Board Studio" }).click();
+  await button("Adventure").waitFor();
   await go("reflect/gratitude");
   await page.getByLabel("Save a thought").fill("Warm coffee");
   await click("Save a thought");

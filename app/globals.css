@@ -32,20 +32,15 @@
   --shadow: 0 12px 36px #40274610;
   --ease: 180ms ease-out;
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.036' filter='url(%23grain)'/%3E%3C/svg%3E");
-  /* Chapter papers are shared by the homepage and their standalone covers. */
-  --album-paper: var(--grain),
-    repeating-linear-gradient(0deg, #97494d09 0 1px, transparent 1px 5px),
-    repeating-linear-gradient(90deg, #fff9ef38 0 1px, transparent 1px 5px),
-    #f5dcd6;
-  --studio-paper: var(--grain),
-    radial-gradient(circle, #68529530 1px, transparent 1.3px) center / 22px 22px,
-    #e8e3f8;
-  --atlas-blue: #102e44;
-  --atlas-paper: url("/atlas-lines.svg") left min(-33vw, -195px) top -140px / max(56vw, 380px) auto no-repeat,
-    url("/atlas-lines.svg") right min(-30vw, -225px) bottom -180px / max(48vw, 360px) auto no-repeat,
-    var(--atlas-blue);
-  --theatre-paper: linear-gradient(90deg, transparent, #371b40cc 36% 64%, transparent),
-    url("/fan-print.svg") center top / 108px 108px, #371b40;
+  /* A common paper texture, with a slight change of ink at each chapter. */
+  --album-blush: #f6eae5;
+  --studio-lilac: #efedf5;
+  --atlas-blue: #181f37;
+  --theatre-plum: #291e38;
+  --album-paper: var(--grain), var(--album-blush);
+  --studio-paper: var(--grain), var(--studio-lilac);
+  --atlas-paper: var(--grain), var(--atlas-blue);
+  --theatre-paper: var(--grain), var(--theatre-plum);
   --serif: "Cormorant Garamond Variable", Georgia, serif;
   --script: "Pinyon Script", cursive;
   --sans: "DM Sans Variable", sans-serif;

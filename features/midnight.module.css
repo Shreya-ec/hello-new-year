@@ -257,21 +257,21 @@
   gap: 16px;
   flex-wrap: wrap;
 }
-.actions :is(button, a):first-child {
+.actions :is(button, a):not(:global(.alt)) {
   background: var(--champagne);
 }
-.actions :is(button, a):first-child:hover:not(:disabled) {
+.actions :is(button, a):not(:global(.alt)):hover:not(:disabled) {
   background: #fff0cd;
   color: var(--ink);
 }
-.actions :is(button, a):first-child:hover:not(:disabled) svg {
+.actions :is(button, a):not(:global(.alt)):hover:not(:disabled) svg {
   color: #604220;
 }
-.actions button:nth-child(2) {
+.actions button:global(.alt) {
   background: #211335c9;
   border-color: #ffedca9c;
 }
-.actions button:nth-child(2):hover:not(:disabled) {
+.actions button:global(.alt):hover:not(:disabled) {
   background: #37224f;
   color: white;
 }
@@ -538,11 +538,37 @@
 :global(#celebrate) .sky::before {
   mask-image: linear-gradient(transparent, black 36%);
 }
+:global(#celebrate) .stage {
+  min-height: calc(100svh - var(--chapter-offset));
+}
+:global(#celebrate) .center {
+  text-shadow: none;
+}
+:global(#celebrate) .moment {
+  margin: 0 auto clamp(26px, 5svh, 60px);
+}
+:global(#celebrate) .moment h2 {
+  font-size: min(8.8vw, 14svh, 140px);
+  margin: 0 auto clamp(32px, 7svh, 90px);
+}
+:global(#celebrate) .line {
+  max-width: 28ch;
+  margin-top: clamp(32px, 7svh, 90px);
+}
 @media (max-width: 740px) {
-  :global(#celebrate) .stage:not([data-panel]) .actions {
-    display: none;
+  :global(#celebrate) .moment h2 {
+    font-size: min(11.7vw, 11svh);
+    line-height: 1.25;
   }
-  :global(#celebrate) .stage {
-    min-height: calc(100svh - var(--chapter-bar));
+}
+@media (max-height: 500px) {
+  :global(#celebrate) .moment,
+  :global(#celebrate) .moment h2 {
+    margin-bottom: 4svh;
+  }
+  :global(#celebrate) .line {
+    margin-top: 4svh;
+    max-width: 100%;
+    font-size: 1.15rem;
   }
 }

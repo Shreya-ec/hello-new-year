@@ -4,7 +4,7 @@ import { pageSeo } from "@/lib/seo";
 const seo = pageSeo(
   "/play/fortune",
   "Draw a New Year Fortune for 2027",
-  "Choose a card to reveal a playful New Year message. Save your favourite fortune, share it with a friend or draw another just for fun.",
+  "Pick the Moon for friendship, the Sun for ambition or the Star for adventure. Flip your 2027 fortune card and share it with a friend, just for fun.",
 );
 export const metadata = seo.metadata;
 

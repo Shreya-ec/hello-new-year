@@ -3,12 +3,9 @@
   padding: 0 var(--gutter) min(7vw, 90px);
   overflow: clip;
 }
-.feature,
-.worktable {
+.feature {
   max-width: var(--wide);
   margin: auto;
-}
-.feature {
   display: grid;
   grid-template-columns: 1fr minmax(0, 1fr);
   column-gap: 7%;
@@ -31,7 +28,7 @@
   padding-right: 12px;
 }
 .intro :is(h1, h2) {
-  font-size: clamp(3rem, 7.4vw, 6.7rem);
+  font-size: clamp(3rem, min(7.4vw, 10svh), 6.7rem);
   line-height: 1;
   letter-spacing: -0.05em;
   margin: 26px 0 16px;
@@ -57,22 +54,22 @@
   flex-wrap: wrap;
   margin: 30px 0 24px;
 }
-.start small {
-  width: 100%;
-  color: #66505d;
-  max-width: 29em;
-  line-height: 1.6;
+.start a:global(.under) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.94rem;
 }
 .easel {
   grid-area: 1/2/3/3;
   display: grid;
   justify-items: center;
-  gap: 30px;
+  gap: clamp(14px, 2.2svh, 26px);
 }
 .sheet {
   touch-action: pan-y pinch-zoom;
   aspect-ratio: 1;
-  width: min(89%, 425px);
+  width: min(92%, clamp(275px, 53svh, 474px));
   position: relative;
   rotate: 3deg;
   border: 10px solid #fffdf7;
@@ -81,8 +78,7 @@
     0 14px 34px #50213425,
     0 2px 3px #3615301a;
 }
-.sheet:before,
-.post > div:before {
+.sheet:before {
   content: "";
   position: absolute;
   top: -5%;
@@ -125,202 +121,6 @@
 }
 .carousel button svg {
   width: 19px;
-}
-.worktable > .label:after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: #9b756d69;
-}
-.paperPair,
-.bottomPair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6%;
-  padding-block: 58px;
-}
-.worktable a {
-  display: block;
-  color: inherit;
-}
-.worktable a :is(h2, h3) {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  font-size: clamp(2rem, 3.3vw, 3.1rem);
-  margin-bottom: 10px;
-}
-.worktable a p {
-  max-width: 26em;
-  line-height: 1.65;
-  text-wrap: pretty;
-}
-.worktable :is(h2, h3) svg {
-  width: 0.66em;
-  height: 0.66em;
-  flex-shrink: 0;
-  stroke-width: 1.5;
-  transition: transform 0.25s;
-}
-.worktable a:hover :is(h2, h3) svg {
-  transform: translateX(6px);
-}
-.tickets > div,
-.post > div,
-.goodies > div {
-  height: 220px;
-  margin-bottom: 32px;
-}
-.tickets > div,
-.post > div {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-.tickets > div {
-  background: #e2e9e3;
-}
-.tickets img {
-  width: 44%;
-  height: 70%;
-  object-fit: cover;
-  rotate: -6deg;
-  box-shadow: 0 8px 16px #172b3621;
-  border: 7px solid ivory;
-}
-.tickets span {
-  padding: 13px 22px 15px;
-  border-left: 2px dashed #a37c57;
-  background: #f9ddad;
-  color: #553521;
-  rotate: 6deg;
-  margin-left: -14%;
-  font: 600 1.26rem/1.15 var(--serif);
-  box-shadow: 0 10px 20px #28191e22;
-}
-.tickets span svg {
-  display: inline-block;
-  width: 22px;
-  margin: 0 6px 10px 0;
-}
-.post > div {
-  flex-direction: column;
-  background:
-    repeating-linear-gradient(transparent 0 34px, #c8a19538 34px 35px), #fae8e2;
-  color: #734055;
-  rotate: 1.5deg;
-}
-.post > div:before {
-  width: 19%;
-  left: 40%;
-  height: 13%;
-}
-.post > div svg {
-  align-self: flex-end;
-  margin: -20px 8% 0;
-  color: #986355;
-}
-.post span {
-  font: clamp(2.4rem, 4vw, 3.6rem) var(--script);
-}
-.post small {
-  font: italic 500 1.39rem var(--serif);
-}
-.worktable .greeting {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 6%;
-  padding: 54px 6%;
-  background:
-    linear-gradient(90deg, #211633, #20153180),
-    url("/muse147.webp") center/cover;
-  color: #fef7e3;
-}
-.cards {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font: 550 clamp(1.4rem, 2vw, 1.76rem)/1.1 var(--serif);
-  text-align: center;
-}
-.cards b,
-.cards span {
-  width: 51%;
-  aspect-ratio: 4/5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 12px;
-  padding: 15px;
-  box-shadow: 0 10px 30px #130d2773;
-  outline: 1px solid #ae8a57;
-  outline-offset: -8px;
-}
-.cards b {
-  rotate: -10deg;
-  padding-right: 12%;
-  color: #372655;
-  background: #e6def6;
-  font-weight: 550;
-}
-.cards span {
-  rotate: 7deg;
-  margin-left: -7%;
-  color: #772841;
-  background: #fbe3e6;
-}
-.cards small {
-  font: 500 0.56em/1.4 var(--sans);
-}
-.bottomPair {
-  padding-bottom: 0;
-  align-items: stretch;
-}
-.goodies > div {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #ede5f4;
-}
-.goodies canvas {
-  max-height: 80%;
-  width: auto;
-  max-width: 36%;
-  box-shadow: 0 5px 15px #42243e25;
-  rotate: -8deg;
-}
-.goodies canvas:nth-child(2) {
-  margin: 0 -1%;
-  rotate: 3deg;
-  z-index: 1;
-  border: 3px solid #fffdf1;
-  border-radius: 7px;
-}
-.goodies canvas:last-child {
-  rotate: 10deg;
-}
-.worktable .reset {
-  display: grid;
-  grid-template-columns: 36% 1fr;
-  align-items: center;
-  gap: 7%;
-  background: #e8eddf;
-  color: #334332;
-}
-.reset img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  min-height: 0;
-}
-.reset > div {
-  padding: 30px 12% 30px 0;
-}
-.reset h2 {
-  margin-top: 12px;
 }
 .templates,
 .editor,
@@ -544,9 +344,6 @@
   .start a {
     font-size: 0.9rem;
   }
-  .worktable .reset {
-    grid-template-columns: 28% 1fr;
-  }
   .samples {
     gap: 22px;
   }
@@ -558,9 +355,9 @@
   .feature {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 12px;
     align-items: center;
-    padding: 32px 0 38px;
+    padding: 24px 0 8px;
     text-align: center;
   }
   .intro {
@@ -570,8 +367,8 @@
     justify-content: center;
   }
   .intro :is(h1, h2) {
-    font-size: clamp(2.45rem, 9vw, 4rem);
-    margin: 15px 0 11px;
+    font-size: clamp(2rem, 8vw, 3rem);
+    margin: 8px 0 4px;
     line-height: 1.2;
   }
   .intro em {
@@ -584,59 +381,51 @@
     text-wrap: balance;
   }
   .easel {
-    width: 100%;
-    gap: 17px;
-    padding-top: 8px;
+    --preview: min(calc(100% - 114px), clamp(150px, 29svh, 320px));
+    width: min(100%, 460px);
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 10px;
+    gap: 13px;
   }
   :global(#dream) .feature {
-    gap: clamp(12px, 2.2svh, 22px);
+    gap: 10px;
   }
   .sheet {
-    width: min(76%, 320px, 32svh);
+    grid-area: 1/1;
+    width: var(--preview);
     border-width: 6px;
   }
   .carousel span {
-    font-size: 1.36rem;
+    font-size: 1.32rem;
     min-width: 6.5em;
   }
   .carousel {
-    gap: 10px;
+    display: contents;
+  }
+  .carousel button {
+    grid-area: 1/1;
+    align-self: center;
+  }
+  .carousel button:first-child {
+    justify-self: start;
+  }
+  .carousel button:last-child {
+    justify-self: end;
   }
   .start {
     margin: 0 auto;
     justify-content: center;
-    gap: 6px 18px;
+    width: 100%;
+    gap: 8px;
   }
-  .start small {
-    width: min(91%, 370px);
-    text-wrap: balance;
+  .start a {
+    font-size: 0.9rem;
+    min-width: 0;
+    padding: 10px 14px;
+    gap: 6px;
   }
-  .room:has(.bottomPair) .feature {
-    gap: 16px;
-    padding-block: 22px 28px;
-  }
-  .bottomPair {
-    grid-column: 1 / -1;
-    gap: 4%;
-    padding-top: 10px;
-  }
-  .worktable .bottomPair a {
-    display: flex;
-    flex-direction: column;
-    text-align: center;
-    gap: 0;
-    background: none;
-  }
-  .bottomPair .goodies > div,
-  .bottomPair .reset img {
-    height: clamp(80px, 23vw, 115px);
-    margin-bottom: 12px;
-  }
-  .bottomPair .reset > div {
-    padding: 0;
-  }
-  .bottomPair .reset > div > svg {
-    display: none;
+  .start a svg {
+    width: 16px;
   }
   .templates .samples {
     gap: 12px;
@@ -837,171 +626,99 @@
   }
 }
 
-/* Share the homepage stationery layout with the studio on phones. */
-.samplers {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 38px 4%;
+@media (max-width: 360px) {
+  .start a {
+    padding-inline: 10px;
+    font-size: 0.84rem;
+  }
+  .start a svg {
+    display: none;
+  }
 }
-.samplers > :not(.paperPair, .greeting) {
-  grid-column: 1/-1;
-}
-.samplers .paperPair {
-  display: contents;
-}
-.samplers a:not(.greeting) > div,
-.samplers .cards {
-  height: clamp(145px, 15vw, 186px);
-  margin-bottom: 24px;
-}
-.samplers .tickets > div {
-  background: transparent;
-}
-.samplers .tickets span {
-  font-size: clamp(0.9rem, 1.4vw, 1.22rem);
-  padding: 12px;
-}
-.samplers .post span {
-  font-size: clamp(1.75rem, 3vw, 3rem);
-}
-.samplers .post small {
-  font-size: clamp(1rem, 1.6vw, 1.3rem);
-}
-.samplers .post > div {
-  box-shadow: 0 5px 16px #47233815;
-}
-.samplers .greeting {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  background: none;
-  padding: 0;
-  color: inherit;
-  gap: 0;
-}
-.samplers .cards {
-  font-size: clamp(0.9rem, 1.6vw, 1.28rem);
-  width: 100%;
-}
-.samplers .cards :is(b, span) {
-  width: min(44%, 132px);
-  gap: 4px;
-  padding: 10px;
-  box-shadow: 0 6px 16px #301e3426;
-}
-.samplers a h3 {
-  font-size: clamp(1.6rem, 2.5vw, 2.3rem);
-  gap: 6px;
-}
-.samplers a p {
-  font-size: 0.95rem;
+@media (max-width: 740px) and (max-height: 790px) {
+  :global(#dream) .intro p:last-child {
+    display: none;
+  }
 }
 @media (max-width: 740px) {
-  /* Keep the three pieces of stationery together under the featured board. */
-  .worktable {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px 3%;
-    align-items: start;
+  :global(#dream) .start a {
+    width: min(100%, 330px);
   }
-  .worktable .paperPair {
+}
+@media (max-width: 740px) and (max-height: 720px) {
+  :global(#dream) .feature {
+    gap: 6px;
+  }
+  :global(#dream) .intro h2 {
+    font-size: clamp(1.9rem, 8vw, 2.4rem);
+    margin: 5px 0;
+  }
+  :global(#dream) .intro p:last-child {
+    font-size: 0.92rem;
+  }
+  :global(#dream) .easel {
+    --preview: min(calc(100% - 114px), clamp(120px, 100svh - 447px, 29svh));
+    padding-top: 4px;
+  }
+}
+
+@media (min-width: 520px) and (max-height: 500px) {
+  :global(#dream) .room {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4%;
+    padding-inline: 4%;
+  }
+  :global(#dream) .feature {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+    text-align: center;
+  }
+  :global(#dream) .intro p {
+    display: none;
+  }
+  :global(#dream) .intro h2 {
+    font-size: clamp(1.5rem, 3.85vw, 2.3rem);
+    margin: 0 0 4px;
+  }
+  :global(#dream) .intro em {
+    display: inline;
+  }
+  :global(#dream) .easel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    width: 100%;
+    padding: 0;
+  }
+  :global(#dream) .sheet {
+    grid-area: 1/1;
+    width: clamp(96px, 100svh - 210px, min(100% - 110px, 258px));
+    border-width: 5px;
+  }
+  :global(#dream) .carousel {
     display: contents;
   }
-  .worktable .greeting {
-    display: flex;
-    flex-direction: column-reverse;
-    background: none;
-    color: inherit;
-    padding: 0;
-    gap: 0;
-  }
-  .worktable .tickets > div {
-    background: transparent;
-  }
-  .worktable > .label {
-    grid-column: 1 / -1;
-    justify-content: center;
-  }
-  .worktable > .label::after,
-  .worktable a :is(h2, h3) svg,
-  .worktable a p {
-    display: none;
-  }
-  .worktable :is(.tickets, .post, .greeting) {
-    width: 100%;
-    min-width: 0;
-    text-align: center;
-    align-items: center;
-  }
-  .worktable a:is(.tickets, .post) > div,
-  .worktable .cards {
-    width: min(100%, 106px);
-    height: clamp(62px, 17vw, 78px);
-    margin: 0 auto 12px;
-  }
-  .worktable .post > div {
-    width: min(85%, 92px);
-  }
-  .worktable a :is(h2, h3) {
-    display: block;
-    font-size: clamp(1.12rem, 5vw, 1.38rem);
-    margin: auto;
-    text-wrap: balance;
-    line-height: 1.12;
-    max-width: 10ch;
-  }
-  .worktable .bottomPair h2 {
-    max-width: none;
-  }
-  .worktable :is(.tickets, .post, .greeting):active {
-    transform: translateY(2px);
-  }
-  .worktable .tickets img {
-    width: 86%;
-    height: 80%;
-    border-width: 4px;
-  }
-  .worktable .tickets span {
-    font-size: 0;
-    margin-left: -36%;
-    padding: 8px;
-  }
-  .worktable .tickets span svg {
-    margin: 0;
-    width: 20px;
-  }
-  .worktable .post > div {
-    background-size: 100% 16px;
-    background-image: linear-gradient(transparent 94%, #c8a19566 94%);
-  }
-  .worktable .post > div svg {
-    align-self: center;
-    margin: 0;
-  }
-  .worktable .post :is(span, small) {
-    display: none;
-  }
-  .worktable .cards :is(b, span) {
-    width: min(46%, 54px);
-    font-size: 0;
-    padding: 3px;
-    outline-offset: -3px;
-  }
-  .worktable .cards b::before {
-    content: "✦";
+  :global(#dream) .carousel span {
     font-size: 1.15rem;
   }
-  .worktable .cards span::before {
-    content: "♡";
-    font-size: 1.12rem;
+  :global(#dream) .carousel button {
+    grid-area: 1/1;
+    align-self: center;
+    justify-self: start;
   }
-}
-@media (max-width: 740px) {
-  :global(#dream) .intro .label,
-  :global(#dream) .samplers > .label {
-    display: none;
+  :global(#dream) .carousel button:last-child {
+    justify-self: end;
   }
-  :global(#dream) .samplers {
-    margin-top: 18px;
+  :global(#dream) .start {
+    margin: 0 auto;
+    justify-content: center;
+    width: 100%;
+  }
+  :global(#dream) .start a {
+    width: min(100%, 225px);
   }
 }

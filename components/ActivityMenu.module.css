@@ -1,0 +1,284 @@
+.menu {
+  --edge: #55436636;
+  --paper-ink: var(--ink);
+  --surface: #fffbf4;
+  --hover: #fff;
+  --note: #61536a;
+  --caption: #654965;
+  width: min(100%, var(--wide));
+  margin: 0 auto;
+  text-align: left;
+}
+.menu[data-area="reflect"] {
+  max-width: 510px;
+  margin: 30px 0 0;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.menu[data-preview] .heading {
+  justify-content: flex-end;
+}
+.heading a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--caption);
+  font: 600 0.9rem/1.2 var(--sans);
+}
+.heading a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.heading p {
+  font: var(--label);
+  letter-spacing: var(--tracking);
+  text-transform: uppercase;
+  color: var(--caption);
+  margin: 0;
+}
+.options {
+  display: grid;
+  gap: 12px;
+}
+.options a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 13px;
+  align-items: center;
+  padding: 16px;
+  background: var(--grain), var(--surface);
+  color: var(--paper-ink);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #2717390d;
+  transition:
+    border-color var(--ease),
+    background-color var(--ease);
+}
+/* The first invitation is the one to send to friends. */
+.menu[data-preview] .options a:first-child {
+  --surface: #ffe6e9;
+  --edge: #bd7b8c91;
+  --paper-ink: #692240;
+  --hover: #ffeff0;
+}
+.menu[data-preview] .options a:last-child {
+  --surface: #ffffff55;
+  --paper-ink: #453650;
+  box-shadow: none;
+}
+.options a:is(:hover, :focus-visible) {
+  border-color: var(--caption);
+  background-color: var(--hover);
+}
+.options a:active {
+  box-shadow: none;
+  translate: 0 1px;
+}
+.options a > svg {
+  color: var(--caption);
+}
+.print {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 46px;
+  border-radius: 3px;
+  background: #f8dbbb;
+  color: #874420;
+  rotate: -5deg;
+  outline: 1px solid #fff9;
+  outline-offset: -4px;
+}
+.options a:nth-child(even) .print {
+  color: #544988;
+  background: #dfd7fa;
+  rotate: 4deg;
+}
+.options a:first-child .print,
+.menu[data-area="reflect"] .print {
+  color: #893555;
+  background: #f6cfd8;
+}
+.options a:nth-child(4) .print {
+  color: #235269;
+  background: #cde4ee;
+}
+.options a:nth-child(5) .print {
+  color: #275f53;
+  background: #cde7d7;
+}
+.copy {
+  display: grid;
+  gap: 4px;
+}
+.copy strong {
+  font: 650 1.52rem/1.08 var(--serif);
+  text-wrap: balance;
+}
+.copy span {
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--note);
+}
+@media (min-width: 741px) and (max-height: 760px) {
+  .menu[data-preview] .heading {
+    margin-bottom: 0;
+  }
+}
+@media (min-width: 741px) {
+  .menu[data-preview] .options a {
+    gap: clamp(8px, 1vw, 16px);
+    padding: clamp(10px, 1.25vw, 20px);
+  }
+  .menu[data-preview] .copy strong {
+    font-size: clamp(1.15rem, 1.9vw, 1.55rem);
+  }
+  .menu[data-preview] .copy span {
+    text-wrap: pretty;
+  }
+  .menu[data-area="create"][data-preview] .options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .menu[data-area="create"] .options {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .menu[data-area="create"]:not([data-preview]) .options a {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr;
+    padding: clamp(12px, 1.3vw, 20px);
+    align-items: start;
+    gap: 15px 6px;
+  }
+  .menu[data-area="create"]:not([data-preview]) .options a > svg {
+    grid-area: 1/2;
+    align-self: center;
+  }
+  .menu[data-area="create"]:not([data-preview]) .copy {
+    grid-column: 1 / -1;
+    gap: 8px;
+  }
+}
+@media (min-width: 741px) and (max-width: 980px) {
+  .options {
+    gap: 7px;
+  }
+  .copy strong {
+    font-size: 1.15rem;
+  }
+  .copy span {
+    font-size: 0.84rem;
+  }
+}
+@media (max-width: 740px) {
+  .menu,
+  .menu[data-area="reflect"] {
+    max-width: 470px;
+    margin: 16px auto 0;
+  }
+  .heading {
+    margin-bottom: 10px;
+  }
+  .options {
+    gap: 8px;
+  }
+  .options a {
+    padding: 8px 13px;
+    gap: 12px;
+    min-height: 58px;
+  }
+  .copy {
+    gap: 2px;
+  }
+  .copy strong {
+    font: 620 1rem/1.25 var(--sans);
+  }
+  .copy span {
+    font-size: 0.85rem;
+  }
+  .print {
+    width: 36px;
+    height: 40px;
+  }
+  .print svg {
+    width: 20px;
+  }
+}
+
+@media (max-width: 740px) and (max-height: 790px) {
+  .menu[data-area="create"] .copy span {
+    display: none;
+  }
+  .menu[data-area="create"] .options a {
+    min-height: 49px;
+    padding-block: 6px;
+  }
+  .menu[data-area="create"] .print {
+    width: 32px;
+    height: 34px;
+  }
+}
+
+@media (max-width: 740px) {
+  .menu[data-preview] {
+    margin-top: 10px;
+  }
+  .menu[data-preview] .heading {
+    margin-bottom: 2px;
+  }
+  .menu[data-preview] .heading a {
+    font-size: 0.82rem;
+  }
+}
+@media (max-width: 740px) and (max-height: 650px) {
+  .menu[data-preview] {
+    margin-top: 0;
+  }
+  .menu[data-preview] .options {
+    gap: 5px;
+  }
+  .menu[data-preview] a {
+    min-height: 44px;
+  }
+  .menu[data-preview] .options a {
+    padding-block: 4px;
+  }
+}
+
+@media (min-width: 520px) and (max-height: 500px) {
+  .menu[data-preview] {
+    margin: 0 auto;
+  }
+  .menu[data-preview] .heading {
+    margin-bottom: 4px;
+  }
+  .menu[data-preview] .heading a {
+    font-size: 0.82rem;
+  }
+  .menu[data-area="create"][data-preview] .options {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .menu[data-preview] .options a {
+    gap: 10px;
+    padding: 8px 12px;
+    min-height: clamp(49px, 16svh, 70px);
+  }
+  .menu[data-preview] .print {
+    width: 30px;
+    height: 34px;
+  }
+  .menu[data-preview] .copy strong {
+    font: 620 1rem/1.2 var(--sans);
+  }
+  .menu[data-preview] .copy span {
+    display: none;
+  }
+}

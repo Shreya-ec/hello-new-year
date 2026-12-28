@@ -22,7 +22,7 @@ try {
     };
     await page.goto(base);
     await page.locator(".pageGrip").press("Enter");
-    await link("Explore the experience").tap();
+    await link("Let’s begin").tap();
     await button("Menu").waitFor();
     const nav = page.locator("#main-nav");
     assert.equal(await nav.isVisible(), false);
@@ -32,30 +32,57 @@ try {
     await page.keyboard.press("Escape");
     await nav.waitFor({ state: "hidden" });
     for (const [chapter, title, links, slug] of [
-      [
-        "Reflect",
-        "More ways to reflect",
-        ["Memory Scrapbook", "Leave It in 2026"],
-        "reflect/leave-it/",
-      ],
+      ["Reflect", "Leave It in 2026", ["Let it go"], "reflect/leave-it/"],
       [
         "Create",
-        "Cards, letters & more",
-        ["Bucket List", "Letter to Future Self", "Greeting Cards"],
+        "Creative tools",
+        [
+          "Greeting Cards",
+          "Letter to Future Self",
+          "Bucket List",
+          "All creative tools",
+        ],
         "create/future-self/",
       ],
     ]) {
       await button("Menu").tap();
       await link(chapter).tap();
       await nav.waitFor({ state: "hidden" });
-      const toggle = button(title);
-      assert.equal(await toggle.getAttribute("aria-expanded"), "false");
-      await toggle.tap();
-      for (const label of [
-        "Wallpapers & Printables",
-        "Guided Reset",
-        "Gratitude Journal",
-      ])
+      const group = page.getByRole("group", { name: title });
+      await group.waitFor();
+      assert.equal(await group.getByRole("link").count(), links.length);
+      if (chapter === "Create") {
+        assert.deepEqual(
+          await group.locator("strong").allTextContents(),
+          links.slice(0, 3),
+        );
+        const canvas = page.locator("#dream canvas");
+        await canvas.waitFor();
+        const box = await canvas.boundingBox();
+        const touch = await page.context().newCDPSession(page);
+        const swipe = (type, fraction) =>
+          touch.send("Input.dispatchTouchEvent", {
+            type,
+            touchPoints: fraction
+              ? [{ x: box.x + fraction * box.width, y: box.y + box.height / 2 }]
+              : [],
+          });
+        await swipe("touchStart", 0.8);
+        await swipe("touchMove", 0.5);
+        await swipe("touchMove", 0.2);
+        await swipe("touchEnd");
+        await touch.detach();
+        await page
+          .locator("#dream")
+          .getByText("Growth", { exact: true })
+          .waitFor();
+        const start = link("Start creating");
+        assert.match(await start.getAttribute("href"), /#template-7$/);
+        await button("Previous template").tap();
+        assert.match(await start.getAttribute("href"), /#template-0$/);
+      }
+      const target = links[1] || links[0];
+      for (const label of ["Memory Scrapbook", "Gratitude Journal"])
         assert.equal(await link(label).count(), 0);
       for (const label of links) {
         const box = await link(label).boundingBox();
@@ -67,18 +94,18 @@ try {
           label,
         );
       }
-      await link(links[1]).evaluate((el) =>
+      await link(target).evaluate((el) =>
         el.scrollIntoView({ block: "center" }),
       );
       await page.waitForTimeout(300);
       await shot(chapter);
       const from = await y();
-      await link(links[1]).tap();
+      await link(target).tap();
       await page.waitForURL(base + slug);
       await button("Back").tap();
-      await link(links[1]).waitFor();
+      await link(target).waitFor();
       await page.waitForTimeout(500);
-      assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+      await group.waitFor();
       assert(
         Math.abs((await y()) - from) < 2,
         "restore " +
@@ -90,8 +117,7 @@ try {
           " to " +
           (await y()),
       );
-      await toggle.tap();
-      assert.equal(await link(links[1]).count(), 0);
+      assert(await link(target).isVisible());
     }
     await button("Menu").tap();
     await link("Celebrate").tap();
@@ -101,6 +127,10 @@ try {
     );
     await button("Previous destination").tap();
     await page.getByRole("heading", { name: "108 Chimes" }).waitFor();
+    assert.equal(await button("Download").count(), 0);
+    await link("Explore all 10 traditions").tap();
+    await page.waitForURL("**/explore/#traditions-japan");
+    await button("Japan").waitFor();
     await button("Download").evaluate((el) =>
       el.scrollIntoView({ block: "center" }),
     );
@@ -110,9 +140,6 @@ try {
       button("Download").tap(),
     ]);
     assert.match(file.suggestedFilename(), /japan.*\.png/i);
-    await link("Explore all 10 traditions").tap();
-    await page.waitForURL("**/explore/#traditions-japan");
-    await button("Japan").waitFor();
     assert.equal(
       await page
         .getByRole("group", { name: "Choose a country" })

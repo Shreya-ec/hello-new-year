@@ -198,11 +198,8 @@ try {
     assert.deepEqual([w, h], [1080, 1920]);
     if (process.env.SHOTS)
       await image.resize(450).toFile(process.env.SHOTS + "/poll.png");
-    await go("");
-    await button("Turn the page to the midnight sky").press("Enter");
-    await p.getByRole("link", { name: "Explore the experience" }).click();
-    await click("More adventure");
-    await p.getByRole("link", { name: "Write a personal wish" }).click();
+    // Preserve seeded personal wish links even after retiring the recommendations.
+    await go("saved/wishes/#wish=More%20adventure");
     await p.waitForFunction(() =>
       document.querySelector("textarea")?.value.includes("adventure"),
     );

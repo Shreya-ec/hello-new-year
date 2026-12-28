@@ -12,8 +12,8 @@ const origin = process.env.NEXT_PUBLIC_SITE_URL
   : null;
 const paths = globSync("app/**/page.tsx").map((p) => p.slice(3, -8));
 const legacy = new Set(["/reflect/year-end/", "/reflect/gratitude/"]);
-const saved = "/saved/wishes/";
-const routes = paths.filter((path) => !legacy.has(path) && path!==saved);
+const saved = new Set(["/saved/wishes/", "/reflect/memory-museum/"]);
+const routes = paths.filter((path) => !legacy.has(path) && !saved.has(path));
 const robots = read("robots.txt");
 const titles = new Set(),
   descriptions = new Set(),
@@ -81,7 +81,7 @@ try {
     const { title, tags, headings, canonicals, schema } = data;
     assert.equal(headings.length, 1, path);
     assert(headings[0] && title && tags.description, path);
-    if (path === saved) {
+    if (saved.has(path)) {
       assert(tags.robots.includes("noindex"));
       assert.equal(schema.length,0);
       links.set(path,data.links);

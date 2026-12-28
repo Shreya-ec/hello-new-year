@@ -85,8 +85,8 @@ for (const [width, height] of [
       await page.locator(sheet + " .heroCopy > h2").isVisible(),
       year === "2027",
     );
-    // Compact screens reveal the supporting text after the printed year.
-    if (year === "2027" && touch) {
+    const showsLead = year === "2027" && Math.max(width, height) > 690;
+    if (showsLead && touch) {
       const lead = page.locator(sheet + " .heroLead");
       assert.equal(
         await lead.evaluate((el) => getComputedStyle(el).animationDelay),
@@ -96,7 +96,7 @@ for (const [width, height] of [
     }
     assert.equal(
       await page.locator(sheet + " .heroCopy > p").isVisible(),
-      year === "2027",
+      showsLead,
     );
   };
   const start = await yearPosition();
@@ -227,6 +227,9 @@ for (const [width, height] of [
   await input("End", 0.385, fromY + 0.1);
   const bar = page.locator(".coverNav");
   assert.equal(await bar.isVisible(), false);
+  // Use free scrolling to stop 30px before the header boundary. Normal
+  // motion snaps to the next chapter and is covered by chapter-scroll.mjs.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const scrollPastHero = (remaining) =>
     page.evaluate(async (remaining) => {
       const bottom = document
@@ -241,7 +244,7 @@ for (const [width, height] of [
   assert.equal(await bar.isVisible(), false);
   assert(await bar.evaluate((el) => el.inert));
   await scrollPastHero(0);
-  await page.locator('header[data-reading="wishing"]').waitFor();
+  await page.locator('header[data-reading="stories"]').waitFor();
   await page.waitForFunction(() => {
     const bar = document.querySelector(".coverNav");
     return bar.getBoundingClientRect().top === 0 && !bar.inert;
@@ -251,6 +254,7 @@ for (const [width, height] of [
   await scrollPastHero(30);
   await bar.waitFor({ state: "hidden" });
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   const freshCover = async () => {
     await page.reload();
     await page.locator('.book:not([data-cover="initial"])').waitFor();

@@ -161,16 +161,22 @@
 .wheel:is(:hover, :focus-visible) span:not(.rotor) {
   background: #ffe9b5;
 }
+.bill {
+  display: grid;
+  gap: 10px;
+}
 .bill a {
   display: grid;
   grid-template-columns: auto 1fr auto;
   gap: clamp(12px, 1.7vw, 25px);
   align-items: center;
-  padding: clamp(17px, 2.2vh, 30px) 0;
-  border-top: 1px solid var(--rule);
+  padding: clamp(14px, 2vh, 22px) 4%;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: #24143080;
 }
-.bill a:last-child {
-  border-bottom: 1px solid var(--rule);
+.bill a:is(:hover, :focus-visible) {
+  border-color: var(--champagne);
 }
 .bill a > svg:first-child {
   width: clamp(30px, 3.7vw, 48px);
@@ -331,6 +337,19 @@
   transform: translateY(-22px) scale(1.08);
   opacity: 1;
   z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fan button[data-lift="true"] svg {
+    animation: turnCard 460ms ease-in both;
+  }
+  @keyframes turnCard {
+    45% {
+      transform: perspective(800px) rotateY(-8deg);
+    }
+    to {
+      transform: perspective(800px) rotateY(90deg);
+    }
+  }
 }
 .print {
   margin: auto;
@@ -533,7 +552,7 @@
 }
 .lineup {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1.15fr 1fr 1fr;
   gap: clamp(12px, 2vw, 32px);
   margin: clamp(24px, 5vh, 54px) auto 36px;
 }
@@ -562,6 +581,13 @@
     0 6px 0 -1px #56244747,
     1px 11px 16px #56244712;
   rotate: var(--angle, -1deg);
+}
+.lineup button:first-child {
+  --ticket: #702039;
+  --ink: #fff7e6;
+}
+.lineup button:first-child .gameTitle svg {
+  color: #ffda92;
 }
 .lineup button:nth-child(2) {
   --ticket: #dfd5f5;
@@ -1119,6 +1145,14 @@
     order: 0;
   }
 }
+@media (max-width: 480px) and (max-height: 650px) {
+  .reading h2 {
+    font-size: min(8.6vw, 2.1rem);
+  }
+  .fan {
+    margin-block: 40px 30px;
+  }
+}
 @media (max-width: 365px) {
   .tools :global(.btn) svg {
     display: none;
@@ -1207,5 +1241,205 @@
   }
   .landed {
     animation: none;
+  }
+}
+/* Give each activity room for its invitation on tall phones. */
+@media (max-width: 680px) and (min-height: 760px) {
+  .marquee {
+    padding-top: 8px;
+  }
+  .wheel {
+    width: min(52vw, 25svh, 234px);
+  }
+  .bill {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .bill a:not(.jarInvite) {
+    grid-template-columns: auto 1fr auto;
+    text-align: left;
+    justify-items: start;
+    padding: 10px 4%;
+    gap: 12px;
+    border-radius: 12px;
+  }
+  .bill a:not(.jarInvite) p,
+  .bill a:not(.jarInvite) > svg:last-child {
+    display: block;
+  }
+  .bill a:not(.jarInvite) > svg:last-child {
+    width: 18px;
+  }
+  .bill p {
+    font-size: 0.85rem;
+    line-height: 1.25;
+    margin-top: 3px;
+  }
+  .bill a:not(.jarInvite) :is(h2, h3) {
+    font-size: 1.48rem;
+  }
+  .bill a.jarInvite {
+    margin-top: 4px;
+  }
+}
+@media (min-width: 961px) {
+  .wheel {
+    width: min(94%, 45svh, 384px);
+  }
+  .show {
+    grid-template-columns: 0.9fr 1.2fr;
+  }
+}
+
+/* The homepage gives the games the wider column. The jar has its own chapter. */
+:global(#play) .marquee {
+  padding-top: 0;
+}
+:global(#play) .marquee h2 {
+  font-size: clamp(3.25rem, min(7vw, 11svh), 7rem);
+  margin-bottom: 0;
+}
+:global(#play) .show {
+  max-width: 980px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 6%;
+  margin-block: clamp(26px, 6svh, 76px);
+}
+:global(#play) .wheel {
+  width: min(90%, 36svh, 320px);
+}
+:global(#play) .landed {
+  width: max(100%, min(280px, 80vw));
+}
+:global(#play) .bill a {
+  padding: clamp(14px, 2.3svh, 26px) 5%;
+}
+:global(#play) .bill a:nth-child(2) {
+  background: #362949;
+  border-color: #edc88270;
+}
+:global(#play) .bill a:nth-child(3) {
+  background: #452638;
+}
+:global(#play) .bill a:is(:hover, :focus-visible) {
+  border-color: var(--champagne);
+}
+:global(#play) .bill h3 {
+  font-size: clamp(1.68rem, 3.1vw, 2.9rem);
+}
+.upNext {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  width: fit-content;
+  margin: auto;
+  color: var(--champagne);
+  font: 600 1.6rem/1.1 var(--serif);
+}
+.upNext span {
+  font: var(--label);
+  letter-spacing: var(--tracking);
+  text-transform: uppercase;
+  color: #e1d3ed;
+}
+.upNext:hover {
+  color: white;
+}
+@media (max-width: 680px) {
+  :global(#play) .marquee h2 {
+    font-size: clamp(2.1rem, 11.4vw, 3.9rem);
+  }
+  :global(#play) .show {
+    gap: clamp(22px, 4svh, 42px);
+    margin-block: clamp(14px, 3svh, 32px);
+  }
+  :global(#play) .wheel {
+    min-width: 132px;
+    width: min(48vw, 22svh, 216px);
+  }
+  :global(#play) .bill {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  :global(#play) .bill a {
+    grid-template-columns: auto 1fr auto;
+    text-align: left;
+    justify-items: start;
+    gap: 12px;
+    padding: clamp(10px, 1.7svh, 18px) 4%;
+    border-radius: 12px;
+  }
+  :global(#play) .bill h3 {
+    font-size: clamp(1.35rem, 6.4vw, 1.85rem);
+  }
+  :global(#play) .bill p {
+    display: block;
+    font-size: clamp(0.78rem, 3.45vw, 0.92rem);
+    line-height: 1.25;
+    margin-top: 4px;
+  }
+  :global(#play) .bill a > svg:last-child {
+    display: block;
+    width: 18px;
+  }
+}
+@media (max-width: 680px) and (max-height: 620px) {
+  :global(#play) .bill {
+    gap: 6px;
+  }
+  :global(#play) .bill a {
+    padding-block: 7px;
+    gap: 8px;
+  }
+  :global(#play) .show {
+    margin-block: 12px;
+  }
+}
+
+@media (min-width: 520px) and (max-height: 500px) {
+  :global(#play) .inside {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    align-items: center;
+    gap: 6px 5%;
+  }
+  :global(#play) .show {
+    display: contents;
+  }
+  :global(#play) .marquee h2 {
+    font-size: clamp(1.85rem, 4.7vw, 2.9rem);
+  }
+  :global(#play) .wheel {
+    width: min(78%, 49svh);
+    min-width: 128px;
+  }
+  :global(#play) .landed {
+    width: min(42vw, 280px);
+  }
+  :global(#play) .bill {
+    grid-area: 1/2/4/3;
+    grid-template-columns: 1fr;
+    gap: 9px;
+    width: 100%;
+  }
+  :global(#play) .bill a {
+    padding: clamp(8px, 3svh, 16px) 4%;
+    gap: 10px;
+  }
+  :global(#play) .bill a > svg:first-child {
+    width: 26px;
+  }
+  :global(#play) .bill h3 {
+    font-size: clamp(1.3rem, 3.1vw, 1.75rem);
+  }
+  :global(#play) .bill p {
+    font-size: 0.84rem;
+    line-height: 1.25;
+    margin-top: 3px;
+  }
+  .upNext {
+    font-size: 1.35rem;
   }
 }

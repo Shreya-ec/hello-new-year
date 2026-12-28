@@ -110,8 +110,7 @@ export default function DeveloperNote() {
             onClick={() => dialog.current?.showModal()}
             aria-haspopup="dialog"
           >
-            <Mail size={18} aria-hidden />
-            Write to the developer
+            Leave me a note
           </button>
         </div>
       </div>

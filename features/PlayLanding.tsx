@@ -4,11 +4,19 @@ import { useState, useEffect } from "react";
 import { savePosition } from "@/components/ReturnPlace";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowUpRight, Moon, Sun, Dice5 } from "lucide-react";
+import { ChapterLink } from "@/components/ChapterLink";
+import { ArrowDown, ArrowUpRight, Moon, Sun, Dice5 } from "lucide-react";
 import Image from "next/image";
 import { Envelope } from "./Envelope";
 import { Wheel, colours } from "./PlayArt";
 import s from "./play.module.css";
+
+const invitations = {
+  [activities.era.href]: "Discover your era",
+  [activities.fortune.href]: "Reveal your fortune",
+  [activities.games.href]: activities.games.label,
+  [activities.wishes.href]: activities.wishes.label,
+};
 
 export function Play({ home = false }: { home?: boolean }) {
   const Heading = home ? "h2" : "h1";
@@ -16,6 +24,7 @@ export function Play({ home = false }: { home?: boolean }) {
   const router = useRouter();
   const [pick, setPick] = useState<number | null>(null);
   const [landed, reveal] = useState(false);
+  const spinLabel = home ? "Spin the wheel" : "Spin for a surprise";
   const result = landed && pick !== null ? hubs.play[pick] : null;
   useEffect(() => {
     if (pick === null) return;
@@ -39,16 +48,23 @@ export function Play({ home = false }: { home?: boolean }) {
     <div className={s.stage + " " + s.night}>
       <div className={s.inside}>
         <div className={s.marquee}>
-          {home && <p className="chapterName">Play</p>}
           <Heading>
-            A little <em>magic</em>
+            {home ? (
+              <>
+                Play <em>something</em>
+              </>
+            ) : (
+              <>
+                A little <em>magic</em>
+              </>
+            )}
           </Heading>
-          <p>Pick your favourite or let the wheel decide.</p>
+          {!home && <p>Pick a game or spin for a surprise.</p>}
         </div>
         <div className={s.show}>
           <button
             className={s.wheel}
-            aria-label="Spin for a surprise"
+            aria-label={spinLabel}
             disabled={pick !== null}
             onClick={() =>
               setPick(Math.floor(Math.random() * hubs.play.length))
@@ -57,7 +73,9 @@ export function Play({ home = false }: { home?: boolean }) {
             <Wheel spin={pick === null ? 0 : 720 - 45 * pick} />
             <span>
               {pick === null
-                ? "Surprise me"
+                ? home
+                  ? spinLabel
+                  : "Surprise me"
                 : result
                   ? "Opening…"
                   : "Spinning…"}
@@ -66,7 +84,7 @@ export function Play({ home = false }: { home?: boolean }) {
               {result && (
                 <strong className={s.landed}>
                   <small>You landed on</small>
-                  <b>{result.label}</b>
+                  <b>{home ? invitations[result.href] : result.label}</b>
                   {result.detail}
                 </strong>
               )}
@@ -75,12 +93,14 @@ export function Play({ home = false }: { home?: boolean }) {
           <div className={s.bill}>
             {hubs.play.map(({ href, label }, i) => {
               const jar = href === activities.wishes.href;
+              if (home && jar) return null;
+              const title = home ? invitations[href] : label;
               const Icon = [Sun, Moon, Dice5][i];
               return (
                 <Link
                   prefetch={false}
                   href={href}
-                  aria-label={label}
+                  aria-label={title}
                   key={href}
                   onClick={() => {
                     setPick(null);
@@ -104,14 +124,14 @@ export function Play({ home = false }: { home?: boolean }) {
                     <Icon color={colours[i]} strokeWidth={1.5} aria-hidden />
                   )}
                   <div>
-                    <Title>{label}</Title>
+                    <Title>{title}</Title>
                     <p>
                       {
                         [
-                          "Pick five pictures. Find your era.",
-                          "Choose the moon, sun or star to draw a fortune.",
-                          "Who in the group chat knows you best?",
-                          "Collect little notes from your favourite people.",
+                          "Five pictures. Which 2027 is yours?",
+                          "A trip, a win or a reunion?",
+                          "Start with the 2026 memory quiz.",
+                          "Collect notes from your favourite people.",
                         ][i]
                       }
                     </p>
@@ -122,6 +142,20 @@ export function Play({ home = false }: { home?: boolean }) {
             })}
           </div>
         </div>
+        {home && (
+          <ChapterLink
+            className={s.upNext}
+            href="#wish-jar"
+            prefetch={false}
+            aria-label="Wish Jar"
+            onClick={() => {
+              setPick(null);
+              reveal(false);
+            }}
+          >
+            <span>Up next</span> Wish Jar <ArrowDown size={18} aria-hidden />
+          </ChapterLink>
+        )}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 import { preload } from "react-dom";
 import Link from "next/link";
+import { activities } from "@/lib/navigation";
 import { ChapterLink } from "./ChapterLink";
 import { ArrowDown } from "lucide-react";
 import { useClock, Clock } from "./Clock";
@@ -35,15 +36,15 @@ function NewYear() {
           Your little corner of the internet to dream, reflect and celebrate.
         </p>
         <div className="actions">
-          <ChapterLink prefetch={false} className="btn" href="#wishing">
-            Explore the experience <ArrowDown aria-hidden />
+          <ChapterLink prefetch={false} className="btn" href="#stories">
+            Let’s begin <ArrowDown aria-hidden />
           </ChapterLink>
           <Link
             prefetch={false}
             className="btn alt"
-            href="/create/vision-board"
+            href={activities.wishes.href}
           >
-            Create my 2027 vision
+            Create a Wish Jar
           </Link>
         </div>
         <div className="count">

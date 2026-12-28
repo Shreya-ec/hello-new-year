@@ -63,7 +63,7 @@ try {
   await tap(owner, "Open a sample wish");
   const sample = owner.getByRole("dialog", { name: "Sample wish" });
   const firstExample = await sample.locator("p").innerText();
-  await tap(owner, "Another sample");
+  await tap(owner, "Read another wish");
   assert.notEqual(await sample.locator("p").innerText(), firstExample);
   await tap(owner, "Close sample");
   await owner.emulateMedia({ reducedMotion: "reduce" });

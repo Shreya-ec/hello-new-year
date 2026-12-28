@@ -1,23 +1,13 @@
 "use client";
-import { scrollScene } from "@/lib/parallax";
 import { activities } from "@/lib/navigation";
 import { gallerySchema, type Memory } from "./rewind-data";
 import styles from "./rewind.module.css";
 import Link from "next/link";
 import { useState } from "react";
 import LetGo from "@/components/LetGo";
-import { Images } from "lucide-react";
 import { Sheet, Loading } from "@/components/UI";
 import { notice, useProject } from "@/lib/storage";
-import {
-  readPhoto,
-  output,
-  surface,
-  cover,
-  photo,
-  serif,
-  sans,
-} from "@/lib/export";
+import { output, surface, cover, photo, serif, sans } from "@/lib/export";
 export { Reflect, Wrapped, Journal, Gratitude } from "./Rewind";
 
 export function Leave() {
@@ -46,24 +36,6 @@ function Print({ memory, index }: { memory: Memory; index: number }) {
 export function Museum() {
   const [photos, save, ready] = useProject("museum", gallerySchema, []),
     [busy, set] = useState(false);
-  async function add(files: File[]) {
-    if (!files.length) return;
-    set(true);
-    try {
-      const batch = await Promise.all(
-        files.map(async (file) => ({
-          src: await readPhoto(file),
-          caption: "",
-          date: "",
-        })),
-      );
-      await save([...photos, ...batch]);
-    } catch {
-      notice("Choose a readable photo under 25 MB.");
-    } finally {
-      set(false);
-    }
-  }
   function move(i: number, j: number) {
     const a = photos.slice();
     a.splice(j, 0, ...a.splice(i, 1));
@@ -112,7 +84,7 @@ export function Museum() {
       title={activities.museum.label}
       tone="rose"
       wide
-      sub="Up to twelve memories, saved on this device."
+      sub="Your saved photos, captions and dates."
     >
       {!ready ? (
         <Loading>Opening your scrapbook…</Loading>
@@ -122,39 +94,15 @@ export function Museum() {
       <fieldset className="stack" disabled={!ready || busy} aria-busy={busy}>
         <div className="actions justify-center">
           {ready && !photos.length && (
-            <div className="emptyAlbum">
-              <div {...scrollScene} className="samplePrints" aria-hidden>
-                <img data-depth="far" src="/muse4.webp" alt="" />
-                <img data-depth="paper" src="/muse5.webp" alt="" />
-              </div>
-              <div>
-                <h2>Which moment comes to mind first?</h2>
-                <p>
-                  Choose a photo, add a date or caption, then arrange your
-                  memories into a collage.
-                </p>
-              </div>
+            <div className="stack text-center">
+              <p>
+                There’s no saved scrapbook in this browser. Create new photo
+                collages in Vision Board Studio.
+              </p>
+              <Link className="btn" href={activities.vision.href}>
+                Open Vision Board Studio
+              </Link>
             </div>
-          )}
-          {photos.length < 12 && (
-            <label className="btn choosePhotos">
-              <Images aria-hidden />
-              Add photos
-              <input
-                type="file"
-                multiple
-                accept="image/*"
-                onChange={(e) => {
-                  const files = Array.from(e.target.files || []);
-                  if (files.length > 12 - photos.length)
-                    notice(
-                      "Choose up to " + (12 - photos.length) + " more photos.",
-                    );
-                  else add(files);
-                  e.target.value = "";
-                }}
-              />
-            </label>
           )}
           {photos.length > 0 && (
             <button className="btn" onClick={collage}>

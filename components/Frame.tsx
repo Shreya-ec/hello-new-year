@@ -156,15 +156,15 @@ export function Frame({ children }: { children: React.ReactNode }) {
   const [reading, read] = useState<string | null>(null);
   useEffect(() => {
     if (path !== "/") return;
-    const journey = document.getElementById("wishing");
-    const sections = primary.map(({ anchor }) =>
-      document.getElementById(anchor),
+    const sections = document.querySelectorAll<HTMLElement>(
+      ".journey > section[id]",
     );
+    const journey = sections[0];
     let frame = 0;
     function update() {
       frame = 0;
       // The first section starts exactly at the bottom of the hero.
-      // Allow subpixel rounding when jumping to #wishing.
+      // Allow subpixel rounding when jumping to the first chapter.
       if (
         !journey?.getClientRects().length ||
         journey.getBoundingClientRect().top > 0.5
@@ -296,7 +296,7 @@ export function Frame({ children }: { children: React.ReactNode }) {
               key={item.href}
               aria-current={
                 path === "/"
-                  ? reading === item.anchor
+                  ? (reading === "wish-jar" ? "play" : reading) === item.anchor
                     ? "location"
                     : undefined
                   : section === item
@@ -456,10 +456,10 @@ export function Frame({ children }: { children: React.ReactNode }) {
                     <Link
                       prefetch={false}
                       className="savedLink"
-                      href={shelf.museum.href}
+                      href={shelf.rewind.href}
                       onClick={() => dialog.current?.close()}
                     >
-                      Memory Scrapbook
+                      Rewind 2026
                       <ArrowUpRight size={16} aria-hidden />
                     </Link>
                     <Link

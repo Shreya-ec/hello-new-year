@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Images,
-  Check,
   Copy,
   LockKeyhole,
   Mail,
@@ -21,7 +20,7 @@ import { Envelope } from "./Envelope";
 import { WishStory } from "./WishStory";
 import s from "./friendsJar.module.css";
 
-type Note = { id: string; body: string; sender: string; opened: number };
+import { JarArt, examples, type Note } from "./JarArt";
 type Inbox = {
   id: string;
   name: string;
@@ -716,19 +715,6 @@ function Invitation({ id, secondary }: { id: string; secondary: boolean }) {
   );
 }
 
-const examples = [
-  "Wishing you and your family good health, peace of mind and a very happy 2027.",
-  "May the new year bring you good news, old friends at your door and plenty of reasons to celebrate.",
-  "Wherever life takes you this year, remember how proud I am of you. You’ll always have a place at my table.",
-  "You’ve spent so many years making our dreams possible. I hope 2027 gives you time for a few of your own.",
-  "Here’s to more Sunday lunches together, longer phone calls and a house full of laughter.",
-  "I hope we’re still saying “one last song” at 2 a.m. when we’re 80.",
-  "May 2027 be the year that trip finally makes it out of our group chat.",
-  "I hope one day you see yourself the way we see you when you walk into a room.",
-  "More long drives, missed turns and the two of us getting every lyric wrong.",
-  "Here’s to a year of good news you can’t wait to call me about.",
-];
-
 function JarPreview() {
   const [sample, setSample] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -768,87 +754,9 @@ function JarPreview() {
           className={s.link}
           onClick={() => setSample((sample + 1) % examples.length)}
         >
-          <RotateCw size={16} aria-hidden /> Another sample
+          <RotateCw size={16} aria-hidden /> Read another wish
         </button>
       </dialog>
     </div>
-  );
-}
-
-function JarArt({
-  mode,
-  writing,
-  notes = [],
-  open,
-  busy,
-}: {
-  mode: "sample" | "guest" | "sent" | "owner" | "sealed";
-  writing?: boolean;
-  notes?: Note[];
-  open?: (n: Note) => void;
-  busy?: boolean;
-}) {
-  const sample = mode === "sample",
-    sent = mode === "sent";
-  return (
-    <span className={s.art} data-mode={mode}>
-      <span className={s.air} aria-hidden>
-        <i />
-        <i />
-        <i />
-        <i />
-        {sample && (
-          <>
-            <span className={s.flyLeft}>
-              <Envelope />
-            </span>
-            <span className={s.flyRight}>
-              <Envelope />
-            </span>
-          </>
-        )}
-      </span>
-      <svg viewBox="0 0 280 284" className={s.bottle} aria-hidden>
-        <use href="/wish-jar.svg#vessel" />
-        <use href="/wish-jar.svg#cap" className={s.lid} />
-        <use href="/wish-jar.svg#ribbon" />
-      </svg>
-      {writing && (
-        <span className={s.draft} aria-hidden>
-          <Envelope />
-        </span>
-      )}
-      {mode === "sealed" ? (
-        <LockKeyhole className={s.padlock} aria-label="Sealed" />
-      ) : (
-        <span className={s.slips}>
-          {Array.from(
-            { length: sample ? 5 : sent ? 1 : Math.min(6, notes.length) },
-            (_, i) => {
-              const n = notes[i];
-              const slip = <Envelope />;
-              return n ? (
-                <button
-                  key={n.id}
-                  disabled={busy}
-                  aria-label={
-                    "Open received wish " +
-                    (notes.length - i) +
-                    (n.opened ? "" : ", unread")
-                  }
-                  onClick={() => open?.(n)}
-                  data-read={!!n.opened}
-                >
-                  {slip}
-                  {!!n.opened && <Check size={14} />}
-                </button>
-              ) : (
-                <span key={i}>{slip}</span>
-              );
-            },
-          )}
-        </span>
-      )}
-    </span>
   );
 }

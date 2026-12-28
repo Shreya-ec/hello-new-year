@@ -27,7 +27,7 @@ for (const [width, height, path] of [
     assert.equal(await page.locator("#traditions").isVisible(), false);
     await page.locator(".pageGrip").press("Enter");
     await page.locator('header[data-reading="traditions"]').waitFor();
-    assert.equal(await page.locator("#traditions li").count(), 3);
+    assert.equal(await page.locator("#traditions li").count(), 0);
     assert.equal(await page.locator('a[href*="naturalearthdata"]').count(), 0);
     await page.getByRole("link", { name: "Explore all 10 traditions" }).click();
     await page.waitForURL("**/explore/#traditions");
@@ -49,7 +49,7 @@ for (const [width, height, path] of [
       top: button.getBoundingClientRect().top,
     })),
   );
-  assert.ok(hanging.every(({ clip }) => clip === (width > 740)));
+  assert.ok(hanging.every(({ clip }) => clip === width > 740));
   if (width > 740) {
     const middle = hanging[Math.floor(hanging.length / 2)];
     assert.ok(middle.top > hanging[0].top + 15);
@@ -76,12 +76,9 @@ for (const [width, height, path] of [
     const source = gallery.getByRole("link", {
       name: t.country + " source, " + t.source,
     });
-    if (width <= 740)
-      assert.equal(
-        await gallery.locator("a[target=_blank]:visible").count(),
-        0,
-      );
-    else assert.equal(await source.getAttribute("href"), t.url);
+    assert(await source.isVisible(), "Every tradition has a visible source");
+    assert.equal(await source.getAttribute("href"), t.url);
+    assert.equal(await source.getAttribute("target"), "_blank");
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth),
       width,

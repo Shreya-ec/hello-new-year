@@ -132,9 +132,10 @@ export default function Traditions({
   const count = list.length;
   const move = (n: number) => choose((index + n + count) % count);
   useEffect(() => {
-    const row = strip.current!;
+    const row = strip.current;
+    if (!row) return;
     const selected = row.children[index] as HTMLElement;
-    function align() {
+    const align = () => {
       const left =
         selected.offsetLeft + (selected.offsetWidth - row.clientWidth) / 2;
       row.scrollTo({
@@ -143,7 +144,7 @@ export default function Traditions({
           ? "instant"
           : "smooth",
       });
-    }
+    };
     const observer = new ResizeObserver(align);
     observer.observe(row);
     return () => observer.disconnect();
@@ -214,7 +215,9 @@ export default function Traditions({
         >
           <div className={styles.compass}>
             <div ref={globe} className={styles.globe}>
-              {visible && <TraditionGlobe country={story.country} />}
+              {visible && (
+                <TraditionGlobe country={story.country} preview={preview} />
+              )}
             </div>
             <div className={styles.selectCountry}>
               <Heading>
@@ -235,7 +238,7 @@ export default function Traditions({
                   <ChevronRight aria-hidden />
                 </button>
               </div>
-              <p>Swipe the globe or pick a stamp.</p>
+              {!preview && <p>Swipe the globe or pick a stamp.</p>}
             </div>
           </div>
           <div className={styles.feature}>
@@ -254,71 +257,80 @@ export default function Traditions({
                 <Art motif={story.motif} bottom />
               </article>
             </div>
-            <CardActions key={story.country} story={story} />
-            <a
-              className={styles.source}
-              href={story.url}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={story.country + " source, " + story.source}
-            >
-              {story.source} <ArrowUpRight size={15} aria-hidden />
-            </a>
+            {!preview && (
+              <>
+                <CardActions key={story.country} story={story} />
+                <a
+                  className={styles.source}
+                  href={story.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={story.country + " source, " + story.source}
+                >
+                  Source · {story.source} <ArrowUpRight size={15} aria-hidden />
+                </a>
+              </>
+            )}
           </div>
         </div>
-        <div role="group" aria-label="Choose a country">
-          <ol
-            className={
-              preview ? styles.strip : styles.strip + " " + styles.hanging
-            }
-            style={{ "--count": count } as CSSProperties}
-            ref={strip}
-          >
-            {list.map((t, i) => {
-              const tile = decorations(t.motif, false)[0].id;
-              // Height of the quadratic cord at the centre of this stamp.
-              const x = (i + 0.5) / count;
-              return (
-                <li
-                  key={t.country}
-                  style={
-                    { "--drop": 2 + 112 * x * (1 - x) + "px" } as CSSProperties
-                  }
-                >
-                  <button aria-pressed={i === index} onClick={() => choose(i)}>
-                    <span
-                      className={styles.stamp + " stamp"}
-                      style={{ backgroundColor: t.paper }}
+        {!preview && (
+          <div role="group" aria-label="Choose a country">
+            <ol
+              className={styles.strip + " " + styles.hanging}
+              style={{ "--count": count } as CSSProperties}
+              ref={strip}
+            >
+              {list.map((t, i) => {
+                const tile = decorations(t.motif, false)[0].id;
+                // Height of the quadratic cord at the centre of this stamp.
+                const x = (i + 0.5) / count;
+                return (
+                  <li
+                    key={t.country}
+                    style={
+                      {
+                        "--drop": 2 + 112 * x * (1 - x) + "px",
+                      } as CSSProperties
+                    }
+                  >
+                    <button
+                      aria-pressed={i === index}
+                      onClick={() => choose(i)}
                     >
-                      <picture>
-                        <source
-                          type="image/avif"
-                          srcSet="/traditions/stamps-512.avif"
-                        />
-                        <img
-                          loading="lazy"
-                          width="512"
-                          height="512"
-                          alt=""
-                          src="/traditions/stamps-512.webp"
-                          style={{
-                            transform:
-                              "translate(" +
-                              -25 * (tile % 4) +
-                              "%," +
-                              -25 * Math.floor(tile / 4) +
-                              "%)",
-                          }}
-                        />
-                      </picture>
-                    </span>
-                    {t.country}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+                      <span
+                        className={styles.stamp + " stamp"}
+                        style={{ backgroundColor: t.paper }}
+                      >
+                        <picture>
+                          <source
+                            type="image/avif"
+                            srcSet="/traditions/stamps-512.avif"
+                          />
+                          <img
+                            loading="lazy"
+                            width="512"
+                            height="512"
+                            alt=""
+                            src="/traditions/stamps-512.webp"
+                            style={{
+                              transform:
+                                "translate(" +
+                                -25 * (tile % 4) +
+                                "%," +
+                                -25 * Math.floor(tile / 4) +
+                                "%)",
+                            }}
+                          />
+                        </picture>
+                      </span>
+                      {t.country}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        )}
         {preview && (
           <Link
             prefetch={false}
@@ -333,20 +345,13 @@ export default function Traditions({
           </Link>
         )}
       </div>
-      {preview && (
-        <div className="exploreExtras">
-          {exploreTabs.slice(1).map((tab) => (
-            <Link prefetch={false} href={tab.href} key={tab.href}>
-              {tab.label} <ArrowUpRight size={18} aria-hidden />
-            </Link>
-          ))}
-        </div>
+      {!preview && (
+        <p className={styles.credit}>
+          <a href={collectionSource} target="_blank" rel="noreferrer">
+            Traditions via Brut
+          </a>
+        </p>
       )}
-      <p className={styles.credit}>
-        <a href={collectionSource} target="_blank" rel="noreferrer">
-          Traditions via Brut
-        </a>
-      </p>
     </section>
   );
 }

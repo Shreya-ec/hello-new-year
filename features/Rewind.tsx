@@ -9,7 +9,6 @@ import {
   Bookmark,
   BookOpen,
   Feather,
-  Images,
   LockKeyhole,
   Stars,
 } from "lucide-react";
@@ -268,11 +267,6 @@ function Rewind({
             ))}
           </select>
           <div className={s.extras}>
-            <Link href={activities.museum.href}>
-              <Images aria-hidden size={17} />
-              Memory Scrapbook
-              {photos.length ? " (" + photos.length + ")" : ""}
-            </Link>
             {selected && (
               <button onClick={() => show("archive")}>
                 <BookOpen aria-hidden size={17} />

@@ -14,7 +14,7 @@ const CelebrationCard = dynamic(() => import("./CelebrationCard"), {
   loading: () => <Loading>Opening card…</Loading>,
 });
 
-export function Midnight({ home = false }: { home?: boolean }) {
+export function Midnight() {
   const { wish, signature, submit } = useMidnightDrafts();
   const [panel, show] = useSelection("midnight", null);
   const drawer = useRef<HTMLElement>(null);
@@ -36,13 +36,12 @@ export function Midnight({ home = false }: { home?: boolean }) {
   }
   return (
     <MidnightStage
-      home={home}
       panel={panel}
       close={close}
-      actions={
+      actions={(done) => (
         <>
           <button
-            className="btn"
+            className={done ? "btn alt" : "btn"}
             aria-expanded={panel === "wish"}
             onClick={(e) => open("wish", e.currentTarget)}
           >
@@ -50,7 +49,7 @@ export function Midnight({ home = false }: { home?: boolean }) {
             Make a wish
           </button>
           <button
-            className="btn alt"
+            className={done ? "btn" : "btn alt"}
             aria-expanded={panel === "card"}
             onClick={(e) => open("card", e.currentTarget)}
           >
@@ -58,7 +57,7 @@ export function Midnight({ home = false }: { home?: boolean }) {
             Celebration card
           </button>
         </>
-      }
+      )}
     >
       {(city) =>
         panel && (

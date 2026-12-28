@@ -5,7 +5,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type PointerEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
 import { phoneFold, type Grip } from "@/lib/phoneFold";
@@ -21,12 +21,14 @@ const ease = (n: number) => n * n * (3 - 2 * n);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 function linkedChapter() {
-  const target = document.getElementById(location.hash.slice(1));
+  const target = document.getElementById(
+    location.hash === "#wishing" ? "stories" : location.hash.slice(1),
+  );
   return target?.closest<HTMLElement>(".journey > section");
 }
 
-// Lift just the paper geometry once. The hint never changes turn progress
-// or captures the pointer, so the visitor can grab the moving corner.
+// Nudge once on arrival and again if a touch misses the folded corner.
+// Never change the peel progress or take control of a real drag.
 function useCurlHint() {
   const [lift, setLift] = useState(0);
   useEffect(() => {
@@ -35,12 +37,14 @@ function useCurlHint() {
     );
     if (!phone.matches) return;
     let frame = 0;
-    const delay = window.setTimeout(() => {
+    let delay = window.setTimeout(nudge, 1100);
+    function nudge() {
       const start = performance.now();
       function tick(now: number) {
         const elapsed = now - start;
         if (elapsed >= 1200) {
-          stop();
+          frame = 0;
+          setLift(0);
           return;
         }
         setLift(
@@ -49,16 +53,32 @@ function useCurlHint() {
         frame = requestAnimationFrame(tick);
       }
       frame = requestAnimationFrame(tick);
-    }, 1100);
+    }
+    function onPress(event: PointerEvent) {
+      const target = event.target;
+      if (
+        event.pointerType === "touch" &&
+        target instanceof Element &&
+        target.closest('.book[data-sheet="day"]') &&
+        !target.closest(".pageGrip, .printedYear")
+      ) {
+        if (!frame) {
+          clearTimeout(delay);
+          delay = window.setTimeout(nudge, 160);
+        }
+        return;
+      }
+      stop();
+    }
     function stop() {
       clearTimeout(delay);
       cancelAnimationFrame(frame);
       setLift(0);
-      window.removeEventListener("pointerdown", stop, true);
+      window.removeEventListener("pointerdown", onPress, true);
       window.removeEventListener("keydown", stop, true);
       phone.removeEventListener("change", stop);
     }
-    window.addEventListener("pointerdown", stop, true);
+    window.addEventListener("pointerdown", onPress, true);
     window.addEventListener("keydown", stop, true);
     phone.addEventListener("change", stop);
     return stop;
@@ -209,13 +229,13 @@ export default function PageTurn({
     }
     animation.current = requestAnimationFrame(frame);
   }
-  function point(e: PointerEvent, r: DOMRect) {
+  function point(e: ReactPointerEvent, r: DOMRect) {
     return {
       x: clamp((e.clientX - r.left) / r.width),
       y: clamp((e.clientY - r.top) / r.height),
     };
   }
-  function begin(e: PointerEvent<HTMLDivElement>) {
+  function begin(e: ReactPointerEvent<HTMLDivElement>) {
     if (
       !e.isPrimary ||
       e.button !== 0 ||
@@ -242,7 +262,7 @@ export default function PageTurn({
       samples: [{ x: e.clientX, y: e.clientY, time: e.timeStamp }],
     };
   }
-  function move(e: PointerEvent<HTMLDivElement>) {
+  function move(e: ReactPointerEvent<HTMLDivElement>) {
     const d = drag.current;
     if (!d || d.id !== e.pointerId || locked.current) return;
     if (d.direct)
@@ -332,7 +352,7 @@ export default function PageTurn({
     }
     return progress;
   }
-  function release(e: PointerEvent<HTMLDivElement>) {
+  function release(e: ReactPointerEvent<HTMLDivElement>) {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     const final =

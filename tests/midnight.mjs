@@ -16,11 +16,10 @@ await ready();
 await button("Turn the page to the midnight sky").press("Enter");
 await page.locator('[data-sheet="night"]').waitFor();
 assert.equal(await button("Drag up for 2026").count(), 0);
-await page.getByRole("link", { name: "Explore the experience" }).click();
+await page.getByRole("link", { name: "Let’s begin" }).click();
 await button("Ambient sound").waitFor();
 await button("Menu").waitFor();
 assert.equal(await page.locator("#main-nav").isVisible(), false);
-await click("Cards, letters & more");
 await page.getByRole("link", { name: "Greeting Cards" }).click();
 await page.waitForURL("**/create/greeting/");
 await ready();
@@ -37,8 +36,12 @@ const checkSelector = async () => {
   const box = await selector.boundingBox();
   assert(Math.abs(box.x + box.width / 2 - page.viewportSize().width / 2) < 1);
 };
-await checkSelector();
-await page.getByRole("link", { name: "Enter Midnight" }).click();
+const finale = page.locator("#celebrate");
+await finale.getByRole("heading", { name: /Meet me at midnight\./ }).waitFor();
+await finale.getByRole("timer").waitFor();
+assert.equal(await finale.locator("select,button").count(), 0);
+assert.equal(await finale.locator("a").count(), 1);
+await page.getByRole("link", { name: "Celebrate with me" }).click();
 await page.waitForURL("**/midnight/");
 await ready();
 await checkSelector();
@@ -127,6 +130,8 @@ await page.clock.setFixedTime(new Date("2027-01-01T05:00:00Z"));
 await ready();
 await button("Turn the page to the midnight sky").press("Enter");
 await page.locator(".nextSheet").getByText("Happy New Year!").waitFor();
+await finale.getByRole("heading", { name: "Hello, 2027" }).waitFor();
+assert.equal(await finale.getByRole("timer").count(), 0);
 await browser.close();
 console.log(
   "PASS mobile navigation, sound, motion, midnight boundaries, wish, card and clear",

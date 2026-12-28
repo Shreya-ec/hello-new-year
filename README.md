@@ -8,8 +8,8 @@ Pull the corner halfway and the page waits for you. Give it a flick, drag past 6
 
 ## Five stops before midnight
 
-- **[Reflect](https://hellonewyear.pages.dev/#stories)** · Open the blush album. Pick a photo and write down the part the camera missed.
-- **[Create](https://hellonewyear.pages.dev/#dream)** · Pin a dream to lavender paper or [make a greeting](https://hellonewyear.pages.dev/create/greeting/). Choose **Parents & Elders** for English and Hindi blessings in lotus and marigold designs.
+- **[Reflect](https://hellonewyear.pages.dev/#stories)** · Open the blush album. Write down a moment you would live twice.
+- **[Create](https://hellonewyear.pages.dev/#dream)** · Make a photo collage in [Vision Board Studio](https://hellonewyear.pages.dev/create/vision-board/) or [make a greeting](https://hellonewyear.pages.dev/create/greeting/). Choose **Parents & Elders** for English and Hindi blessings in lotus and marigold designs.
 - **[Celebrate](https://hellonewyear.pages.dev/#traditions)** · Spin the globe. What do twelve grapes in Spain and an empty suitcase in Colombia have in common?
 - **[Play](https://hellonewyear.pages.dev/#play)** · Spin the prize wheel, test the group’s memory or [invite friends to fill your Wish Jar](https://hellonewyear.pages.dev/play/wish-jar/).
 - **[Midnight](https://hellonewyear.pages.dev/#celebrate)** · Find your city under the stars, make a wish and watch the clock strike twelve.

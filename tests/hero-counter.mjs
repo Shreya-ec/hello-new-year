@@ -3,15 +3,18 @@ import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
 const base = process.env.BASE || "http://127.0.0.1:3177/";
 try {
-  for (const [width, height] of [
-    [320, 568],
-    [390, 844],
-    [1366, 820],
+  for (const [width, height, showsLead] of [
+    [320, 568, false],
+    [375, 667, false],
+    [667, 375, false],
+    [360, 740, true],
+    [390, 844, true],
+    [1366, 820, true],
   ]) {
     const page = await browser.newPage({
       viewport: { width, height },
-      hasTouch: width < 600,
-      isMobile: width < 600,
+      hasTouch: Math.min(width, height) < 600,
+      isMobile: Math.min(width, height) < 600,
       timezoneId: "UTC",
     });
     page.setDefaultTimeout(7000);
@@ -28,9 +31,13 @@ try {
           .textContent === "12",
     );
     const lead = await page.locator(".heroLead").boundingBox();
+    assert.equal(Boolean(lead), showsLead);
     const actions = await page.locator(".heroCopy .actions").boundingBox();
     assert(actions.y + actions.height <= height);
-    if (width < 600) assert(actions.y - lead.y - lead.height >= 12);
+    if (width < 600) {
+      const copy = lead ?? (await page.locator(".heroCopy h2").boundingBox());
+      assert(actions.y - copy.y - copy.height >= 12);
+    }
     const last = digits.last();
     const position = await last.boundingBox();
     const cells = last.locator("span");

@@ -1,18 +1,12 @@
 import { Museum } from "@/features/reflect";
-import { pageSeo } from "@/lib/seo";
 
-const seo = pageSeo(
-  "/reflect/memory-museum",
-  "Photo Scrapbook & Memory Collage Maker",
-  "Arrange up to 12 photos from 2026, add dates and captions, then download a personal memory collage. Your photos stay in your browser.",
-);
-export const metadata = seo.metadata;
+// Keep old bookmarks and saved photo albums available without advertising a second editor.
+export const metadata = {
+  title: "Memory Scrapbook · Saved Work | HELLO 2027",
+  description: "Reopen a scrapbook you saved in this browser.",
+  robots: { index: false, follow: false },
+};
 
 export default function Page() {
-  return (
-    <>
-      <Museum />
-      {seo.schema}
-    </>
-  );
+  return <Museum />;
 }

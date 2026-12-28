@@ -124,8 +124,10 @@ function draw(
 
 export default function TraditionGlobe({
   country,
+  preview,
 }: {
   country: Story["country"];
+  preview: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef<number[] | null>(null);
@@ -150,6 +152,7 @@ export default function TraditionGlobe({
     const observer = new ResizeObserver(fit);
     observer.observe(surface);
     const goal = [lon + 8, lat * 0.67];
+    const firstView = !view.current;
     const [x, y] = view.current ?? goal;
     const dx = ((goal[0] - x + 540) % 360) - 180;
     const start = performance.now();
@@ -164,15 +167,35 @@ export default function TraditionGlobe({
         );
       else view.current = goal;
     }
-    render(
-      !view.current || matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? 1
-        : 0,
-    );
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    render(firstView || motion.matches ? 1 : 0);
+
+    // The globe preloads offscreen. Wait until it can actually be seen
+    // before giving the longitudes one gentle sweep and returning to centre.
+    let entry: IntersectionObserver | undefined;
+    if (firstView && preview && !motion.matches) {
+      entry = new IntersectionObserver(
+        ([visible]) => {
+          if (visible.intersectionRatio < 0.8) return;
+          entry?.disconnect();
+          const start = performance.now();
+          function hint(now: number) {
+            const t = motion.matches ? 1 : Math.min(1, (now - start) / 1050);
+            const shift = 16 * Math.sin(Math.PI * t) ** 2;
+            draw(ctx!, goal[0] + shift, goal[1], marker);
+            if (t < 1) frame = requestAnimationFrame(hint);
+          }
+          frame = requestAnimationFrame(hint);
+        },
+        { threshold: 0.8 },
+      );
+      entry.observe(surface);
+    }
     return () => {
+      entry?.disconnect();
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [country]);
+  }, [country, preview]);
   return <canvas ref={canvas} width={720} height={720} aria-hidden />;
 }

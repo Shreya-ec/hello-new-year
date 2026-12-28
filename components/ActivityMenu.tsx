@@ -1,57 +1,90 @@
-"use client";
-import { useEffect, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
-import { useSelection } from "./ReturnPlace";
+import Link from "next/link";
+import {
+  ArrowRight,
+  BookOpen,
+  Feather,
+  HeartHandshake,
+  Image as Picture,
+  ListChecks,
+  Mail,
+  Sparkles,
+} from "lucide-react";
+import { activities } from "@/lib/navigation";
+import styles from "./ActivityMenu.module.css";
 
-// The same links stay in the page layout on wider screens. Remember the
-// expanded section with its history entry so Back lands on the original link.
+const { bucket, letter, greeting, goodies, reset, leave, journal } = activities;
+const featured = [
+  [greeting, HeartHandshake, "Send a wish on WhatsApp"],
+  [letter, Mail, "A note to open later"],
+  [bucket, ListChecks, "Plan a few firsts"],
+] as const;
+const create = [
+  ...featured,
+  [goodies, Picture, "Save a design or calendar"],
+  [reset, Sparkles, "Pick one small change"],
+] as const;
+const reflect = [
+  [leave, Feather, "Turn your list into a Story card"],
+  [journal, BookOpen, "Read your earlier notes"],
+] as const;
+
 export function ActivityMenu({
   area,
-  label,
-  children,
+  hasJournal,
+  home,
 }: {
-  area: "reflectMenu" | "createMenu";
-  label: string;
-  children: ReactNode;
+  area: "create" | "reflect";
+  hasJournal?: boolean;
+  home?: boolean;
 }) {
-  const [open, setOpen] = useSelection(area, false);
-  useEffect(() => {
-    // Deep links such as /#leave-behind still open inside the correct chapter.
-    function revealTarget() {
-      if (document.getElementById(area)?.querySelector(":target"))
-        setOpen(true);
-    }
-    revealTarget();
-    window.addEventListener("hashchange", revealTarget);
-    return () => window.removeEventListener("hashchange", revealTarget);
-  }, [area, setOpen]);
+  const options =
+    area === "reflect"
+      ? reflect.slice(0, hasJournal ? 2 : 1)
+      : home
+        ? featured
+        : create;
+  const heading = area === "create" ? "Creative tools" : "Also in Reflect";
   return (
-    <>
-      <button
-        type="button"
-        className="activityToggle"
-        aria-controls={area}
-        aria-expanded={open}
-        onClick={() => {
-          setOpen(!open);
-          if (!open) {
-            requestAnimationFrame(() => {
-              document.getElementById(area)?.scrollIntoView({
-                block: "nearest",
-                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-                  ? "instant"
-                  : "smooth",
-              });
-            });
-          }
-        }}
-      >
-        {label}
-        <ChevronDown size={17} aria-hidden />
-      </button>
-      <div className="activityLinks" id={area}>
-        {children}
+    <div
+      role="group"
+      id={area === "create" && !home ? "tools" : undefined}
+      className={styles.menu}
+      data-area={area}
+      data-preview={home || undefined}
+      aria-label={heading}
+    >
+      {(home || area === "reflect") && (
+        <div className={styles.heading}>
+          {home ? (
+            <Link href="/create/#tools" prefetch={false}>
+              All creative tools <ArrowRight size={15} aria-hidden />
+            </Link>
+          ) : (
+            <p>{heading}</p>
+          )}
+        </div>
+      )}
+      <div className={styles.options}>
+        {options.map(([item, Icon, detail], index) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            prefetch={false}
+            id={item === leave ? "leave-behind" : undefined}
+            aria-label={item.label}
+            aria-describedby={area + "-choice-" + index}
+          >
+            <span className={styles.print} aria-hidden>
+              <Icon size={23} strokeWidth={1.65} />
+            </span>
+            <span className={styles.copy}>
+              <strong>{item.label}</strong>
+              <span id={area + "-choice-" + index}>{detail}</span>
+            </span>
+            <ArrowRight size={18} aria-hidden />
+          </Link>
+        ))}
       </div>
-    </>
+    </div>
   );
 }

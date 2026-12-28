@@ -70,10 +70,18 @@ const categories = [
   ["family", "Family celebrations"],
   ["romantic", "Romantic celebrations"],
   ["outdoors", "Outdoor experiences"],
+  ["rituals", "Year-end rituals"],
 ] as const;
 
-function Celebration({ slug }: { slug: Plan }) {
-  const plan = plans[slug];
+function Celebration({
+  slug,
+  at,
+  pick,
+}: {
+  slug: Plan | "rituals";
+  at: number;
+  pick: (at: number) => void;
+}) {
   const category = slug === "digital" ? "friends" : slug;
   return (
     <section className={styles.ideas}>
@@ -97,39 +105,50 @@ function Celebration({ slug }: { slug: Plan }) {
           </button>
         ))}
       </div>
-      <div {...scrollScene} className={styles.inspiration}>
-        <figure className={styles.print} data-depth="paper">
-          <img src={muse(plan.photo)} alt="" width="480" height="480" />
-          <figcaption>
-            {slug === "outdoors" ? "January 1" : "December 31"}
-          </figcaption>
-        </figure>
-        <div className={styles.description}>
-          <div aria-live="polite" aria-atomic="true">
-            <h2>{plan.title}</h2>
-            <p>{plan.idea}</p>
-            <div className={styles.setup}>
-              <span>Bring along</span>
-              {plan.setup}
-            </div>
-          </div>
-          {category === "friends" && (
-            <button
-              className="under"
-              onClick={() => {
-                location.hash =
-                  slug === "digital" ? "ideas-friends" : "ideas-digital";
-              }}
-            >
-              {slug === "digital"
-                ? "Together in person? Try the awards show"
-                : "Far apart? Try a listening party"}{" "}
-              <ArrowRight size={16} aria-hidden />
-            </button>
-          )}
-        </div>
-      </div>
+      {slug === "rituals" ? (
+        <Before at={at} pick={pick} />
+      ) : (
+        <PlanDetails slug={slug} />
+      )}
     </section>
+  );
+}
+
+function PlanDetails({ slug }: { slug: Plan }) {
+  const plan = plans[slug];
+  return (
+    <div {...scrollScene} className={styles.inspiration}>
+      <figure className={styles.print} data-depth="paper">
+        <img src={muse(plan.photo)} alt="" width="480" height="480" />
+        <figcaption>
+          {slug === "outdoors" ? "January 1" : "December 31"}
+        </figcaption>
+      </figure>
+      <div className={styles.description}>
+        <div aria-live="polite" aria-atomic="true">
+          <h2>{plan.title}</h2>
+          <p>{plan.idea}</p>
+          <div className={styles.setup}>
+            <span>Bring along</span>
+            {plan.setup}
+          </div>
+        </div>
+        {(slug === "friends" || slug === "digital") && (
+          <button
+            className="under"
+            onClick={() => {
+              location.hash =
+                slug === "digital" ? "ideas-friends" : "ideas-digital";
+            }}
+          >
+            {slug === "digital"
+              ? "Together in person? Try the awards show"
+              : "Far apart? Try a listening party"}{" "}
+            <ArrowRight size={16} aria-hidden />
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 const tasks = [
@@ -149,10 +168,6 @@ function Before({ at, pick }: { at: number; pick: (value: number) => void }) {
   const kept = tasks.filter((t) => done.includes(t));
   return (
     <section className={styles.before}>
-      <h1>
-        Before the year <em>ends</em>
-      </h1>
-      <p>Try one idea that feels right, or just browse.</p>
       <div className={styles.paper}>
         <Paperclip
           className={styles.clip}
@@ -213,7 +228,10 @@ export function Explore() {
   const [at, pick] = useSelection("before", 0);
   useEffect(() => {
     function sync() {
-      const next = window.location.hash;
+      const next =
+        window.location.hash === "#before"
+          ? "#ideas-rituals"
+          : window.location.hash;
       if (
         next.startsWith("#traditions-") &&
         history.state?.helloPlace?.selections?.country === undefined
@@ -232,12 +250,7 @@ export function Explore() {
     return () => window.removeEventListener("hashchange", sync);
   }, [choose]);
   const slug = hash.slice("#ideas-".length);
-  const tab =
-    hash === "#before"
-      ? 2
-      : hash === "#ideas" || hash.startsWith("#ideas-")
-        ? 1
-        : 0;
+  const tab = hash === "#ideas" || hash.startsWith("#ideas-") ? 1 : 0;
   return (
     <div className={styles.explore}>
       <div className={styles.tabs} role="group" aria-label="Celebrate">
@@ -257,12 +270,18 @@ export function Explore() {
       </div>
       {tab === 0 ? (
         <Traditions index={country} choose={choose} />
-      ) : tab === 1 ? (
-        <Celebration
-          slug={Object.hasOwn(plans, slug) ? (slug as Plan) : "cosy"}
-        />
       ) : (
-        <Before at={at} pick={pick} />
+        <Celebration
+          at={at}
+          pick={pick}
+          slug={
+            slug === "rituals"
+              ? slug
+              : Object.hasOwn(plans, slug)
+                ? (slug as Plan)
+                : "cosy"
+          }
+        />
       )}
       <div className={styles.related}>
         <Link prefetch={false} href={activities.wrapped.href}>

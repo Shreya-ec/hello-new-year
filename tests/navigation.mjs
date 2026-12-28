@@ -17,7 +17,6 @@ const menu = ["Reflect", "Create", "Celebrate", "Play", "Midnight"];
 const groups = {
   Reflect: {
     "Rewind 2026": "reflect/2026-wrapped",
-    "Memory Scrapbook": "reflect/memory-museum",
     "Leave It in 2026": "reflect/leave-it",
   },
   Create: {
@@ -52,13 +51,13 @@ try {
     await page
       .locator(".journey > section")
       .evaluateAll((items) => items.map((i) => i.id)),
-    ["wishing", "stories", "dream", "traditions", "play", "celebrate"],
+    ["stories", "dream", "traditions", "play", "wish-jar", "celebrate"],
   );
   await button("Turn the page to the midnight sky").press("Enter");
   const enterJourney = async () => {
     await page.locator("header").waitFor({ state: "hidden" });
-    await link("Explore the experience").click();
-    await page.locator('header[data-reading="wishing"]').waitFor();
+    await link("Let’s begin").click();
+    await page.locator('header[data-reading="stories"]').waitFor();
   };
   await enterJourney();
   await checkMenu();
@@ -82,22 +81,43 @@ try {
     await page.waitForURL(parent);
     if (section === "Play") {
       await page.locator("#play h3").first().waitFor();
-      assert.deepEqual(
-        await page.locator("#play h3").allTextContents(),
-        Object.keys(group),
-      );
+      assert.deepEqual(await page.locator("#play h3").allTextContents(), [
+        "Discover your era",
+        "Reveal your fortune",
+        "Party Games",
+      ]);
     }
     for (const [name, path] of Object.entries(group)) {
       if (section === "Reflect")
         await link(
-          name === "Rewind 2026" ? "Turn the first page" : name,
+          name === "Rewind 2026" ? "Revisit my year" : "Let it go",
         ).click();
-      else if (section === "Create")
+      else if (section === "Create") {
+        if (name === "Wallpapers & Printables" || name === "Guided Reset") {
+          assert.equal(await link(name).count(), 0);
+          await link("All creative tools").click();
+          await page.waitForURL(base + "create/#tools");
+        }
         await link(
-          name === "Vision Board Studio" ? "Open the studio" : name,
+          name === "Vision Board Studio" ? "Start creating" : name,
         ).click();
-      else await page.getByRole("heading", { name, exact: true }).click();
-      await page.waitForURL(base + path + "/");
+      } else if (name === "Wish Jar") {
+        await link("Wish Jar").click();
+        await page.waitForURL(base + "#wish-jar");
+        await link("Open Wish Jar").click();
+      } else {
+        const invitation = {
+          "2027 Era Quiz": "Discover your era",
+          "Fortune Cards": "Reveal your fortune",
+        };
+        await link(invitation[name] ?? name).click();
+      }
+      await page.waitForURL(
+        base +
+          path +
+          "/" +
+          (name === "Vision Board Studio" ? "#template-0" : ""),
+      );
       await page
         .getByRole("heading", { name, exact: true, level: 1 })
         .waitFor();
@@ -117,6 +137,16 @@ try {
         .locator("header")
         .getByRole("button", { name: "Back", exact: true })
         .click();
+      if (
+        name === "Wish Jar" ||
+        name === "Wallpapers & Printables" ||
+        name === "Guided Reset"
+      ) {
+        await page.waitForURL(
+          base + (name === "Wish Jar" ? "#wish-jar" : "create/#tools"),
+        );
+        await page.goBack();
+      }
       await page.waitForURL(parent);
       await page.locator("header[data-reading=" + anchor + "]").waitFor();
     }
@@ -127,14 +157,15 @@ try {
   await checkMenu();
   await link("Celebrate").click();
   await page.waitForURL(base + "#traditions");
-  await link("Celebration Ideas").click();
+  await link("Explore all 10 traditions").click();
+  await button("Celebration Ideas").click();
   await page.waitForURL(base + "explore/#ideas");
   await button("Friends & parties").click();
   await page.waitForURL("**/#ideas-friends");
   await page.reload();
   const awards = page.getByRole("heading", { name: "The tiny awards show" });
   await awards.waitFor();
-  await button("Year-End Activities").click();
+  await button("Year-end rituals").click();
   const task = page.getByRole("checkbox").first();
   await task.check();
   await page.goBack();
@@ -142,15 +173,15 @@ try {
   await page.goForward();
   await task.waitFor();
   assert(await task.isChecked());
-  await button("Celebration Ideas").click();
+  await button("Friends & parties").click();
   await awards.waitFor();
-  await button("Year-End Activities").click();
+  await button("Year-end rituals").click();
   await page.reload();
   await page.locator("input:checked").waitFor();
   await button("World Traditions").click();
   await page.getByRole("heading", { name: "The Grape Theory" }).waitFor();
   await button("Privacy & saved work").click();
-  await link("Year-End Activities").click();
+  await link("Year-end rituals").click();
   await page.locator("input:checked").waitFor();
   console.log(
     "PASS Explore tabs, history, saved checklist and return from Saved work",
@@ -204,7 +235,8 @@ try {
   await page.waitForURL(base + "#celebrate");
   await page.locator("header[data-reading=celebrate]").waitFor();
   assert.equal(await button("Make a wish").count(), 0);
-  await link("Enter Midnight").click();
+  assert.equal(await button("Celebration card").count(), 0);
+  await link("Celebrate with me").click();
   await page.waitForURL(base + "midnight/");
   await button("Make a wish").click();
   await page.getByRole("heading", { name: "My midnight wish" }).waitFor();

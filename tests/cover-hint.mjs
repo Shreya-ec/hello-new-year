@@ -50,14 +50,30 @@ try {
     assert.deepEqual(await tip(), rest);
     assert.equal(await cover.getAttribute("data-progress"), "0");
     assert.equal(await page.locator(".journey").isVisible(), false);
+    if (mobile) {
+      await page.touchscreen.tap(width * 0.28, height * 0.23);
+      if (motion) {
+        await page.waitForFunction(
+          (y) =>
+            (parseFloat(document.querySelector(".gripFocus").style.top) *
+              innerHeight) /
+              100 >
+            y + 4,
+          rest[1],
+        );
+      } else {
+        await page.waitForTimeout(540);
+        assert.deepEqual(await tip(), rest);
+      }
+      assert.equal(await cover.getAttribute("data-progress"), "0");
+    }
     await grip.press("Enter");
-    await page.getByRole("link", { name: "Explore the experience" }).click();
-    await page.locator("header[data-reading=wishing]").waitFor();
-    await page.getByRole("button", { name: "More fun" }).click();
-    await page.getByRole("link", { name: "Start a party game" }).click();
-    await page.waitForURL("**/play/party-games/");
+    await page.getByRole("link", { name: "Let’s begin" }).click();
+    await page.locator("header[data-reading=stories]").waitFor();
+    await page.getByRole("link", { name: "Revisit my year" }).click();
+    await page.waitForURL("**/reflect/2026-wrapped/");
     await page.goBack();
-    await page.locator("header[data-reading=wishing]").waitFor();
+    await page.locator("header[data-reading=stories]").waitFor();
     await page.reload();
     await cover.waitFor();
     assert.equal(new URL(page.url()).hash, "");
@@ -100,14 +116,13 @@ try {
     await grip.press("Enter");
     await page.locator('[data-sheet="night"]').waitFor();
     assert.equal(await page.evaluate(() => scrollY), 0);
-    assert.equal(
-      await page
-        .getByRole("button", { name: "More fun" })
-        .getAttribute("aria-pressed"),
-      "true",
-    );
+    await page.getByRole("link", { name: "Revisit my year" }).waitFor();
     await page.close();
-    console.log("PASS curl frames, Back, reload and choice", width, shapes);
+    console.log(
+      "PASS curl frames, Back, reload and first chapter",
+      width,
+      shapes,
+    );
   }
 } finally {
   await browser.close();

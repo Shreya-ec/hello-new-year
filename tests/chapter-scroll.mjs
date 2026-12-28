@@ -25,8 +25,8 @@ try {
       window.positions = [];
       addEventListener("scroll", () => window.positions.push(scrollY));
     });
-    async function follow(link, id, reduced = false) {
-      if (phone && id !== "wishing" && !(await link.isVisible()))
+    async function follow(link, id, reduced = false, viaMenu = true) {
+      if (phone && viaMenu && !(await link.isVisible()))
         await click(page.getByRole("button", { name: "Menu", exact: true }));
       const start = await page.evaluate(() => {
         window.positions = [];
@@ -41,7 +41,7 @@ try {
           Math.abs(
             el.getBoundingClientRect().top -
               parseFloat(getComputedStyle(el).scrollMarginTop),
-          ) < 1.5
+          ) <= 0.5
         );
       }, id);
       const moves = await page.evaluate(
@@ -58,11 +58,13 @@ try {
       );
     }
     await follow(
-      page.getByRole("link", { name: "Explore the experience" }),
-      "wishing",
+      page.getByRole("link", { name: "Let’s begin" }),
+      "stories",
+      false,
+      false,
     );
     await follow(menu("Play"), "play");
-    const wheel = page.getByRole("button", { name: "Spin for a surprise" });
+    const wheel = page.getByRole("button", { name: "Spin the wheel" });
     const geometry = () =>
       wheel.evaluate((el) => {
         const rect = el.getBoundingClientRect();
@@ -91,7 +93,7 @@ try {
       await touch("touchEnd");
     } else await page.mouse.wheel(0, 100);
     await page.waitForFunction(() => {
-      const el = document.getElementById("celebrate");
+      const el = document.getElementById("wish-jar");
       return (
         Math.abs(
           el.getBoundingClientRect().top -
@@ -108,8 +110,6 @@ try {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await follow(menu("Create"), "dream", true);
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    if (phone)
-      await click(page.getByRole("button", { name: "Cards, letters & more" }));
     await page.getByRole("link", { name: "Bucket List", exact: true }).click();
     await page.waitForURL("**/create/bucket-list/");
     if (phone)

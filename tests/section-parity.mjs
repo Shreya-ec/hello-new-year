@@ -6,13 +6,13 @@ const browser = await chromium.launch({ channel: "chrome" });
 const pairs = [
   ["stories", "reflect", ["figure img", "figcaption", ".btn"]],
   ["dream", "create", ["canvas", ".btn"]],
-  ["traditions", "explore", ["canvas", "article", "article p", ".stamp img"]],
+  ["traditions", "explore", ["canvas", "article", "article p"]],
   [
     "play",
     "play",
-    ['button[aria-label="Spin for a surprise"]', 'a[aria-label="Party Games"]'],
+    ['button[aria-label^="Spin "]', 'a[aria-label="Party Games"]'],
   ],
-  ["celebrate", "midnight", ["select", ".digits", ".digits small"]],
+  ["celebrate", "midnight", [".digits", ".digits small"]],
 ];
 
 async function appearance(root, selectors, heading) {
@@ -31,8 +31,6 @@ async function appearance(root, selectors, heading) {
           color: s.color,
           background: s.backgroundColor,
           radius: s.borderRadius,
-          // The preview has three stamps and Explore has ten. Compare
-          // their positions within their buttons.
           x: Math.round(
             x -
               (el.parentElement?.closest("button")?.getBoundingClientRect().x ??
@@ -49,9 +47,9 @@ async function appearance(root, selectors, heading) {
 }
 
 try {
-  for (const width of [390, 820, 1440]) {
+  for (const width of [390, 820, 1280, 1440]) {
     const context = await browser.newContext({
-      viewport: { width, height: 844 },
+      viewport: { width, height: width === 1280 ? 720 : 844 },
       reducedMotion: "reduce",
     });
     const home = await context.newPage();
@@ -62,25 +60,101 @@ try {
     await home.locator(".pageGrip").press("Enter");
     for (const [id, path, selectors] of pairs) {
       await inner.goto(base + path + "/");
-      const shared =
-        width === 390 && id === "traditions"
-          ? selectors.filter((s) => s !== ".stamp img")
-          : selectors;
-      const expected = await appearance(inner.locator("main"), shared, "h1");
-      const actual = await appearance(home.locator("#" + id), shared, "h2");
-      assert.deepEqual(actual, expected);
+      const expected = await appearance(inner.locator("main"), selectors, "h1");
+      const actual = await appearance(home.locator("#" + id), selectors, "h2");
+      if (id === "stories" || id === "dream") {
+        // The shorter homepage CTA labels share the studio and album button styles.
+        const cta = actual.at(-1);
+        assert(cta.height >= 44 && cta.x >= 0 && cta.x + cta.width <= width);
+        if (id === "dream" && width === 390) {
+          assert.equal(cta.width, 330);
+          assert.equal(cta.x, (width - cta.width) / 2);
+        }
+        assert.deepEqual(cta, {
+          ...expected.at(-1),
+          width: cta.width,
+          x: cta.x,
+        });
+        if (id === "stories") {
+          // The shared scrapbook scales to sit beside a second invitation.
+          assert.equal(actual[1].image, expected[1].image);
+          assert.equal(actual[1].image, "/holi-nandgaon.webp");
+          for (const [i, part] of actual.slice(0, -1).entries()) {
+            assert.equal(part.color, expected[i].color);
+            assert(part.width > 0 && part.height > 0 && part.width <= width);
+          }
+          const reflect = home.locator("#stories");
+          assert.deepEqual(await reflect.locator("h2").allTextContents(), [
+            "Rewind 2026",
+            "Leave It in 2026",
+          ]);
+          const links = reflect.getByRole("link");
+          assert.deepEqual(await links.allInnerTexts(), [
+            "Revisit my year",
+            "Let it go",
+          ]);
+          const revisit = await links.first().boundingBox();
+          const release = await links.last().boundingBox();
+          assert(
+            release.height >= 44 &&
+              release.x >= 0 &&
+              release.x + release.width <= width,
+          );
+          if (width === 390) {
+            assert(release.y > revisit.y + revisit.height);
+          } else {
+            assert(Math.abs(release.y - revisit.y) < 1);
+            assert(release.x > revisit.x + revisit.width);
+          }
+        } else {
+          assert.deepEqual(actual.slice(0, -1), expected.slice(0, -1));
+        }
+      } else if (id === "celebrate") {
+        // The longer invitation uses smaller script. Both clocks keep the same legible digits.
+        assert.equal(actual[0].color, expected[0].color);
+        assert(actual[0].height > 0 && actual[0].width <= width);
+        assert.deepEqual(actual.slice(1), expected.slice(1));
+      } else if (id === "play") {
+        assert.equal(actual[0].color, expected[0].color);
+        assert(actual[1].width < expected[1].width, "Smaller homepage wheel");
+        assert(actual[2].width > actual[1].width, "Games get more room");
+        assert(actual[2].height >= 44);
+        assert.equal(await home.locator("#play h3").count(), 3);
+        assert.equal(
+          await home.locator("#play a[href='#wish-jar']").count(),
+          1,
+        );
+      } else if (id === "traditions") {
+        // The homepage intentionally scales the globe and card to fit a shorter preview.
+        for (const [i, part] of actual.entries()) {
+          assert.equal(part.color, expected[i].color);
+          assert.equal(part.background, expected[i].background);
+          assert(part.width > 0 && part.width <= width);
+        }
+      } else assert.deepEqual(actual, expected);
       if (id === "dream") {
-        // Homepage stationery is intentionally compact. Match destinations,
-        // then check the responsive layout of the three samples.
-        if (width === 390)
-          await home
-            .getByRole("button", { name: "Cards, letters & more" })
-            .click();
+        const studio = home.locator("#dream");
+        assert.equal(
+          await studio.getByText("Also create", { exact: true }).count(),
+          0,
+        );
+        if (width === 1280) {
+          const overflow = await studio.evaluate(
+            (el) =>
+              el.getBoundingClientRect().height +
+              parseFloat(getComputedStyle(el).scrollMarginTop) -
+              innerHeight,
+          );
+          assert(
+            overflow <= 0.5,
+            "Create exceeds the laptop viewport by " + overflow + "px",
+          );
+        }
         const boxes = [];
         for (const name of [
-          "Bucket List",
-          "Letter to Future Self",
           "Greeting Cards",
+          "Letter to Future Self",
+          "Bucket List",
         ]) {
           const sample = home
             .locator("#dream")
@@ -107,20 +181,22 @@ try {
         for (let i = 1; i < boxes.length; i++) {
           const prev = boxes[i - 1],
             curr = boxes[i];
-          assert.equal(prev.y, curr.y, "Stationery stays in one row");
-          assert(prev.x + prev.width <= curr.x, "Samples do not overlap");
+          if (width === 390) {
+            assert.equal(prev.x, curr.x);
+            assert(
+              prev.y + prev.height < curr.y,
+              "Separate mobile tap targets",
+            );
+          } else {
+            assert.equal(prev.y, curr.y, "Activities stay in one row");
+            assert(prev.x + prev.width < curr.x, "Activities do not overlap");
+          }
         }
       }
       console.log("PASS matching layout and styles", path, width);
     }
-    if (width === 390) {
-      assert.equal(
-        await home.locator("#traditions .stamp").first().isVisible(),
-        false,
-      );
-      await home.getByRole("button", { name: "Previous destination" }).click();
-    } else
-      await home.getByRole("button", { name: "Japan", exact: true }).click();
+    assert.equal(await home.locator("#traditions .stamp").count(), 0);
+    await home.getByRole("button", { name: "Previous destination" }).click();
     await home.getByRole("link", { name: "Explore all 10 traditions" }).click();
     await home.waitForURL("**/explore/#traditions-japan");
     await home.getByRole("heading", { name: "108 Chimes" }).waitFor();
