@@ -1,4 +1,5 @@
 "use client";
+import { insight } from "@/lib/insights";
 import dynamic from "next/dynamic";
 import { useState, useRef, useEffect } from "react";
 import { Sheet, Loading } from "@/components/UI";
@@ -41,10 +42,11 @@ export default function Board() {
       enter(true);
     }
   }, [ready, exists]);
-  async function store(next: BoardData) {
+  async function store(next: BoardData, explicit = false) {
     const version = ++revision.current;
     report("Saving…");
     const ok = await persist(next);
+    if (explicit && ok) insight("done");
     if (version === revision.current)
       report(ok ? "Saved in this browser" : "Unsaved · Download a copy");
   }
@@ -127,7 +129,7 @@ export default function Board() {
       canUndo={!!undo.length}
       canRedo={!!redo.length}
       restore={restore}
-      store={store}
+      store={(next) => store(next, true)}
       status={
         status ||
         (exists ? "Saved in this browser" : "Edit or save to keep this board")

@@ -1,5 +1,6 @@
 "use client";
 
+import { insight } from "@/lib/insights";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Copy, Share2, X } from "lucide-react";
@@ -8,6 +9,7 @@ import { notice } from "@/lib/notice";
 
 // Return false only when the caller should offer a manual fallback.
 export async function shareFiles(files: File[]) {
+  insight("share");
   const data = { files };
   try {
     if (!navigator.share || !navigator.canShare?.(data)) return false;

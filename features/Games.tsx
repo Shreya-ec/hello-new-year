@@ -1,4 +1,5 @@
 "use client";
+import { insight } from "@/lib/insights";
 import { useContext, useLayoutEffect, useState } from "react";
 import { CurrentGame, useSelection } from "@/components/ReturnPlace";
 import { PartyPrint, type PartyRow } from "./PartyPrint";
@@ -38,6 +39,7 @@ function dealRounds<T>(pack: T[], count: number, first?: number) {
 }
 
 function startGame(mode: number, first?: number) {
+  insight("game", mode);
   const total = rounds[mode];
   return {
     id: Date.now(),
@@ -78,6 +80,7 @@ function Round({
   ];
   const counts = [0, 1].map((i) => votes.filter((v) => v === i).length);
   function advance(correct?: boolean) {
+    if (n + 1 === total) insight("done");
     let row: PartyRow | undefined;
     if (mode === 0 && correct !== undefined)
       row = {

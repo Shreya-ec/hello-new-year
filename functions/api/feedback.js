@@ -1,3 +1,4 @@
+import { metricsStatement } from "../../lib/insights-data.mjs";
 import { countSQL, saveSQL, feedbackRow } from "../../lib/feedback-data.mjs";
 
 const reply = (status) =>
@@ -42,7 +43,18 @@ export async function onRequest({ request, env }) {
     return reply(400);
   }
   try {
-    if (data?.kind === "turn") {
+    if (data?.kind === "metrics") {
+      if (new URL(request.url).hostname !== "hellonewyear.pages.dev")
+        return reply(403);
+      if (
+        request.headers.get("Sec-GPC") === "1" ||
+        request.headers.get("DNT") === "1"
+      )
+        return reply(204);
+      const statement = metricsStatement(env.DB, data, request.cf?.country);
+      if (!statement) return reply(400);
+      await statement.run();
+    } else if (data?.kind === "turn") {
       await env.DB.prepare(countSQL).run();
     } else {
       const row = feedbackRow(data);

@@ -1,4 +1,5 @@
 "use client";
+import { insight } from "@/lib/insights";
 import { ShareButton } from "@/components/ShareButton";
 import { scrollScene } from "@/lib/parallax";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
@@ -130,7 +131,11 @@ export default function Traditions({
   const strip = useRef<HTMLOListElement>(null);
   const drag = useRef<{ x: number; y: number; id: number } | null>(null);
   const count = list.length;
-  const move = (n: number) => choose((index + n + count) % count);
+  function select(i: number) {
+    insight("tradition", traditions.indexOf(list[i]));
+    choose(i);
+  }
+  const move = (n: number) => select((index + n + count) % count);
   useEffect(() => {
     const row = strip.current;
     if (!row) return;
@@ -168,7 +173,7 @@ export default function Traditions({
             : e.key === "End"
               ? count - 1
               : (index + (e.key === "ArrowLeft" ? -1 : 1) + count) % count;
-        choose(i);
+        select(i);
         if (strip.current?.contains(e.target as Node))
           strip.current.children[i].querySelector("button")?.focus({
             preventScroll: true,
@@ -295,7 +300,7 @@ export default function Traditions({
                   >
                     <button
                       aria-pressed={i === index}
-                      onClick={() => choose(i)}
+                      onClick={() => select(i)}
                     >
                       <span
                         className={styles.stamp + " stamp"}

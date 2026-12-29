@@ -1,3 +1,4 @@
+import { insight } from "./insights";
 import { notice } from "./notice";
 export function download(data: Blob, name: string) {
   const url = URL.createObjectURL(data),
@@ -6,6 +7,7 @@ export function download(data: Blob, name: string) {
   a.download = name;
   document.body.append(a);
   a.click();
+  if (!data.type.startsWith("text/plain")) insight("download");
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
   notice("Download requested · " + name);

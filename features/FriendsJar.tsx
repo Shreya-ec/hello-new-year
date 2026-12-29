@@ -1,5 +1,6 @@
 "use client";
 
+import { insight } from "@/lib/insights";
 import { useEffect, useRef, useState } from "react";
 import {
   Images,
@@ -237,6 +238,7 @@ function FriendsJar({ invite }: { invite?: string }) {
         id: invite ?? jar?.id ?? "",
         ...data,
       });
+      if (action === "create" || action === "send") insight("done");
       if (result.code) {
         protect(result.code);
         window.scrollTo({ top: 0, behavior: "instant" });
@@ -680,6 +682,7 @@ function Invitation({ id, secondary }: { id: string; secondary: boolean }) {
     }
   }
   async function share() {
+    insight("share");
     if (!navigator.share) {
       show(true);
       return;

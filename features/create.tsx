@@ -1,4 +1,5 @@
 "use client";
+import { insight } from "@/lib/insights";
 import { activities } from "@/lib/navigation";
 import css from "./bucket.module.css";
 import { ArrowUp, ArrowDown, ChevronRight, Check } from "lucide-react";
@@ -68,6 +69,10 @@ export function Bucket() {
     const text = value.trim();
     if (!text) return;
     const target = editing < 0 ? category : destination;
+    if (editing < 0) {
+      insight("category", target);
+      insight("done");
+    }
     const wish = {
       goal: text,
       category: target,

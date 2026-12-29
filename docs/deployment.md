@@ -137,13 +137,14 @@ A Pages rollback changes deployed files and Functions. It leaves D1 data and Git
 
 ## Database changes
 
-For ordinary content and front-end releases, leave production D1 alone. The existing database has three setup files in [migrations](../migrations/).
+For ordinary content and front-end releases, leave production D1 alone. The existing database has four setup files in [migrations](../migrations/).
 
 | File | Purpose |
 | --- | --- |
 | `0001_feedback.sql` | Page turns, hearts and developer notes |
 | `0002_inbox_sessions.sql` | Sign-in sessions for the separate inbox |
 | `0003_wish_jars.sql` | Friends’ jars, notes and owner sessions |
+| `0004_insights.sql` | Aggregate totals per India calendar day |
 
 ### Local rehearsal
 
@@ -212,6 +213,16 @@ Save the new file contents in a password manager before continuing. Pipe the ver
 ```
 
 Run the manual inbox release above to activate the verifier. Existing sessions become invalid. Test the new sign-in and keep the key file outside shared folders.
+
+## Private insights
+
+Sign in at the [developer inbox](https://hellonewyear-inbox.pages.dev/). Reports default to seven India calendar days. Open **Wrapped** to preview and download totals. No report is published automatically. Login, report and image preview all use the existing private session and no-store headers.
+
+The production website sends small groups of predefined counts to the existing feedback receiver. The browser keeps the last active minute locally to estimate visits after 30 minutes away. Storage denial, Do Not Track, Global Privacy Control or the opt-out under **Privacy & saved work** disable new usage tracking. Source names use known referrer domains or known utm_source values such as instagram, linkedin and whatsapp. Unknown links are grouped. The receiver derives broad country and hour at visit start. Each batch updates one daily D1 row. Raw URLs, identifiers, names, visitor content and cross-visit histories are excluded from analytics. Voluntary hearts and messages keep their existing storage.
+
+Counts are estimates. Deleting browser data can increase first-time counts. Backgrounding a tab counts as a last visible location. Active time pauses after a minute idle. A share is an attempt, and a download is a request. Existing jars and notes feed separate summaries, so deleting a wish updates these totals. Opening an old message updates the opened count for the date it was received. Traffic cannot be backfilled.
+
+Run `node tests/inbox.mjs` and `node tests/insight-layout.mjs` before publishing. Keep test messages and simulated visits out of production. The original setup scripts and 0004 were applied directly, so the Wrangler migration ledger can show earlier filenames as pending. Compare the schema before applying changes. Deploy both Pages projects for a coordinated analytics change. Publishing the public project alone leaves the private dashboard unchanged.
 
 ## Wish Jar and privacy
 

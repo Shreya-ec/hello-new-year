@@ -1,4 +1,5 @@
 "use client";
+import { insight } from "@/lib/insights";
 import { activities } from "@/lib/navigation";
 import { z } from "zod/mini";
 import { Sheet, Field, Tabs } from "@/components/UI";
@@ -59,6 +60,7 @@ export function Greeting() {
   const styled = v.theme >= classicCount;
   const paper = styled && !v.useIllustration ? signature : (v.paper ?? 6);
   function applyTheme(theme: number) {
+    insight("theme", theme);
     save({
       ...v,
       theme,

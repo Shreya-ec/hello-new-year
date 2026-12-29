@@ -1,4 +1,5 @@
 "use client";
+import { insight } from "@/lib/insights";
 import { activities } from "@/lib/navigation";
 import { useState } from "react";
 import { z } from "zod";
@@ -119,7 +120,10 @@ export function Letter() {
           <button
             className="btn"
             disabled={!v.text.trim()}
-            onClick={() => show(!preview)}
+            onClick={() => {
+              if (!preview && v.text.trim()) insight("done");
+              show(!preview);
+            }}
           >
             {preview ? "Edit letter" : "Preview"}
           </button>

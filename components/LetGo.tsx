@@ -1,5 +1,6 @@
 "use client";
 
+import { insight } from "@/lib/insights";
 import { useState } from "react";
 import LeaveStory from "./LeaveStory";
 import { Result } from "./Choices";
@@ -75,9 +76,7 @@ export default function LetGo({ custom = false }: { custom?: boolean }) {
       <h2>
         Things I’m not carrying <em>into 2027</em>
       </h2>
-      <p>
-        Cross things off to make a Story card. Your list isn’t saved.
-      </p>
+      <p>Cross things off to make a Story card. Your list isn’t saved.</p>
       <div className="releaseList">
         {options.map((choice) => (
           <div key={choice} className="releaseRow">
@@ -140,6 +139,7 @@ export default function LetGo({ custom = false }: { custom?: boolean }) {
         disabled={!selected.length && !draft}
         onClick={() => {
           const next = add();
+          insight("done");
           finish(
             [...new Set([...options, ...next])].filter((t) => next.includes(t)),
           );

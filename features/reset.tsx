@@ -1,4 +1,5 @@
 "use client";
+import { insight } from "@/lib/insights";
 import { activities } from "@/lib/navigation";
 import { useSelection } from "@/components/ReturnPlace";
 import css from "./create.module.css";
@@ -147,6 +148,7 @@ export function Reset() {
                   className="btn"
                   onClick={() => {
                     if (!saved.includes(tasks[i])) save([...saved, tasks[i]]);
+                    if (i === 3) insight("done");
                     go(i + 1);
                   }}
                 >

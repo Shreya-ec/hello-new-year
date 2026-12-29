@@ -1,3 +1,4 @@
+import { insight } from "@/lib/insights";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { del, get, promisifyRequest, set } from "idb-keyval";
 import { database } from "@/lib/database";
@@ -80,6 +81,7 @@ export function useMidnightDrafts() {
         return promisifyRequest(store.transaction);
       });
       wish.display((current) => (current === wish.text ? "" : current));
+      insight("done");
       notice("Wish saved in Saved Work");
       return true;
     } catch {

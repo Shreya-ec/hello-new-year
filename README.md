@@ -20,7 +20,7 @@ No account needed. Photos, drafts and [personal wishes](https://hellonewyear.pag
 
 **Wish Jar** replies live on the server until deleted. Send friends the invitation link and keep your recovery key private. With two or more replies, you can share the collection as a Story. Signatures are omitted, so check the messages themselves before posting.
 
-The site counts completed page turns. Hearts and notes sent to the developer go to a separate private inbox.
+The private developer inbox shows aggregate activity counts and voluntary feedback. Visitors can disable anonymous counts under **Privacy & saved work**. Analytics never receives photos, drafts, wish text, jar links or visitor IDs.
 
 ## Run locally
 

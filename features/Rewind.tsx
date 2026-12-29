@@ -1,4 +1,5 @@
 "use client";
+import { insight } from "@/lib/insights";
 import Link from "next/link";
 import { CanReturn, useSelection } from "@/components/ReturnPlace";
 import { useContext, useEffect, useRef, useState } from "react";
@@ -203,6 +204,11 @@ function Rewind({
   function show(next: "book" | "recap" | "archive") {
     if (location.hash === "#recap" && next !== "recap")
       history.replaceState(history.state, "", location.pathname);
+    if (
+      next === "recap" &&
+      (photos.length || Object.values(answers).some((v) => v?.trim()))
+    )
+      insight("done");
     setView(next);
   }
   function turn(index: number) {

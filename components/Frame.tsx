@@ -21,6 +21,12 @@ import { clear, get, keys } from "idb-keyval";
 import { primary, sectionFor, shelf } from "@/lib/navigation";
 import { notice } from "@/lib/notice";
 import { database } from "@/lib/database";
+import {
+  observePage,
+  optedOut,
+  privacySignal,
+  setOptOut,
+} from "@/lib/insights";
 import { feedbackEnabled } from "@/lib/feedback";
 export function Logo() {
   const home = usePathname() === "/";
@@ -230,6 +236,15 @@ export function Frame({ children }: { children: React.ReactNode }) {
     [savedCities, setSavedCities] = useState<string[]>([]),
     [confirming, ask] = useState(false),
     [error, fail] = useState("");
+  const [paused, pause] = useState(false);
+  const [privacyLocked, lock] = useState(false);
+  useEffect(() => {
+    pause(optedOut());
+    lock(privacySignal());
+  }, []);
+  useEffect(() => {
+    if (!paused) return observePage(path);
+  }, [path, paused]);
   const [hasInbox, setHasInbox] = useState(false);
   const cancel = useRef<HTMLButtonElement>(null);
   async function library() {
@@ -447,6 +462,32 @@ export function Frame({ children }: { children: React.ReactNode }) {
             random browser ID helps count responses once. Clearing saved work
             won’t remove feedback you’ve sent to the developer.
           </p>
+        )}
+        {hasInbox && (
+          <details>
+            <summary>Anonymous usage counts</summary>
+            <p>
+              To improve HELLO, we count visits, broad screen size, country,
+              referral source, page speed, active time and activity choices.
+              Your last active minute stays in this browser to estimate return
+              visits. Reports contain totals only. No names, private content,
+              tracking IDs or full links are sent with these counts.
+            </p>
+            <button
+              className="under"
+              disabled={privacyLocked}
+              onClick={() => {
+                setOptOut(!paused);
+                pause(optedOut());
+              }}
+            >
+              {privacyLocked
+                ? "Off by browser preference"
+                : paused
+                  ? "Allow anonymous counts"
+                  : "Turn off anonymous counts"}
+            </button>
+          </details>
         )}
         {error && <p role="alert">{error}</p>}
         {!confirming && !error && (

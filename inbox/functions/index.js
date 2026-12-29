@@ -1,3 +1,5 @@
+import { aggregateSQL } from "../../lib/insights-data.mjs";
+import { summarize, wrappedHTML } from "../../lib/insight-report.mjs";
 import { inboxHTML } from "../../lib/inbox-view.mjs";
 import { totalsSQL, notesSQL } from "../../lib/feedback-data.mjs";
 
@@ -14,14 +16,15 @@ async function digest(input) {
     ),
   );
 }
-function response(status, body, extra = {}) {
+function response(status, body, extra = {}, nonce = "") {
   return new Response(body, {
     status,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "private, no-store, no-transform",
       "Content-Security-Policy":
-        "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+        "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" +
+        (nonce ? "; img-src blob:; script-src 'nonce-" + nonce + "'" : ""),
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "same-origin",
       "X-Robots-Tag": "noindex, nofollow, noarchive",
@@ -117,6 +120,26 @@ async function serve(request, { DB, INBOX_KEY_HASH }) {
     .bind(await sessionHash(token), now)
     .first();
   if (!valid) return redirect();
+  const filter = url.searchParams.get("range");
+  const range = ["1", "7", "30", "all"].includes(filter) ? filter : "7";
+  const exportOnly = url.searchParams.get("report") === "wrapped";
+  let report;
+  try {
+    const rows = await DB.batch(aggregateSQL.map((sql) => DB.prepare(sql)));
+    report = summarize(
+      rows.map((row) => row.results),
+      range,
+      now,
+    );
+  } catch {
+    // Preserve access to existing feedback if metrics are temporarily unavailable.
+    if (exportOnly)
+      return response(503, "Report unavailable. Please try again.");
+  }
+  if (exportOnly) {
+    const nonce = hex(crypto.getRandomValues(new Uint8Array(16)));
+    return response(200, wrappedHTML(report, nonce), {}, nonce);
+  }
   const p = url.searchParams.get("page");
   const page = /^[1-9]\d{0,6}$/.test(p) ? Number(p) : 1;
   const [counts, notes] = await DB.batch([
@@ -128,6 +151,7 @@ async function serve(request, { DB, INBOX_KEY_HASH }) {
     inboxHTML({
       data: { ...counts.results[0], messages: notes.results },
       page,
+      report,
       hosted: true,
     }),
   );

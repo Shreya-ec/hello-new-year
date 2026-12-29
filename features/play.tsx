@@ -1,4 +1,5 @@
 "use client";
+import { insight } from "@/lib/insights";
 import { activities, exploreTabs } from "@/lib/navigation";
 import { useState, useEffect, useRef } from "react";
 import { useSelection } from "@/components/ReturnPlace";
@@ -39,7 +40,10 @@ export function Fortune() {
   useEffect(() => {
     if (sign < 0) return;
     const timer = setTimeout(
-      () => reveal(true),
+      () => {
+        insight("done");
+        reveal(true);
+      },
       matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 460,
     );
     return () => clearTimeout(timer);
@@ -217,6 +221,12 @@ export function Era() {
   }, [selected, set]);
   const previous = useRef(n);
   useEffect(() => {
+    if (
+      n === quiz.length &&
+      previous.current < n &&
+      answers.some((v) => v >= 0)
+    )
+      insight("done");
     if (n !== previous.current && question.current) {
       const el = question.current;
       el.focus({ preventScroll: true });
@@ -224,7 +234,7 @@ export function Era() {
         el.scrollIntoView({ block: "start" });
     }
     previous.current = n;
-  }, [n]);
+  }, [n, answers]);
   const controls = (
     <div className={s.controls}>
       {n > 0 && (
