@@ -76,6 +76,19 @@ try {
   await saved();
   const initial = await read("vision");
   assert.equal(initial.template, 7);
+  assert(!initial.items.some((i) => i.type === "sticker"));
+  await tap("Quick edit");
+  await saved();
+  const shuffled = await read("vision");
+  assert.notEqual(shuffled.bg, initial.bg);
+  assert.notEqual(shuffled.items[0].x, initial.items[0].x);
+  assert.deepEqual(
+    shuffled.items.map((it) => it.value),
+    initial.items.map((it) => it.value),
+  );
+  await tap("Undo");
+  await saved();
+  assert.deepEqual(await read("vision"), initial);
   await check();
   const touch = await p.context().newCDPSession(p);
   const r = await board.boundingBox();
@@ -165,6 +178,17 @@ try {
   const replaced = await read("vision");
   assert.equal(replaced.items.length, uploaded.items.length);
   assert.notEqual(replaced.items.at(-1).value, uploaded.items.at(-1).value);
+  if (process.env.SHOTS)
+    await p.screenshot({
+      path: process.env.SHOTS + "/board.png",
+      fullPage: true,
+    });
+  await tap("Delete selected photo");
+  await saved();
+  assert.equal((await read("vision")).items.length, replaced.items.length - 1);
+  await tap("Undo");
+  await saved();
+  assert.deepEqual(await read("vision"), replaced);
   await tap("Design");
   await tap("Sage background");
   await saved();
@@ -225,9 +249,12 @@ try {
     await tap(category);
     await p.getByLabel("My wish", { exact: true }).fill(wish);
     await tap("Add wish");
+    await tap("All categories");
   }
   await select("Show category", 1);
-  assert.equal(await p.locator(".souvenir").count(), 2);
+  assert.equal(await p.locator("main article").count(), 1);
+  assert.equal(await p.locator("main article li").count(), 2);
+  await tap("Travel");
   await button("Later").first().tap();
   assert.deepEqual(
     (await read("bucket")).map((w) => w.goal),
@@ -253,10 +280,19 @@ try {
     "Review your spending",
     "Build a small habit",
   ]) {
+    assert.equal(await button("Download reset summary PDF").count(), 0);
     await tap(area);
     assert.equal(await p.locator(".rest h2").count(), 1);
     await tap("I did it");
+    assert.equal(await button("Download reset summary PDF").count(), 0);
     await tap("Finish here");
+    assert.equal(
+      await p
+        .getByRole("group", { name: "Reset options" })
+        .getByRole("button")
+        .count(),
+      6,
+    );
     await tap("Choose another reset");
   }
   await p.reload();

@@ -195,6 +195,16 @@ try {
   assert.equal(await page.locator("input[type=file]").count(), 0);
   await page.locator("input[type=text]").first().fill("Italy");
   await page.locator("input[type=date]").first().fill("2026-06-01");
+  await click("Quick edit");
+  assert.equal(
+    await page.locator("input[type=text]").last().inputValue(),
+    "Italy",
+  );
+  await click("Undo");
+  assert.equal(
+    await page.locator("input[type=text]").first().inputValue(),
+    "Italy",
+  );
   await button("Later").first().click();
   await link("Preview my recap");
   await canvas.waitFor();
@@ -262,6 +272,57 @@ try {
     await canvas.waitFor();
     await check("result" + width);
   }
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await projects({ museum: [...museum, ...museum] });
+  await page.goto(base + "memory-museum/");
+  await click("Edit photo 1");
+  await page.locator("input[type=text]").first().fill("Sunday walk");
+  await click("Done editing photo 1");
+  await page.getByText("Sunday walk").waitFor();
+  if (process.env.SHOTS)
+    await page.screenshot({
+      path: process.env.SHOTS + "/album.png",
+      fullPage: true,
+    });
+  await link("Return to Rewind");
+  await button("A trip").waitFor();
+  await click("Continue");
+  await button("A long hug").waitFor();
+  await page.waitForFunction(() =>
+    document.getAnimations().some((a) => a.animationName === "foldAway"),
+  );
+  await page.waitForFunction(
+    () => !document.documentElement.hasAttribute("data-rewind-turn"),
+  );
+  await click("See my recap");
+  const preview = page.locator('canvas[role="img"]');
+  await preview.waitFor();
+  const height = (await preview.boundingBox()).height;
+  for (const action of ["Next page", "Previous page"]) {
+    await click(action);
+    assert(await preview.isVisible());
+    await page.locator("canvas[aria-hidden=true]").waitFor();
+    assert(Math.abs((await preview.boundingBox()).height - height) < 0.1);
+    if (process.env.SHOTS)
+      await page.screenshot({
+        path: process.env.SHOTS + "/" + action + ".png",
+      });
+    await page
+      .locator("canvas[aria-hidden=true]")
+      .waitFor({ state: "detached" });
+  }
+  await page.goto(base + "memory-museum/");
+  page.once("dialog", (d) => d.accept());
+  await click("Remove photo 1");
+  assert.equal(
+    await page.getByRole("button", { name: /Remove photo/ }).count(),
+    3,
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  console.log(
+    "PASS mobile album, chapter animation, recap in both directions and photo deletion",
+  );
   await page.addInitScript(() =>
     Object.defineProperty(window, "indexedDB", {
       get() {

@@ -59,7 +59,7 @@ export function Midnight() {
         </>
       )}
     >
-      {(city) =>
+      {() =>
         panel && (
           <section
             key={panel}
@@ -94,11 +94,7 @@ export function Midnight() {
                 </Link>
               </>
             ) : (
-              <CelebrationCard
-                city={city}
-                name={signature.text}
-                sign={signature.change}
-              />
+              <CelebrationCard name={signature.text} sign={signature.change} />
             )}
           </section>
         )

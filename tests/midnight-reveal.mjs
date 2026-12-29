@@ -98,6 +98,7 @@ try {
     await page.locator("[data-final=true]").waitFor();
     assert.equal(await page.getByRole("timer").textContent(), "1");
     await click("Make a wish");
+    assert.equal(await city.count(), 0);
     await page.locator("textarea").fill("Private midnight note");
     await page.waitForTimeout(300);
     await shot("wish");
@@ -133,7 +134,7 @@ try {
     const label = await page
       .locator("canvas[role=img]")
       .getAttribute("aria-label");
-    assert.match(label, /Los Angeles/);
+    assert.doesNotMatch(label, /Los Angeles/);
     assert.match(label, /Riya/);
     assert(!label.includes("Private midnight note"));
     await shot("card");

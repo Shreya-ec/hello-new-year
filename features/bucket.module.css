@@ -1,0 +1,137 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 24px);
+  align-items: start;
+}
+.card,
+.open {
+  padding: 9px;
+  box-shadow: 0 6px 18px #30234712;
+  border-radius: 6px;
+}
+.card:only-child {
+  grid-column: 1/-1;
+  width: min(100%, 360px);
+  margin: auto;
+}
+.card button {
+  width: 100%;
+  text-align: left;
+  display: block;
+}
+.card img {
+  aspect-ratio: 1.85;
+  width: 100%;
+  object-fit: cover;
+}
+.card button > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 4px 4px;
+  font: 650 clamp(1.23rem, 2vw, 1.75rem)/1.08 var(--serif);
+}
+.card button > span svg {
+  flex-shrink: 0;
+}
+.card li {
+  line-height: 1.35;
+  font-size: 0.95rem;
+  padding: 8px 4px;
+  border-top: 1px solid #19112e24;
+  overflow-wrap: anywhere;
+}
+.card ul {
+  margin-top: 8px;
+}
+.open {
+  max-width: 600px;
+  margin: auto;
+  padding: clamp(15px, 4vw, 36px);
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+.open h2 {
+  font: 600 clamp(2.4rem, 6vw, 3.6rem)/1 var(--serif);
+}
+.form {
+  display: grid;
+  width: 100%;
+  gap: 12px;
+  min-width: 0;
+}
+.form input {
+  background: #fffcf6;
+}
+.wishes {
+  width: 100%;
+  text-align: left;
+}
+.wishes li {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid #19112e30;
+  gap: 3px;
+  padding-block: 6px;
+}
+.wishes h3 {
+  font: 550 1rem/1.35 var(--sans);
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wishes button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  vertical-align: middle;
+}
+.wishes button span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid;
+}
+.wishes button[aria-pressed="true"] span {
+  background: var(--ink);
+  color: white;
+}
+@media (max-width: 780px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card {
+    padding: 6px;
+  }
+}
+@media (max-width: 500px) {
+  .wishes li > div {
+    display: grid;
+  }
+  .wishes li > div button {
+    min-height: 40px;
+  }
+  .card li {
+    font-size: 0.87rem;
+  }
+}
+
+.card {
+  position: relative;
+  text-align: left;
+}
+.card button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.card:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

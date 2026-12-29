@@ -100,7 +100,7 @@ export function Reset() {
       }
     >
       {tab < 0 ? (
-        <fieldset disabled={!ready} className="stack">
+        <fieldset disabled={!ready} className="stack revealContent">
           <div className={"pictures " + css.needs}>
             {topics.map((topic, n) => (
               <button
@@ -120,14 +120,12 @@ export function Reset() {
           <p className="text-center">
             Pick one place to start. One small action is enough.
           </p>
-          {!!saved.length && (
-            <button className="under justify-self-center" onClick={summary}>
-              Download reset summary PDF
-            </button>
-          )}
         </fieldset>
       ) : (
-        <div className={"rest panel stack text-center " + css.action}>
+        <div
+          key={tab}
+          className={"rest panel stack text-center revealContent " + css.action}
+        >
           <img alt="" src={muse(covers[tab])} />
           <div className="eyebrow">{topics[tab]}</div>
           {i < 4 ? (
@@ -189,19 +187,52 @@ export function Reset() {
                   <button className="chip" onClick={() => go(0)}>
                     Revisit this reset
                   </button>
-                  <button className="btn" onClick={summary}>
-                    Download reset summary PDF
+                  <button className="btn" onClick={() => pick(-1)}>
+                    Choose another reset
                   </button>
                 </div>
+                <div
+                  className={css.review}
+                  aria-label="Reset options"
+                  role="group"
+                >
+                  {topics.map((topic, n) => (
+                    <button
+                      key={topic}
+                      className="chip"
+                      onClick={() => {
+                        pick(n);
+                        go(0);
+                      }}
+                    >
+                      {topic} ·{" "}
+                      {
+                        plans[n].slice(1).filter((t) => saved.includes(t))
+                          .length
+                      }
+                      /4
+                    </button>
+                  ))}
+                </div>
+                {!!saved.length && (
+                  <button
+                    className="under justify-self-center"
+                    onClick={summary}
+                  >
+                    Download reset summary PDF
+                  </button>
+                )}
               </div>
             </Reveal>
           )}
-          <button
-            className="under justify-self-center"
-            onClick={() => pick(-1)}
-          >
-            Choose another reset
-          </button>
+          {i < 4 && (
+            <button
+              className="under justify-self-center"
+              onClick={() => pick(-1)}
+            >
+              Choose another reset
+            </button>
+          )}
         </div>
       )}
     </Sheet>

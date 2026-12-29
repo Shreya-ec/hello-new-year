@@ -174,10 +174,10 @@ if (["all", "create"].includes(phase)) {
   await click("Travel");
   await el("input").fill("See Japan");
   await click("Add wish");
+  await click("All categories");
   await click("Learning");
   await click("Make my first clay bowl");
-  await button("Later").click();
-  assert.match(await el(".souvenir").innerText(), /See Japan/);
+
   await click("Mark as done");
   await click("Edit");
   await select("Move goal", 3);
@@ -185,9 +185,10 @@ if (["all", "create"].includes(phase)) {
   await click("Save changes");
   await wait();
   await page.reload();
-  await page.getByRole("heading", { name: "Learn to swim" }).waitFor();
+  await page.locator("main article s").getByText("Learn to swim").waitFor();
+  await click("Health");
   assert.equal(
-    await page.locator('.souvenir button[aria-pressed="true"]').count(),
+    await page.locator('main article button[aria-pressed="true"]').count(),
     1,
   );
   await download("Download list PDF", "pdf");
@@ -233,9 +234,43 @@ if (["all", "create"].includes(phase)) {
     "Social template",
   ]) {
     await click(item);
+    if (item === "Affirmation")
+      await page
+        .getByLabel("Edit affirmation")
+        .fill("Small steps are enough for today.");
+    if (item === "Social template") {
+      await page
+        .getByLabel("Title", { exact: true })
+        .fill("My favourite plans");
+      await page
+        .getByLabel("Prompt", { exact: true })
+        .fill("A city to explore");
+      await page.getByLabel("Your answer (optional)").fill("Jaipur");
+      await page.getByLabel("Edit section").selectOption("2");
+      await page
+        .getByLabel("Your answer (optional)")
+        .fill("The mountains in spring");
+    }
     for (const variant of ["Dusk", "Morning"]) {
       await click(variant);
       await download("Download PNG");
+      if (
+        process.env.SHOTS &&
+        ["Affirmation", "Social template"].includes(item)
+      ) {
+        await sharp(
+          Buffer.from(
+            (
+              await page
+                .locator("canvas[aria-label]")
+                .evaluate((el) => el.toDataURL())
+            ).split(",")[1],
+            "base64",
+          ),
+        )
+          .resize(300)
+          .toFile(process.env.SHOTS + "/" + item + variant + ".png");
+      }
     }
   }
 }

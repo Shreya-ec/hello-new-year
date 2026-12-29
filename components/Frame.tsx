@@ -55,6 +55,30 @@ export function Logo() {
     </HomeLink>
   );
 }
+function Copyright() {
+  // Keep the edition year before launch and advance even in a tab left open at midnight.
+  const [year, setYear] = useState(2027);
+  useEffect(() => {
+    let timer: number;
+    function refresh() {
+      const now = new Date();
+      setYear(Math.max(2027, now.getFullYear()));
+      const tomorrow = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + 1,
+      );
+      timer = window.setTimeout(refresh, tomorrow.getTime() - now.getTime());
+    }
+    refresh();
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <small className="copyright">
+      © 2026–{year} Shreya · Made with love for new beginnings.
+    </small>
+  );
+}
 function Sound() {
   const audio = useRef<AudioContext | null>(null);
   const [on, set] = useState(false);
@@ -390,6 +414,7 @@ export function Frame({ children }: { children: React.ReactNode }) {
           Back to top
           <ArrowUp size={16} aria-hidden />
         </button>
+        <Copyright />
       </footer>
       <dialog ref={dialog} aria-label="Privacy and saved work">
         <div className="dialogBar">

@@ -408,7 +408,10 @@
   cursor: pointer;
   min-height: 36px;
 }
-.result canvas {
+.pageFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/5;
   max-width: min(100%, 430px);
   box-shadow: 0 8px 24px #34224224;
 }
@@ -614,7 +617,7 @@
     font-size: 0.8rem;
     text-wrap: balance;
   }
-  .result canvas {
+  .pageFrame {
     max-width: min(100%, clamp(210px, 34svh, 355px));
   }
   .result {
@@ -958,4 +961,19 @@
   72% {
     transform: rotate(-0.6deg);
   }
+}
+
+:global(html[data-rewind-turn]) .leaf {
+  view-transition-name: rewind-leaf;
+}
+.pageFrame canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.pageFrame p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
 }

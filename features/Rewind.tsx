@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { CanReturn, useSelection } from "@/components/ReturnPlace";
 import { useContext, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { set } from "idb-keyval";
 import {
   ArrowLeft,
@@ -192,7 +193,12 @@ function Rewind({
     const h = heading.current;
     h?.focus({ preventScroll: true });
     if (h && (h.getBoundingClientRect().top < 0 || window.scrollY > 100))
-      h.scrollIntoView({ block: "start" });
+      h.scrollIntoView({
+        block: "start",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
   }, [step, view, loaded]);
   function show(next: "book" | "recap" | "archive") {
     if (location.hash === "#recap" && next !== "recap")
@@ -204,8 +210,25 @@ function Rewind({
       show("recap");
       return;
     }
-    save({ answers, step: index });
-    show("book");
+    function advance() {
+      save({ answers, step: index });
+      show("book");
+    }
+    if (
+      mode !== "book" ||
+      index === step ||
+      !document.startViewTransition ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      advance();
+      return;
+    }
+    const root = document.documentElement;
+    root.setAttribute("data-rewind-turn", index < step ? "back" : "next");
+    const transition = document.startViewTransition(() => flushSync(advance));
+    transition.finished.finally(() => {
+      root.removeAttribute("data-rewind-turn");
+    });
   }
   function write(value: string) {
     save({ step, answers: { ...answers, [page.id]: value } });
@@ -282,7 +305,7 @@ function Rewind({
             </button>
           </div>
         </aside>
-        <section className={s.leaf}>
+        <section key={mode + step} className={s.leaf + " revealContent"}>
           {!loaded ? (
             <>
               <h2>Your 2026 in six chapters</h2>

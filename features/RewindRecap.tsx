@@ -184,6 +184,8 @@ export default function Recap({
   const [file, prepare] = useState<File>();
   const [error, fail] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [shown, display] = useState<number | null>(null);
+  const previous = useRef<number | null>(null);
   const entries = useMemo(
     () =>
       pages.flatMap((p) => {
@@ -205,8 +207,13 @@ export default function Recap({
   const sections = entries.map((e) => [e.label, e.text]);
   const transcript = sections.map((a) => a.join(" · ")).join("\n");
   useEffect(() => {
-    if (empty) return;
+    if (empty) {
+      previous.current = null;
+      display(null);
+      return;
+    }
     let active = true;
+    let overlay: HTMLCanvasElement | undefined;
     async function render() {
       await document.fonts.ready;
       if (!active) return;
@@ -226,6 +233,36 @@ export default function Recap({
       const blob = await png(buffer);
       if (!active) return;
       const target = canvas.current!;
+      // Leave the old page in place until the next image is fully drawn.
+      if (
+        previous.current !== null &&
+        previous.current !== index &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        const back = index < previous.current;
+        const leaf = document.createElement("canvas");
+        overlay = leaf;
+        leaf.width = Math.min(target.clientWidth * 2, 860);
+        leaf.height = leaf.width * 1.25;
+        leaf.setAttribute("aria-hidden", "true");
+        leaf.style.transformOrigin = back ? "right center" : "left center";
+        leaf.getContext("2d")!.drawImage(target, 0, 0, leaf.width, leaf.height);
+        target.after(leaf);
+        leaf.animate(
+          [
+            { transform: "perspective(900px) rotateY(0)", opacity: 1 },
+            { offset: 0.65, opacity: 1, boxShadow: "0 4px 24px #23102e44" },
+            {
+              transform:
+                "perspective(900px) rotateY(" + (back ? 86 : -86) + "deg)",
+              opacity: 0,
+            },
+          ],
+          { duration: 390, easing: "cubic-bezier(.36,.04,.25,1)" },
+        ).onfinish = () => leaf.remove();
+      }
+      previous.current = index;
+      display(index);
       target.getContext("2d")!.drawImage(buffer, 0, 0);
       target.setAttribute(
         "aria-label",
@@ -253,6 +290,7 @@ export default function Recap({
     });
     return () => {
       active = false;
+      overlay?.remove();
     };
   }, [index, entries, included, empty, change]);
   function flip(n: number) {
@@ -330,30 +368,34 @@ export default function Recap({
               : "Preview the image before you share it."}
           </p>
           {!!error && <p role="status">{error}</p>}
-          <canvas
-            ref={canvas}
-            role="img"
-            width="1200"
-            height="1500"
-            hidden={!file}
-            aria-label="My 2026"
-          />
-          {!file && !error && <p role="status">Arranging your memories…</p>}
+          <div className={s.pageFrame}>
+            <canvas
+              ref={canvas}
+              role="img"
+              width="1200"
+              height="1500"
+              hidden={shown === null}
+              aria-label="My 2026"
+            />
+            {shown === null && !error && (
+              <p role="status">Arranging your memories…</p>
+            )}
+          </div>
           {count > 1 && (
             <div className="actions justify-center">
               <button
                 className="under"
-                disabled={!index}
+                disabled={!index || (!file && !error)}
                 onClick={() => flip(index - 1)}
               >
                 Previous page
               </button>
               <span aria-live="polite">
-                {index + 1} / {count}
+                {(shown ?? index) + 1} / {count}
               </span>
               <button
                 className="under"
-                disabled={index === count - 1}
+                disabled={index === count - 1 || (!file && !error)}
                 onClick={() => flip(index + 1)}
               >
                 Next page

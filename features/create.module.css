@@ -78,19 +78,7 @@
     0 14px 34px #50213425,
     0 2px 3px #3615301a;
 }
-.sheet:before {
-  content: "";
-  position: absolute;
-  top: -5%;
-  left: 34%;
-  width: 32%;
-  height: 9%;
-  rotate: -8deg;
-  background:
-    repeating-linear-gradient(45deg, #fff1bb26 0 5px, transparent 5px 9px),
-    #e5cd99c4;
-  z-index: 1;
-}
+
 .sheet canvas,
 .samples canvas {
   width: 100%;
@@ -728,20 +716,13 @@
   position: relative;
   pointer-events: none;
 }
-.sheet :is(img, b) {
-  position: absolute;
-}
 .sheet img {
+  position: absolute;
   object-fit: cover;
   background: #fffdf6;
   box-shadow: 0 0.8cqw 1.6cqw #38203430;
 }
-.sheet b {
-  display: grid;
-  place-items: center;
-  color: #34263e;
-  font: 600 12cqw/1 var(--serif);
-}
+
 @media (prefers-reduced-motion: no-preference) {
   .sheet [data-entered] img {
     animation: placePrint 480ms cubic-bezier(0.2, 0.8, 0.28, 1) backwards;
@@ -754,9 +735,6 @@
     --slide: 14%;
     animation-delay: 170ms;
   }
-  .sheet [data-entered] b {
-    animation: pressSticker 320ms 320ms ease-out backwards;
-  }
 }
 @keyframes placePrint {
   from {
@@ -767,12 +745,133 @@
     transform: rotate(0.7deg);
   }
 }
-@keyframes pressSticker {
-  from {
-    opacity: 0;
-    transform: scale(1.65) rotate(25deg);
+
+.trash {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  z-index: 1;
+}
+.trash svg {
+  box-sizing: content-box;
+  padding: 8px;
+  background: #fffdf6;
+  color: #783344;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #24132942;
+}
+@media (max-width: 760px) {
+  .history button[aria-label] {
+    justify-content: center;
+    width: 44px;
   }
-  70% {
-    transform: scale(0.92);
+  .history button span,
+  .editor .deletePhoto:global(.btn) {
+    display: none;
+  }
+  .history {
+    gap: 2px;
+    padding-bottom: 0;
+  }
+  .editor :global(.studio .panel) {
+    gap: 6px;
+    padding: 6px 10px 10px;
+  }
+  .editor .sliders {
+    gap: 0 12px;
+  }
+  .sliders label {
+    font-size: 0.79rem;
+    line-height: 1.2;
+  }
+  .sliders label:last-child {
+    flex-direction: row;
+    align-items: center;
+    white-space: nowrap;
+    gap: 10px;
+  }
+  .sliders label:last-child input {
+    flex: 1;
+    width: 0;
+  }
+  .sliders input[type="range"] {
+    min-height: 36px;
+    height: 36px;
+    padding: 0;
+    min-width: 0;
+  }
+  .editor .upload {
+    min-height: 44px;
+    padding: 5px;
+  }
+}
+
+.copy {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.9rem;
+  text-align: left;
+}
+.copy label {
+  min-width: 0;
+}
+.copy textarea {
+  min-height: 5rem;
+}
+@media (min-width: 540px) {
+  div.copy {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.review {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.review button:global(.chip) {
+  font-size: 0.82rem;
+  padding: 7px;
+  line-height: 1.25;
+}
+
+.pieceRow {
+  display: grid;
+  gap: 10px;
+  align-items: end;
+}
+.pieceRow:empty {
+  display: none;
+}
+@media (max-width: 760px) {
+  .pieceRow:has(.upload) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.93fr);
+    gap: 6px;
+  }
+  .pieceRow label {
+    min-width: 0;
+  }
+  .pieceRow select {
+    height: 46px;
+    margin-top: 3px;
+    padding-block: 6px;
+  }
+  .pieceRow .upload {
+    font-size: 0.84rem;
+    line-height: 1.1;
+    height: 46px;
+    gap: 4px;
+  }
+  .pieceRow .upload svg {
+    width: 18px;
+    flex-shrink: 0;
+  }
+  .editor :global(.studio .tabs button[aria-pressed="false"]:hover) {
+    background: transparent;
+    color: var(--ink);
   }
 }

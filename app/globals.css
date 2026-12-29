@@ -1759,3 +1759,47 @@ dialog {
 .book[data-cover="wide"] .centered.paper .lastPair {
   transform: translateX(calc(-2 * var(--separation) * var(--join)));
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .book[data-shine][data-sheet="night"] .night.centered .printedYear b {
+    position: relative;
+    top: auto;
+  }
+  .book[data-shine][data-sheet="night"] .night .printedYear b::after {
+    content: "20";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    background: linear-gradient(
+        110deg,
+        transparent 38%,
+        #ffdf9b80 47%,
+        #fffdf4 50%,
+        transparent 62%
+      )
+      100% 50%/300% 100%;
+    background-clip: text;
+    opacity: 0;
+    animation: yearShine 760ms 80ms ease-in-out;
+  }
+  .book[data-shine][data-sheet="night"] .night .printedYear .lastPair::after {
+    content: "27";
+    animation-delay: 405ms;
+  }
+}
+@keyframes yearShine {
+  from {
+    background-position: 100% 50%;
+    opacity: 0;
+  }
+  30%,
+  70% {
+    opacity: 0.91;
+  }
+  to {
+    background-position: 0 50%;
+    opacity: 0;
+  }
+}

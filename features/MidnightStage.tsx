@@ -118,7 +118,7 @@ export function MidnightStage({
   home?: boolean;
   panel?: Panel | null;
   close?: () => void;
-  children?: (city?: string) => ReactNode;
+  children?: () => ReactNode;
 }) {
   const Heading = home ? "h2" : "h1";
   const [selection, saveCity, ready] = useProject(
@@ -169,7 +169,7 @@ export function MidnightStage({
       <Sky done={done} motion={motion} />
       <div className={s.composition}>
         <div className={s.center}>
-          {!home && (
+          {!home && !panel && (
             <>
               <div className={s.location}>
                 <Globe2 size={17} aria-hidden />
@@ -256,7 +256,7 @@ export function MidnightStage({
             )}
           </div>
         </div>
-        {children?.(place?.city)}
+        {children?.()}
       </div>
     </div>
   );

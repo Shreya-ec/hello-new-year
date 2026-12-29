@@ -218,7 +218,10 @@ export default function PageTurn({
       else {
         locked.current = false;
         remember(to);
-        if (to === 1) void countTurn();
+        if (to === 1) {
+          root.current?.setAttribute("data-shine", "");
+          void countTurn();
+        }
         if (focus && !(to === 1 && linkedChapter()))
           requestAnimationFrame(() =>
             (to === 1 ? heading : button).current?.focus({

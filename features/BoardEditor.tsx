@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect, type PointerEvent } from "react";
 import {
   Check,
+  Shuffle,
   Undo2,
   Eye,
   Download,
@@ -14,6 +15,7 @@ import { Sheet, Field, Tabs } from "@/components/UI";
 import { notice } from "@/lib/storage";
 import { readPhoto, output } from "@/lib/export";
 import {
+  colors,
   templates,
   affirm,
   sizes,
@@ -118,6 +120,34 @@ export default function BoardEditor({
   function history(back: boolean) {
     restore(back);
     select(-1);
+  }
+  function removePiece() {
+    save({ ...board, items: items.filter((_, i) => i !== active) });
+    pick(-1);
+  }
+  function quickEdit() {
+    // Rotate photos through existing frames so even custom crops stay on the board.
+    const photos = items.filter((item) => item.type === "image");
+    const offset = 1 + Math.floor(Math.random() * (photos.length - 1));
+    const palette = colors.filter((color) => color !== bg);
+    let slot = offset;
+    const next = items.map((item) => {
+      if (item.type !== "image") return item;
+      const { x, y, w, h } = photos[slot++ % photos.length];
+      return {
+        ...item,
+        x,
+        y,
+        w,
+        h,
+        angle: layout === 1 ? 0 : Math.round(Math.random() * 12) - 6,
+      };
+    });
+    save({
+      ...board,
+      items: next,
+      bg: palette[Math.floor(Math.random() * palette.length)],
+    });
   }
   function arrange(next: number) {
     if (next === 2) {
@@ -228,6 +258,26 @@ export default function BoardEditor({
                 }}
               />
             )}
+            {!preview && !moving && selected?.type === "image" && (
+              <button
+                className={css.trash}
+                disabled={busy}
+                aria-label="Delete selected photo"
+                onClick={removePiece}
+                style={{
+                  left:
+                    "clamp(0px, calc(" +
+                    (selected.x + selected.w) * 100 +
+                    "% - 32px), 100% - 44px)",
+                  top:
+                    "clamp(0px, calc(" +
+                    selected.y * 100 +
+                    "% - 12px), 100% - 44px)",
+                }}
+              >
+                <Trash2 size={16} aria-hidden />
+              </button>
+            )}
           </div>
           <div className="actions justify-center">
             <button className="btn alt" onClick={() => show(!preview)}>
@@ -256,13 +306,28 @@ export default function BoardEditor({
         {!preview && (
           <fieldset disabled={busy || !!moving} className="panel stack">
             <div className={css.history}>
-              <button disabled={!canUndo} onClick={() => history(true)}>
+              <button
+                aria-label="Undo"
+                disabled={!canUndo}
+                onClick={() => history(true)}
+              >
                 <Undo2 aria-hidden />
-                Undo
+                <span>Undo</span>
               </button>
-              <button disabled={!canRedo} onClick={() => history(false)}>
+              <button
+                aria-label="Redo"
+                disabled={!canRedo}
+                onClick={() => history(false)}
+              >
                 <Redo2 aria-hidden />
-                Redo
+                <span>Redo</span>
+              </button>
+              <button
+                disabled={!items.some((it) => it.type === "image")}
+                onClick={quickEdit}
+              >
+                <Shuffle aria-hidden />
+                Quick edit
               </button>
               <button onClick={() => store(current)}>
                 <Check aria-hidden />
@@ -426,40 +491,44 @@ export default function BoardEditor({
                     resize or rotate it.
                   </p>
                 )}
-                {items.length > 0 && (
-                  <Field
-                    label="Edit a piece"
-                    items={[
-                      "Select a piece",
-                      ...items.map(
-                        (v, i) =>
-                          i +
-                          1 +
-                          " · " +
-                          (v.type === "image" ? "Photo" : v.value.slice(0, 24)),
-                      ),
-                    ]}
-                    value={active + 1}
-                    change={(n) => pick(n - 1)}
-                  />
-                )}
+                <div className={css.pieceRow}>
+                  {items.length > 0 && (
+                    <Field
+                      label="Edit a piece"
+                      items={[
+                        "Select a piece",
+                        ...items.map(
+                          (v, i) =>
+                            i +
+                            1 +
+                            " · " +
+                            (v.type === "image"
+                              ? "Photo"
+                              : v.value.slice(0, 24)),
+                        ),
+                      ]}
+                      value={active + 1}
+                      change={(n) => pick(n - 1)}
+                    />
+                  )}
+                  {selected?.type === "image" && (
+                    <label className={css.upload}>
+                      <ImagePlus aria-hidden />
+                      {busy ? "Preparing photo…" : "Replace photo"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          e.target.value = "";
+                          if (f) void upload(f, true);
+                        }}
+                      />
+                    </label>
+                  )}
+                </div>
                 {selected && (
                   <>
-                    {selected.type === "image" && (
-                      <label className={css.upload}>
-                        <ImagePlus aria-hidden />
-                        {busy ? "Preparing photo…" : "Replace photo"}
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={(e) => {
-                            const f = e.target.files?.[0];
-                            e.target.value = "";
-                            if (f) void upload(f, true);
-                          }}
-                        />
-                      </label>
-                    )}
                     {selected.type === "text" && (
                       <label>
                         Text
@@ -526,14 +595,11 @@ export default function BoardEditor({
                       ))}
                     </div>
                     <button
-                      className="btn alt"
-                      onClick={() => {
-                        save({
-                          ...board,
-                          items: items.filter((_, i) => i !== active),
-                        });
-                        pick(-1);
-                      }}
+                      className={
+                        "btn alt " +
+                        (selected.type === "image" ? css.deletePhoto : "")
+                      }
+                      onClick={removePiece}
                     >
                       <Trash2 />
                       Delete piece

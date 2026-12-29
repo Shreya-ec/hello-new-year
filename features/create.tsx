@@ -1,9 +1,11 @@
 "use client";
 import { activities } from "@/lib/navigation";
+import css from "./bucket.module.css";
+import { ArrowUp, ArrowDown, ChevronRight, Check } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 import { Sheet, Field } from "@/components/UI";
-import { Choices, muse, Result } from "@/components/Choices";
+import { muse, Result } from "@/components/Choices";
 import { useProject, notice } from "@/lib/storage";
 import { pdf } from "@/lib/export";
 const categories = [
@@ -34,40 +36,86 @@ const seeds = [
   ["Spend a night under the stars", "Go to a gig on my own"],
   ["Read a book in another language", "Keep a sketch diary for a month"],
 ];
+const tones = [
+  ["#deeff6", "#235578"],
+  ["#e6e2fa", "#4a377c"],
+  ["#fae0e6", "#873754"],
+  ["#deefdf", "#255541"],
+  ["#fbebbd", "#735016"],
+  ["#d8eeee", "#195761"],
+  ["#ffdfca", "#8b4027"],
+  ["#efdfed", "#733967"],
+];
+function palette(n: number) {
+  return { backgroundColor: tones[n][0], color: tones[n][1] };
+}
 export function Bucket() {
-  const [a, save, ready] = useProject("bucket", list, []),
-    [goal, set] = useState(""),
-    [category, choose] = useState(-1),
-    [editing, edit] = useState(-1),
-    [filter, filterBy] = useState(-1);
-  const visible = a.flatMap((v, i) =>
-    filter < 0 || v.category === filter ? [i] : [],
+  const [wishes, save, ready] = useProject("bucket", list, []);
+  const [goal, set] = useState("");
+  const [category, choose] = useState(-1);
+  const [editing, edit] = useState(-1);
+  const [destination, moveTo] = useState(0);
+  const [filter, filterBy] = useState(-1);
+  const groups = categories.map((_, n) =>
+    wishes.flatMap((wish, i) => (wish.category === n ? [i] : [])),
   );
-  function select(i: number) {
-    choose(i);
-    set("");
+  function select(n: number) {
+    choose(n);
     edit(-1);
+    set("");
   }
-  function add(s: string) {
-    if (!s.trim()) return;
-    const card = { category, goal: s.trim(), done: a[editing]?.done ?? false };
+  function add(value: string) {
+    const text = value.trim();
+    if (!text) return;
+    const target = editing < 0 ? category : destination;
+    const wish = {
+      goal: text,
+      category: target,
+      done: wishes[editing]?.done ?? false,
+    };
     save(
-      editing < 0 ? [card, ...a] : a.map((v, i) => (i === editing ? card : v)),
+      editing < 0
+        ? [wish, ...wishes]
+        : wishes.map((w, i) => (i === editing ? wish : w)),
     );
-    notice(editing < 0 ? "Added to your collection" : "Wish updated");
-    if (filter !== -1) filterBy(category);
-    select(-1);
-    requestAnimationFrame(() =>
-      document
-        .querySelector(".collection")
-        ?.scrollIntoView({ block: "nearest" }),
-    );
+    notice(editing < 0 ? "Added to " + categories[target] : "Wish updated");
+    if (filter !== -1) filterBy(target);
+    select(target);
   }
-  function move(i: number, j: number) {
-    const next = a.slice();
+  function swap(i: number, j: number) {
+    const next = wishes.slice();
     [next[i], next[j]] = [next[j], next[i]];
     save(next);
   }
+  const suggestions = seeds[category]?.filter(
+    (s) => !groups[category].some((i) => wishes[i].goal === s),
+  );
+  const download = (
+    <button
+      className="chip"
+      onClick={() =>
+        pdf(
+          "My 2027 bucket list",
+          groups.flatMap((ids, n) =>
+            ids.length
+              ? [
+                  [
+                    categories[n],
+                    ids
+                      .map(
+                        (i) => (wishes[i].done ? "✓ " : "• ") + wishes[i].goal,
+                      )
+                      .join("\n"),
+                  ],
+                ]
+              : [],
+          ),
+        )
+      }
+    >
+      Download list PDF
+    </button>
+  );
   return (
     <Sheet
       title={activities.bucket.label}
@@ -77,41 +125,82 @@ export function Bucket() {
     >
       <fieldset disabled={!ready} className="stack text-center">
         {category < 0 ? (
-          <Choices
-            labels={categories}
-            photos={covers}
-            style="categories"
-            pick={select}
-          />
-        ) : (
-          <Result>
-            <div className="panel stack max-w-2xl w-full mx-auto">
-              {editing < 0 ? (
-                <>
-                  <h2>{categories[category]}</h2>
-                  <div className="actions justify-center">
-                    {seeds[category].map((s) => (
-                      <button key={s} className="chip" onClick={() => add(s)}>
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              ) : (
+          <div className="stack revealContent">
+            {wishes.length > 0 && (
+              <div className="actions justify-center">
                 <Field
-                  label="Move goal"
-                  items={categories}
-                  value={category}
-                  change={choose}
+                  label="Show category"
+                  items={["All categories", ...categories]}
+                  value={filter + 1}
+                  change={(n) => filterBy(n - 1)}
                 />
+                {download}
+              </div>
+            )}
+            <div className={css.grid}>
+              {categories.map((name, n) =>
+                filter >= 0 && filter !== n ? null : (
+                  <article key={name} style={palette(n)} className={css.card}>
+                    <button aria-label={name} onClick={() => select(n)}>
+                      <img src={muse(covers[n])} alt="" />
+                      <span>
+                        {name}
+                        <ChevronRight size={17} aria-hidden />
+                      </span>
+                    </button>
+                    {groups[n].length > 0 && (
+                      <ul>
+                        {groups[n].map((i) => (
+                          <li key={i}>
+                            {wishes[i].done ? (
+                              <s>
+                                <span className="sr-only">Done </span>
+                                {wishes[i].goal}
+                              </s>
+                            ) : (
+                              wishes[i].goal
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </article>
+                ),
+              )}
+            </div>
+            <p>Choose a category to add or edit wishes.</p>
+          </div>
+        ) : (
+          <Result key={category}>
+            <article
+              className={css.open + " revealContent"}
+              style={palette(category)}
+            >
+              <h2>{categories[category]}</h2>
+              {editing < 0 && suggestions.length > 0 && (
+                <div className="actions justify-center">
+                  {suggestions.map((s) => (
+                    <button key={s} className="chip" onClick={() => add(s)}>
+                      {s}
+                    </button>
+                  ))}
+                </div>
               )}
               <form
-                className="stack"
+                className={css.form}
                 onSubmit={(e) => {
                   e.preventDefault();
                   add(goal);
                 }}
               >
+                {editing >= 0 && (
+                  <Field
+                    label="Move goal"
+                    items={categories}
+                    value={destination}
+                    change={moveTo}
+                  />
+                )}
                 <input
                   value={goal}
                   onChange={(e) => set(e.target.value)}
@@ -123,9 +212,9 @@ export function Bucket() {
                   <button
                     type="button"
                     className="under"
-                    onClick={() => select(-1)}
+                    onClick={() => select(editing < 0 ? -1 : category)}
                   >
-                    Back
+                    {editing < 0 ? "All categories" : "Cancel"}
                   </button>
                   <button className="btn" disabled={!goal.trim()}>
                     {editing < 0 ? "Add wish" : "Save changes"}
@@ -135,9 +224,9 @@ export function Bucket() {
                       type="button"
                       className="under"
                       onClick={() => {
-                        save(a.filter((_, k) => k !== editing));
-                        select(-1);
-                        filterBy(-1);
+                        if (wishes.length === 1) filterBy(-1);
+                        save(wishes.filter((_, k) => k !== editing));
+                        select(category);
                         notice("Wish removed");
                       }}
                     >
@@ -146,105 +235,83 @@ export function Bucket() {
                   )}
                 </div>
               </form>
-            </div>
+              {groups[category].length > 0 && (
+                <>
+                  <ol
+                    className={css.wishes}
+                    aria-label={categories[category] + " wishes"}
+                  >
+                    {groups[category].map((i, pos) => {
+                      const w = wishes[i];
+                      return (
+                        <li key={i}>
+                          <button
+                            aria-label={w.done ? "I did it!" : "Mark as done"}
+                            aria-pressed={w.done}
+                            onClick={() =>
+                              save(
+                                wishes.map((t, j) =>
+                                  i === j ? { ...w, done: !w.done } : t,
+                                ),
+                              )
+                            }
+                          >
+                            <span>
+                              {w.done && <Check size={16} aria-hidden />}
+                            </span>
+                          </button>
+                          <h3>{w.done ? <s>{w.goal}</s> : w.goal}</h3>
+                          <button
+                            className="under"
+                            onClick={() => {
+                              edit(i);
+                              set(w.goal);
+                              moveTo(category);
+                              requestAnimationFrame(() =>
+                                document
+                                  .querySelector<HTMLInputElement>(
+                                    '[aria-label="Edit goal"]',
+                                  )
+                                  ?.focus(),
+                              );
+                            }}
+                          >
+                            Edit
+                          </button>
+                          {groups[category].length > 1 && (
+                            <div>
+                              <button
+                                aria-label="Earlier"
+                                disabled={editing >= 0 || !pos}
+                                onClick={() =>
+                                  swap(i, groups[category][pos - 1])
+                                }
+                              >
+                                <ArrowUp size={17} />
+                              </button>
+                              <button
+                                aria-label="Later"
+                                disabled={
+                                  editing >= 0 ||
+                                  pos === groups[category].length - 1
+                                }
+                                onClick={() =>
+                                  swap(i, groups[category][pos + 1])
+                                }
+                              >
+                                <ArrowDown size={17} />
+                              </button>
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  {download}
+                </>
+              )}
+            </article>
           </Result>
-        )}
-        {a.length === 0 && category < 0 && (
-          <p>Pick a photo to collect an idea or add your own wish.</p>
-        )}
-        {a.length > 0 && category < 0 && (
-          <>
-            <div className="actions justify-center mt-5">
-              <h2>My collection</h2>
-              <button
-                className="chip"
-                onClick={() =>
-                  pdf(
-                    "My 2027 bucket list",
-                    a.map((v) => [
-                      categories[v.category] + (v.done ? " · Done" : ""),
-                      v.goal,
-                    ]),
-                  )
-                }
-              >
-                Download list PDF
-              </button>
-            </div>
-            <div className="max-w-xs w-full mx-auto text-left">
-              <Field
-                label="Show category"
-                items={["All categories", ...categories]}
-                value={filter + 1}
-                change={(n) => filterBy(n - 1)}
-              />
-            </div>
-            {!visible.length && (
-              <p>
-                No wishes here yet. Pick {categories[filter]} above to add one.
-              </p>
-            )}
-            <div className="collection">
-              {visible.map((i, position) => {
-                const v = a[i];
-                return (
-                  <article key={i} className="souvenir">
-                    <img src={muse(covers[v.category])} alt="" />
-                    <div className="eyebrow">{categories[v.category]}</div>
-                    <h3>{v.goal}</h3>
-                    <div className="actions justify-center">
-                      <button
-                        className="chip"
-                        aria-pressed={v.done}
-                        onClick={() => {
-                          save(
-                            a.map((t, j) =>
-                              i === j ? { ...v, done: !v.done } : t,
-                            ),
-                          );
-                          notice(
-                            v.done
-                              ? "Back on your wish list"
-                              : "A wish came true!",
-                          );
-                        }}
-                      >
-                        {v.done ? "✦ I did it!" : "Mark as done"}
-                      </button>
-                      <button
-                        className="under"
-                        onClick={() => {
-                          choose(v.category);
-                          edit(i);
-                          set(v.goal);
-                        }}
-                      >
-                        Edit
-                      </button>
-                    </div>
-                    {visible.length > 1 && (
-                      <div className="actions justify-center">
-                        <button
-                          className="under"
-                          disabled={position === 0}
-                          onClick={() => move(i, visible[position - 1])}
-                        >
-                          Earlier
-                        </button>
-                        <button
-                          className="under"
-                          disabled={position === visible.length - 1}
-                          onClick={() => move(i, visible[position + 1])}
-                        >
-                          Later
-                        </button>
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-          </>
         )}
       </fieldset>
     </Sheet>

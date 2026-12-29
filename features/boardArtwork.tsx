@@ -36,7 +36,7 @@ export const affirm = [
   "My ideas deserve a hearing.",
   "I make time to explore.",
 ];
-const colors = [
+export const colors = [
   "#efe3d5",
   "#f5dfe8",
   "#d9e1d6",
@@ -117,7 +117,6 @@ export function preset(template = 0, format = 3, layout = 0) {
     add("image", path(2), 0.49, 0.49, 0.44, 0.43, 3);
     add("text", "2027", 0.07, 0.66, 0.34, 0.11, 0);
     add("text", captions[template], 0.05, 0.78, 0.4, 0.1, 0);
-    add("sticker", "✦", 0.45, 0.38, 0.14, 0.15, 0);
   }
   return { template, format, layout, bg: colors[template], items };
 }
@@ -257,8 +256,8 @@ export function Sample({
   return (
     <div ref={enterOnce} aria-hidden>
       {surface}
-      {board.items.map((it, i) => {
-        if (it.type === "text") return null;
+      {board.items.map((it) => {
+        if (it.type !== "image") return null;
         const style = {
           left: it.x * 100 + "%",
           top: it.y * 100 + "%",
@@ -266,7 +265,7 @@ export function Sample({
           height: it.h * 100 + "%",
           rotate: it.angle + "deg",
         };
-        return it.type === "image" ? (
+        return (
           <img
             key={it.value}
             alt=""
@@ -275,10 +274,6 @@ export function Sample({
             src={it.value}
             style={{ ...style, padding: Math.min(it.w, it.h) * 4 + "%" }}
           />
-        ) : (
-          <b key={i} style={style}>
-            {it.value}
-          </b>
         );
       })}
     </div>

@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useSelection } from "@/components/ReturnPlace";
 import css from "./create.module.css";
 import { Sheet, Tabs } from "@/components/UI";
-import { output, cover, photo, serif, sans } from "@/lib/export";
+import { output, cover, photo, serif, sans, lines } from "@/lib/export";
 import { notice } from "@/lib/storage";
 const options = [
   "Wallpaper",
@@ -15,11 +15,27 @@ const options = [
   "Social template",
 ];
 const heights = [3120, 2036, 2036, 1800, 2036, 2560];
+const affirmations = [
+  "I am allowed\nto take my time.",
+  "I can begin\nagain today.",
+];
+const template = [
+  "My 2027",
+  "My word for the year",
+  "A place I’ll go",
+  "Something I’ll learn",
+  "A promise to myself",
+  "",
+  "",
+  "",
+  "",
+];
 function usePrint(
   ref: React.RefObject<HTMLCanvasElement | null>,
   index: number,
   source: number,
   mini = false,
+  copy?: string[],
 ) {
   const [ready, loaded] = useState(false);
   useEffect(() => {
@@ -63,7 +79,33 @@ function usePrint(
       c.textAlign = "center";
       function text(s: string, y: number, size: number, x = 720, font = serif) {
         c.font = "600 " + size + "px " + font;
-        c.fillText(s, x, y);
+        c.fillText(s, x, y, 1160);
+      }
+      function paragraph(
+        value: string,
+        y: number,
+        size: number,
+        space: number,
+        font = serif,
+      ) {
+        let rows: string[];
+        do {
+          c.font = "600 " + size + "px " + font;
+          rows = lines(c, value.trim().replace(/\n{3,}/g, "\n\n"), 1110);
+          if (rows.length * size * 1.18 <= space) break;
+          size -= 2;
+        } while (size > 12);
+        c.textBaseline = "middle";
+        rows.forEach((row, i) =>
+          text(
+            row,
+            y + (i - (rows.length - 1) / 2) * size * 1.18,
+            size,
+            720,
+            font,
+          ),
+        );
+        c.textBaseline = "alphabetic";
       }
       text("✦    H E L L O    2 0 2 7    ✦", h - 115, 30, 720, sans);
       if (!index) {
@@ -113,12 +155,13 @@ function usePrint(
         }
       }
       if (index === 3) {
-        text("✦", 600, 100);
-        text(source ? "I can begin" : "I am allowed", 850, 143);
-        text(source ? "again today." : "to take my time.", 1020, 143);
+        text("✦", 425, 100);
+        paragraph(copy?.[0] ?? affirmations[source], 980, 143, 970);
       }
       if (index === 4 || index === 5) {
-        text(index === 4 ? "My week" : "My 2027", 290, 158);
+        const social = copy ?? template;
+        if (index === 4) text("My week", 290, 158);
+        else paragraph(social[0], 256, 158, 266);
         const labels =
           index === 4
             ? [
@@ -127,15 +170,15 @@ function usePrint(
                 "People to call",
                 "Notes for next week",
               ]
-            : [
-                "My word for the year",
-                "A place I’ll go",
-                "Something I’ll learn",
-                "A promise to myself",
-              ];
+            : social.slice(1, 5);
         labels.forEach((s, i) => {
           const y = 490 + i * (index === 4 ? 330 : 450);
-          text(s, y, 65);
+          if (index === 4) text(s, y, 65);
+          else paragraph(s, y, 65, 144);
+          if (index === 5 && social[i + 5].trim()) {
+            paragraph(social[i + 5], y + 205, 54, 248, sans);
+            return;
+          }
           for (let j = 1; j <= 3; j++) {
             c.beginPath();
             c.moveTo(170, y + j * 76);
@@ -150,7 +193,7 @@ function usePrint(
     return () => {
       active = false;
     };
-  }, [index, source, mini, ref]);
+  }, [index, source, mini, ref, copy]);
   return ready;
 }
 export function MiniPrint({
@@ -175,8 +218,32 @@ export function Goodies() {
   const [index, pick] = useSelection("print", 0),
     [source, set] = useSelection("palette", 0),
     ref = useRef<HTMLCanvasElement>(null),
-    ready = usePrint(ref, index, source);
+    [affirmation, write] = useState<string[]>(),
+    [social, edit] = useState(template),
+    [field, select] = useState(1),
+    ready = usePrint(
+      ref,
+      index,
+      source,
+      false,
+      index === 3 ? affirmation : index === 5 ? social : undefined,
+    );
+  function update(n: number, value: string) {
+    edit((old) => old.map((v, i) => (i === n ? value : v)));
+  }
 
+  const download = (
+    <button
+      className="btn col-span-full justify-self-center"
+      disabled={
+        !ready ||
+        (index === 3 && affirmation !== undefined && !affirmation[0].trim())
+      }
+      onClick={() => output(ref.current!, "2027-" + options[index])}
+    >
+      Download PNG
+    </button>
+  );
   return (
     <Sheet
       title={activities.goodies.label}
@@ -197,7 +264,7 @@ export function Goodies() {
             </button>
           ))}
         </div>
-        <div className={css.printDetail}>
+        <div className={css.printDetail + " revealContent"} key={index}>
           <canvas
             ref={ref}
             aria-label={options[index] + " preview"}
@@ -207,14 +274,61 @@ export function Goodies() {
             <h2 aria-live="polite">{options[index]}</h2>
             <p>1440 × {heights[index]} px</p>
             <Tabs items={["Dusk", "Morning"]} value={source} change={set} />
-            <button
-              className="btn"
-              disabled={!ready}
-              onClick={() => output(ref.current!, "2027-" + options[index])}
-            >
-              Download PNG
-            </button>
+            {index !== 3 && index !== 5 && download}
           </div>
+          {index === 3 && (
+            <label className={css.copy}>
+              Edit affirmation
+              <textarea
+                rows={2}
+                maxLength={160}
+                value={affirmation?.[0] ?? affirmations[source]}
+                onChange={(e) => write([e.target.value])}
+              />
+            </label>
+          )}
+          {index === 5 && (
+            <div className={css.copy}>
+              <label>
+                Title
+                <input
+                  value={social[0]}
+                  maxLength={36}
+                  onChange={(e) => update(0, e.target.value)}
+                />
+              </label>
+              <label>
+                Edit section
+                <select
+                  value={field}
+                  onChange={(e) => select(Number(e.target.value))}
+                >
+                  {social.slice(1, 5).map((v, i) => (
+                    <option key={i} value={i + 1}>
+                      {i + 1} · {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Prompt
+                <input
+                  maxLength={60}
+                  value={social[field]}
+                  onChange={(e) => update(field, e.target.value)}
+                />
+              </label>
+              <label>
+                Your answer (optional)
+                <input
+                  maxLength={128}
+                  value={social[field + 4]}
+                  onChange={(e) => update(field + 4, e.target.value)}
+                />
+              </label>
+            </div>
+          )}
+          {(index === 3 || index === 5) && download}
         </div>
       </div>
     </Sheet>

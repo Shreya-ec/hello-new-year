@@ -28,7 +28,7 @@ try {
     await page.addInitScript(() => {
       window.motion = [];
       document.addEventListener("animationstart", (event) => {
-        if (event.target.closest(".journey"))
+        if (event.target.closest(".journey,.book"))
           window.motion.push(event.animationName);
       });
     });
@@ -74,13 +74,15 @@ try {
     await page.locator(".pageGrip").press("Enter");
     await page.locator('.book[data-sheet="night"]').waitFor();
     await page.evaluate(() => document.fonts.ready);
+    await seen("yearShine");
     await section("stories");
     await seen("layPhoto");
     await seen("paperFlutter");
     assert.equal(await loops(), 0);
     await shot("reflect");
     await section("dream");
-    await seen("pressSticker");
+    await seen("placePrint");
+    assert.equal(await page.locator("#dream [data-entered] > b").count(), 0);
     await page.waitForFunction(
       () =>
         [...document.querySelectorAll("#dream img")].filter(
