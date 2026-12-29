@@ -119,7 +119,12 @@ try {
     assert.match(tags.robots, /^index, follow/);
     assert.deepEqual(canonicals, [target], path);
     assert.equal(tags["og:url"], target);
-    assert.equal(tags["og:image"], origin + "/hello-2027.jpg");
+    const jar = path === "/play/wish-jar/";
+    assert.equal(
+      tags["og:image"],
+      origin + (jar ? "/wish-jar.jpg" : "/hello-2027.jpg"),
+    );
+    if (jar) assert.match(tags["og:image:alt"], /Wish Jar/);
     assert.equal(tags["twitter:image"], tags["og:image"]);
     assert(tags["og:image:alt"]);
     for (const [key, token] of [
@@ -152,8 +157,10 @@ try {
     for (const link of links.get(path)) reachable.add(link);
   for (const route of routes)
     assert(reachable.has(route), "Orphan page " + route);
-  const img = await sharp(join(root, "hello-2027.jpg")).metadata();
-  assert.deepEqual([img.format, img.width, img.height], ["jpeg", 1200, 630]);
+  for (const file of ["hello-2027.jpg", "wish-jar.jpg"]) {
+    const img = await sharp(join(root, file)).metadata();
+    assert.deepEqual([img.format, img.width, img.height], ["jpeg", 1200, 630]);
+  }
   console.log(
     "PASS",
     origin || "preview",

@@ -13,14 +13,19 @@ export function pageSeo(path: Path, name: string, description: string) {
   const title = path === "/" ? brand + " – " + name : name + " | " + brand;
   const url =
     publicSite && new URL(path === "/" ? path : path + "/", publicSite).href;
+  // Jar invitations share one public thumbnail, independent of the private link.
+  const jar = path === "/play/wish-jar";
   const images = publicSite
     ? [
         {
-          url: new URL("/hello-2027.jpg", publicSite).href,
+          url: new URL(jar ? "/wish-jar.jpg" : "/hello-2027.jpg", publicSite)
+            .href,
           width: 1200,
           height: 630,
           type: "image/jpeg",
-          alt: "HELLO 2027 with a gold page curl revealing the midnight sky",
+          alt: jar
+            ? "A glass Wish Jar tied with a pink bow and filled with tiny sealed envelopes"
+            : "HELLO 2027 with a gold page curl revealing the midnight sky",
         },
       ]
     : undefined;
