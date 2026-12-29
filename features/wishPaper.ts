@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 
 // Match the folded notes in the jar. Keep paper and ink legible after unfolding.
 const papers = [
@@ -19,10 +19,20 @@ export function paperStyle(slot: number) {
   } as CSSProperties;
 }
 
-export function sampleSlot(target: EventTarget, previous: number) {
-  const slip =
-    target instanceof Element && target.closest<HTMLElement>("[data-slip]");
-  return slip ? Number(slip.dataset.slip) : (previous + 2) % 5;
+// A tap on a new slip selects it. Repeated taps in one spot mean
+// "draw another", so keep cycling through the five sample envelopes.
+export function useSampleDraw() {
+  const [{ slot, lastTap }, setChoice] = useState({ slot: 5, lastTap: -1 });
+  function pick(target?: EventTarget) {
+    const slip =
+      target instanceof Element && target.closest<HTMLElement>("[data-slip]");
+    const tap = slip ? Number(slip.dataset.slip) : -1;
+    const next =
+      tap >= 0 && tap !== lastTap && tap !== slot ? tap : (slot + 2) % 5;
+    setChoice({ slot: next, lastTap: tap });
+    return next;
+  }
+  return [slot, pick] as const;
 }
 
 // Measure only on a draw. The native dialog lives in the top layer, so both

@@ -5,14 +5,14 @@ import { useSelection } from "@/components/ReturnPlace";
 import Link from "next/link";
 import { ArrowRight, RefreshCw } from "lucide-react";
 import { activities } from "@/lib/navigation";
-import { paperStyle, sampleSlot } from "./wishPaper";
+import { paperStyle, useSampleDraw } from "./wishPaper";
 import { examples, JarArt } from "./JarArt";
 import s from "./WishJarSpotlight.module.css";
 
 export function WishJarSpotlight() {
   const [sample, setSample] = useSelection("jarSample", 5);
   const [draw, setDraw] = useState(0);
-  const [slot, choose] = useState(0);
+  const [slot, pick] = useSampleDraw();
   const [last, remember] = useState<{ sample: number; slot: number } | null>(
     null,
   );
@@ -35,7 +35,7 @@ export function WishJarSpotlight() {
           className={s.preview}
           onClick={(event) => {
             remember({ sample, slot });
-            choose(sampleSlot(event.target, slot));
+            pick(event.target);
             setSample((sample + 1) % examples.length);
             setDraw((n) => n + 1);
           }}

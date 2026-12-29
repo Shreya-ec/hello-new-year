@@ -65,6 +65,12 @@ for (const engine of process.env.WEBKIT ? [chromium, webkit] : [chromium]) {
       assert.equal(new Set(starts).size, 3);
       await shot("new-jar");
       await p.emulateMedia({ reducedMotion: "reduce" });
+      const repeated = new Set();
+      for (let i = 0; i < 5; i++) {
+        await p.locator('#wish-jar [data-slip="1"]').click();
+        repeated.add(await color(paper));
+      }
+      assert.equal(repeated.size, 5);
       await button("Read another wish").click();
       assert.equal(await paper.evaluate((el) => el.getAnimations().length), 0);
       await button("Didn’t love it? Be honest.").click();

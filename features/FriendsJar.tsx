@@ -17,7 +17,7 @@ import {
 import { shelf } from "@/lib/navigation";
 import { copyJarText, RecoverJar, SaveKey } from "./JarAccess";
 import { notice } from "@/lib/notice";
-import { openFromJar, paperStyle, sampleSlot } from "./wishPaper";
+import { openFromJar, paperStyle, useSampleDraw } from "./wishPaper";
 import { Envelope } from "./Envelope";
 import { WishStory } from "./WishStory";
 import s from "./friendsJar.module.css";
@@ -732,7 +732,7 @@ function Invitation({ id, secondary }: { id: string; secondary: boolean }) {
 
 function JarPreview() {
   const [sample, setSample] = useState(0);
-  const [slot, choose] = useState(0);
+  const [slot, pick] = useSampleDraw();
   const dialog = useRef<HTMLDialogElement>(null);
   const redraw = useRef(false);
   useLayoutEffect(() => {
@@ -747,8 +747,7 @@ function JarPreview() {
         className={s.tryJar}
         aria-haspopup="dialog"
         onClick={(event) => {
-          const index = sampleSlot(event.target, slot);
-          choose(index);
+          const index = pick(event.target);
           openFromJar(dialog.current!, index);
         }}
       >
@@ -784,8 +783,7 @@ function JarPreview() {
           type="button"
           className={s.link}
           onClick={() => {
-            const index = (slot + 2) % 5;
-            choose(index);
+            pick();
             redraw.current = true;
             setSample((sample + 1) % examples.length);
           }}
