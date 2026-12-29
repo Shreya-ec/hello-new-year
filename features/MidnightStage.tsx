@@ -1,4 +1,5 @@
 "use client";
+import { ambientMotion } from "@/components/useInView";
 import { scrollScene } from "@/lib/parallax";
 import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -33,9 +34,10 @@ const Sky = memo(function Sky({
   motion: boolean;
 }) {
   return (
-    <div className={s.sky} data-depth="sky" aria-hidden>
+    <div ref={ambientMotion} className={s.sky} data-depth="sky" aria-hidden>
       {motion && (
         <>
+          {!done && <i className={s.meteor} />}
           <div className={s.stars + " starlight"}>
             {Array.from({ length: 16 }, (_, i) => (
               <b
@@ -217,7 +219,7 @@ export function MidnightStage({
             {final ? (
               <LastTen seconds={Number(clock.digits[3])} />
             ) : home && done ? null : live ? (
-              <Clock clock={clock} />
+              <Clock clock={clock} animate />
             ) : (
               <div className={s.wait} aria-label="Loading countdown" />
             )}

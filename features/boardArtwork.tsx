@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef, useEffect, useMemo, type RefObject } from "react";
+import { enterOnce } from "@/components/useInView";
 import { z } from "zod/mini";
 import { muse } from "@/components/Choices";
 import { photo, cover, serif, lines } from "@/lib/export";
@@ -233,12 +234,53 @@ export function useArtwork(
 export function Sample({
   template,
   size = 420,
+  layered = false,
 }: {
   template: number;
   size?: number;
+  layered?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const board = useMemo(() => preset(template), [template]);
-  useArtwork(ref, board);
-  return <canvas aria-hidden width={size} height={size} ref={ref} />;
+  // Use the editor's exact preset for the preview. Only the lettering
+  // needs a canvas here. Each real photo can move without repainting it.
+  const paper = useMemo(
+    () =>
+      layered
+        ? { ...board, items: board.items.filter((it) => it.type === "text") }
+        : board,
+    [board, layered],
+  );
+  useArtwork(ref, paper);
+  const surface = <canvas aria-hidden width={size} height={size} ref={ref} />;
+  if (!layered) return surface;
+  return (
+    <div ref={enterOnce} aria-hidden>
+      {surface}
+      {board.items.map((it, i) => {
+        if (it.type === "text") return null;
+        const style = {
+          left: it.x * 100 + "%",
+          top: it.y * 100 + "%",
+          width: it.w * 100 + "%",
+          height: it.h * 100 + "%",
+          rotate: it.angle + "deg",
+        };
+        return it.type === "image" ? (
+          <img
+            key={it.value}
+            alt=""
+            draggable={false}
+            decoding="async"
+            src={it.value}
+            style={{ ...style, padding: Math.min(it.w, it.h) * 4 + "%" }}
+          />
+        ) : (
+          <b key={i} style={style}>
+            {it.value}
+          </b>
+        );
+      })}
+    </div>
+  );
 }

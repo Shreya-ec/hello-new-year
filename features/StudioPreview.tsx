@@ -67,7 +67,7 @@ export function StudioPreview({ home = false }: { home?: boolean }) {
                 step(dx < 0 ? 1 : -1);
             }}
           >
-            {visible && <Sample template={t} size={900} />}
+            {visible && <Sample template={t} size={900} layered />}
           </div>
           <div
             className={s.carousel}

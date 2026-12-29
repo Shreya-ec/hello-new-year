@@ -79,12 +79,15 @@ const wheelIcons = [
   "M50 90L12 51C-14 21 28 -6 50 23C72 -6 114 21 88 51Z",
 ];
 
-export function Wheel({ spin }: { spin: number }) {
+export function Wheel({ spin, duration }: { spin: number; duration: number }) {
   return (
     <>
       <span
         className={s.rotor}
-        style={{ transform: `rotate(${spin}deg)` }}
+        style={{
+          transform: `rotate(${spin}deg)`,
+          transitionDuration: spin ? duration + "ms" : undefined,
+        }}
         aria-hidden
       >
         {/* Repeat the four enamel colours on the opposite half. */}

@@ -178,6 +178,12 @@ export default function TraditionGlobe({
         ([visible]) => {
           if (visible.intersectionRatio < 0.8) return;
           entry?.disconnect();
+          // A single composited turn on touch screens avoids projecting
+          // thousands of points on every frame of a native swipe.
+          if (matchMedia("(pointer: coarse)").matches) {
+            surface.setAttribute("data-hint", "");
+            return;
+          }
           const start = performance.now();
           function hint(now: number) {
             const t = motion.matches ? 1 : Math.min(1, (now - start) / 1050);
@@ -193,6 +199,7 @@ export default function TraditionGlobe({
     }
     return () => {
       entry?.disconnect();
+      surface.removeAttribute("data-hint");
       observer.disconnect();
       cancelAnimationFrame(frame);
     };

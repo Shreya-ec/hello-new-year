@@ -244,6 +244,7 @@
   width: min(94vw, 440px);
 }
 .letter {
+  position: relative;
   margin: 22px 8px;
   padding: 34px 20px;
   background: var(--grain), #fff6e5;
@@ -266,7 +267,8 @@
 }
 .letter small {
   color: #884056;
-  font-weight: 600;
+  font: 400 1.55rem/1.25 var(--script);
+  overflow-wrap: anywhere;
 }
 .pager {
   display: flex;
@@ -542,31 +544,50 @@
     padding-block: 12px 4px;
   }
 }
+.outgoing {
+  display: none;
+  opacity: 0;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .flyLeft,
-  .flyRight,
-  .draft {
+  .reader[open]:has(.letter),
+  .reader[open]:has(.letter)::backdrop {
+    animation: openLetter 350ms ease-in backwards;
+  }
+  @keyframes openLetter {
+    0%,
+    34% {
+      opacity: 0;
+    }
+  }
+  .art[data-in-view]:is([data-mode="sample"], [data-mode="guest"]) {
+    transform-origin: 50% 92%;
+    animation: rockGlass 4.8s ease-in-out infinite;
+  }
+  .art[data-in-view] :is(.flyLeft, .flyRight, .draft) {
     animation: drift 4.2s ease-in-out infinite alternate;
   }
-  .flyRight {
+  .art[data-in-view] .flyRight {
     animation-delay: -2.6s;
     animation-duration: 3.4s;
   }
-  .air i {
+  .art[data-in-view] .air i {
     animation: wink 3.4s ease-in-out infinite alternate;
   }
-  .air i:nth-child(even) {
+  .art[data-in-view] .air i:nth-child(even) {
     animation-delay: -2s;
   }
-  .air i:nth-child(3) {
+  .art[data-in-view] .air i:nth-child(3) {
     animation-delay: -1s;
   }
-  .art[data-mode="sample"] .slips > span,
-  .slips button[data-read="false"] > svg:first-child {
+  .art[data-in-view][data-mode="sample"] .slips > span,
+  .art[data-in-view] .slips button[data-read="false"] > svg:first-child {
     animation: rustle 5s ease-in-out infinite;
   }
-  .art[data-mode="sample"] .slips span:nth-child(even),
-  .slips button[data-read="false"]:nth-child(even) > svg:first-child {
+  .art[data-in-view][data-mode="sample"] .slips span:nth-child(even),
+  .art[data-in-view]
+    .slips
+    button[data-read="false"]:nth-child(even)
+    > svg:first-child {
     animation-delay: -2.2s;
   }
   .art[data-mode="owner"] .slips button[data-read="false"] {
@@ -583,31 +604,99 @@
   .art[data-mode="sent"] .air {
     animation: burst 650ms 650ms ease-out both;
   }
-  .friends:has(.reader[open] .letter) .art[data-mode="owner"],
-  .peek:has(.reader[open]) .art {
-    transform-origin: 50% 90%;
-    animation: shakeJar 0.52s ease-out;
+  .lid[data-pop],
+  .friends:has(.reader[open] .letter) .lid {
+    animation: popLid 710ms ease-in-out;
+  }
+  .outgoing {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+    top: 12%;
+    left: 39%;
+    width: 22%;
+    fill: #f7bcbb;
+    animation: flyOut 620ms ease-in-out;
+  }
+  .outgoing::before,
+  .reader[open] .letter::before {
+    content: "";
+    position: absolute;
+    top: 15%;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #ffedc0;
+    box-shadow:
+      -41px -8px #d9b96c,
+      38px -14px #f1b364,
+      -26px -24px #fff3ba,
+      24px -32px #d9b96c,
+      49px 8px #ffd683,
+      -47px 18px #ffcc83;
+    animation: scatter 550ms 100ms ease-out both;
   }
   .reader[open] .letter {
     transform-origin: 50% 80%;
-    animation: unfoldNote 460ms cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
+    animation: unfoldNote 460ms 160ms cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
   }
   .reader[open] .letter svg {
-    animation: seal 420ms 210ms ease-out backwards;
+    animation: seal 420ms 370ms ease-out backwards;
   }
 }
-@keyframes shakeJar {
-  20% {
-    transform: rotate(-7deg);
+
+@keyframes rockGlass {
+  25% {
+    transform: rotate(-1.4deg);
   }
-  45% {
-    transform: rotate(5deg);
+  75% {
+    transform: rotate(1.4deg);
   }
-  67% {
-    transform: rotate(-3deg);
+}
+@keyframes popLid {
+  27% {
+    transform: translate(22%, -4.5%) rotate(9deg);
   }
-  85% {
-    transform: rotate(1deg);
+  48% {
+    transform: translate(24%, -3%) rotate(13deg);
+  }
+  78% {
+    transform: translateY(1%);
+  }
+  90% {
+    transform: translateY(-1%);
+  }
+}
+@keyframes flyOut {
+  0% {
+    transform: translateY(130%) scale(0.55);
+    opacity: 0;
+  }
+  35% {
+    transform: translate(-65%, -38%) rotate(-20deg);
+    opacity: 1;
+  }
+  74% {
+    transform: translate(-112%, 190%) rotate(-32deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-20%, 390%) rotate(2deg) scale(1.35);
+    opacity: 0;
+  }
+}
+@keyframes scatter {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-12px) scale(1.6);
   }
 }
 @keyframes drift {

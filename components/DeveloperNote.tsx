@@ -28,6 +28,7 @@ export default function DeveloperNote() {
   const dialog = useRef<HTMLDialogElement>(null);
   const request = useRef<string | null>(null);
   const [enabled, enable] = useState(false);
+  const [sentNow, celebrate] = useState(false);
   const [hearted, heart] = useState(false);
   const [sending, busy] = useState<"heart" | "note" | null>(null);
   const [heartError, setHeartError] = useState("");
@@ -55,6 +56,7 @@ export default function DeveloperNote() {
     busy(null);
     if (status !== 204) return setHeartError(failure(status));
     heart(true);
+    celebrate(true);
     try {
       localStorage.setItem(heartKey, "sent");
     } catch {
@@ -98,6 +100,15 @@ export default function DeveloperNote() {
               aria-hidden
               fill={hearted ? "currentColor" : "none"}
             />
+            {sentNow && (
+              <Heart
+                aria-hidden
+                size={21}
+                className={s.flying}
+                fill="currentColor"
+                onAnimationEnd={() => celebrate(false)}
+              />
+            )}
             {hearted
               ? "Heart sent"
               : sending === "heart"

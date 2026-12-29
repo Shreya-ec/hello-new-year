@@ -11,6 +11,7 @@ import { Envelope } from "./Envelope";
 import { Wheel, colours } from "./PlayArt";
 import s from "./play.module.css";
 
+const spinMs = 1340;
 const invitations = {
   [activities.era.href]: "Discover your era",
   [activities.fortune.href]: "Reveal your fortune",
@@ -30,7 +31,7 @@ export function Play({ home = false }: { home?: boolean }) {
     if (pick === null) return;
     const timer = setTimeout(
       () => reveal(true),
-      matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900,
+      matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : spinMs,
     );
     return () => clearTimeout(timer);
   }, [pick]);
@@ -70,7 +71,10 @@ export function Play({ home = false }: { home?: boolean }) {
               setPick(Math.floor(Math.random() * hubs.play.length))
             }
           >
-            <Wheel spin={pick === null ? 0 : 720 - 45 * pick} />
+            <Wheel
+              spin={pick === null ? 0 : 1080 - 45 * pick}
+              duration={spinMs}
+            />
             <span>
               {pick === null
                 ? home

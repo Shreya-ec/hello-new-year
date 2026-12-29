@@ -38,6 +38,7 @@
   font-size: 0.94rem;
 }
 .heart {
+  position: relative;
   min-width: 185px;
   border: 1px solid #ffd8da;
   border-radius: 50px;
@@ -126,5 +127,33 @@
   }
   .actions {
     flex-shrink: 0;
+  }
+}
+
+.flying {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .heart .flying {
+    display: block;
+    position: absolute;
+    top: 6px;
+    color: #ffbacc;
+    pointer-events: none;
+    animation: sendLove 900ms ease-out both;
+  }
+}
+@keyframes sendLove {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-6px, -28px) rotate(-12deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(10px, -70px) rotate(12deg);
   }
 }

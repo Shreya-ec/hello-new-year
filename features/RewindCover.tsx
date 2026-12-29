@@ -1,5 +1,6 @@
 "use client";
 import { ActivityMenu } from "@/components/ActivityMenu";
+import { enterOnce } from "@/components/useInView";
 import { scrollScene } from "@/lib/parallax";
 import { useState } from "react";
 import Link from "next/link";
@@ -28,7 +29,7 @@ export function RewindCover({
   const picture = firstPhoto !== failedPhoto ? firstPhoto : undefined;
   const album = (
     <div {...scrollScene} className={s.art} aria-hidden="true">
-      <div className={s.album} data-depth="near">
+      <div ref={enterOnce} className={s.album} data-depth="near">
         <span>JAN — DEC</span>
         <div className={s.backPrint} data-depth="far">
           <img loading="lazy" src={picture ? holi : muse(144)} alt="" />
@@ -68,7 +69,7 @@ export function RewindCover({
             role="group"
             aria-labelledby="leave-title"
           >
-            <div className={s.paperArt} aria-hidden="true">
+            <div ref={enterOnce} className={s.paperArt} aria-hidden="true">
               <div className={s.fragment}>
                 <span>Overthinking</span>
                 <span>Always saying yes</span>

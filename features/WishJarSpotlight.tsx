@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useSelection } from "@/components/ReturnPlace";
 import Link from "next/link";
 import { ArrowRight, RefreshCw } from "lucide-react";
@@ -9,6 +10,7 @@ import s from "./WishJarSpotlight.module.css";
 
 export function WishJarSpotlight() {
   const [sample, setSample] = useSelection("jarSample", 5);
+  const [draw, setDraw] = useState(0);
   return (
     <section
       id="wish-jar"
@@ -26,18 +28,23 @@ export function WishJarSpotlight() {
         <button
           type="button"
           className={s.preview}
-          onClick={() => setSample((sample + 1) % examples.length)}
+          onClick={() => {
+            setSample((sample + 1) % examples.length);
+            setDraw((n) => n + 1);
+          }}
           aria-label="Read another wish"
           aria-describedby="jar-sample"
         >
-          <JarArt mode="sample" />
+          <JarArt mode="sample" draw={draw} />
           <span
             id="jar-sample"
             className={s.note}
             aria-live="polite"
             aria-atomic="true"
           >
-            <span key={sample}>“{examples[sample]}”</span>
+            <span key={sample} data-drawn={draw || undefined}>
+              “{examples[sample]}”
+            </span>
           </span>
           <span className={s.next}>
             <RefreshCw size={15} aria-hidden /> Read another wish

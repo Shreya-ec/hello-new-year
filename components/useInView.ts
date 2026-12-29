@@ -19,3 +19,32 @@ export function useInView() {
   }, []);
   return [ref, visible] as const;
 }
+
+// Ref callbacks keep motion local to the artwork. No React updates or
+// scroll handlers, and no animation is needed to make the content visible.
+export function enterOnce(node: HTMLElement | null) {
+  if (!node || node.hasAttribute("data-entered")) return;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.intersectionRatio >= 0.25)) return;
+      observer.disconnect();
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        node.setAttribute("data-entered", "");
+    },
+    { threshold: 0.25 },
+  );
+  observer.observe(node);
+  return () => observer.disconnect();
+}
+
+export function ambientMotion(node: HTMLElement | null) {
+  if (!node) return;
+  const observer = new IntersectionObserver((entries) => {
+    node.toggleAttribute(
+      "data-in-view",
+      entries[entries.length - 1].isIntersecting,
+    );
+  });
+  observer.observe(node);
+  return () => observer.disconnect();
+}

@@ -1,6 +1,6 @@
 .spotlight {
-  background: var(--grain), var(--jar-paper);
-  color: var(--ink);
+  background: var(--grain), linear-gradient(var(--jar-paper), var(--sky));
+  color: #fff6e6;
   padding: clamp(30px, 6svh, 80px) var(--gutter);
   overflow: clip;
 }
@@ -18,7 +18,7 @@
 .title p {
   font: italic 600 clamp(1.2rem, 2.1vw, 1.65rem)/1.2 var(--serif);
   text-wrap: balance;
-  color: #843853;
+  color: #f0c2c8;
 }
 .title h2 {
   font-size: clamp(5rem, 10vw, 9rem);
@@ -29,7 +29,7 @@
 .title em {
   display: inline-block;
   font: 400 1.04em/1 var(--script);
-  color: #993f5c;
+  color: #ffd5ce;
   letter-spacing: 0;
   rotate: -6deg;
 }
@@ -56,7 +56,11 @@
   max-width: none;
   width: min(85%, 51svh, 425px);
 }
+.invite :global(.btn) {
+  box-shadow: 0 0 0 1px #edc398;
+}
 .note {
+  color: var(--ink);
   position: relative;
   width: min(100%, 396px);
   margin-top: -7%;
@@ -89,20 +93,21 @@
   align-items: center;
   gap: 8px;
   font: 600 0.91rem/1.2 var(--sans);
-  color: #843853;
+  color: #f0c2c8;
 }
 .preview:hover .next {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .note span {
-    animation: unfold 0.3s ease-out;
+  .note [data-drawn] {
+    transform-origin: 50% 0;
+    animation: unfold 370ms 165ms ease-out backwards;
   }
   @keyframes unfold {
     from {
       opacity: 0;
-      transform: translateY(5px);
+      transform: perspective(480px) rotateX(-62deg) translateY(-10px);
     }
   }
 }
@@ -154,7 +159,10 @@
     font-size: 1.08rem;
   }
   .preview > [data-mode="sample"] {
-    width: min(72%, 27svh);
+    /* Clear the descender of “Jar” at the peak of the lid animation
+       without increasing the chapter height on short phones. */
+    margin-top: 8px;
+    width: min(72%, 27svh - 8px);
   }
   .note {
     font-size: 1.03rem;

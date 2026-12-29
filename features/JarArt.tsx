@@ -1,3 +1,4 @@
+import { ambientMotion } from "@/components/useInView";
 import { Check, LockKeyhole } from "lucide-react";
 import { Envelope } from "./Envelope";
 import s from "./friendsJar.module.css";
@@ -19,12 +20,14 @@ export const examples = [
 export function JarArt({
   mode,
   writing,
+  draw,
   notes = [],
   open,
   busy,
 }: {
   mode: "sample" | "guest" | "sent" | "owner" | "sealed";
   writing?: boolean;
+  draw?: number;
   notes?: Note[];
   open?: (n: Note) => void;
   busy?: boolean;
@@ -32,7 +35,7 @@ export function JarArt({
   const sample = mode === "sample",
     sent = mode === "sent";
   return (
-    <span className={s.art} data-mode={mode}>
+    <span ref={ambientMotion} className={s.art} data-mode={mode}>
       <span className={s.air} aria-hidden>
         <i />
         <i />
@@ -51,9 +54,19 @@ export function JarArt({
       </span>
       <svg viewBox="0 0 280 284" className={s.bottle} aria-hidden>
         <use href="/wish-jar.svg#vessel" />
-        <use href="/wish-jar.svg#cap" className={s.lid} />
+        <use
+          key={draw}
+          href="/wish-jar.svg#cap"
+          className={s.lid}
+          data-pop={draw || undefined}
+        />
         <use href="/wish-jar.svg#ribbon" />
       </svg>
+      {!!draw && (
+        <span key={draw} className={s.outgoing} aria-hidden>
+          <Envelope />
+        </span>
+      )}
       {writing && (
         <span className={s.draft} aria-hidden>
           <Envelope />

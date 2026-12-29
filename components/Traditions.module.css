@@ -572,3 +572,32 @@
     margin: 0;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .globe canvas[data-hint] {
+    animation: turnGlobe 940ms ease-in-out;
+  }
+  .strip button[aria-pressed="true"] .stamp {
+    transform-origin: 50% 6%;
+    animation: swingStamp 540ms ease-out;
+  }
+}
+@keyframes turnGlobe {
+  40% {
+    transform: rotate(-9deg);
+  }
+  80% {
+    transform: rotate(1.5deg);
+  }
+}
+@keyframes swingStamp {
+  25% {
+    rotate: 11deg;
+  }
+  58% {
+    rotate: -7deg;
+  }
+  80% {
+    rotate: 4deg;
+  }
+}
