@@ -646,6 +646,16 @@
   }
 }
 
+/* On touchscreens let the jar settle. Keep the two floating envelopes
+   and all tap-triggered reveals, without animating each slip indefinitely. */
+@media (pointer: coarse) {
+  .art[data-in-view]:is([data-mode="sample"], [data-mode="guest"]),
+  .art[data-in-view] .air i,
+  .art[data-in-view][data-mode="sample"] .slips > span,
+  .art[data-in-view] .slips button[data-read="false"] > svg:first-child {
+    animation-iteration-count: 1;
+  }
+}
 @keyframes rockGlass {
   25% {
     transform: rotate(-1.4deg);

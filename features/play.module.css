@@ -418,6 +418,17 @@
 .scene b[data-lit="true"] {
   color: #603a92;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .scene b[data-lit="true"] {
+    display: inline-block;
+    animation: markScene 300ms ease-out;
+  }
+  @keyframes markScene {
+    45% {
+      transform: scale(1.28);
+    }
+  }
+}
 .scene h2 {
   font-size: clamp(2rem, 4.5vw, 3.8rem);
   margin: 8px auto 26px;
@@ -1143,6 +1154,28 @@
   }
   .shelf {
     order: 0;
+  }
+}
+/* Allow the quiz's last photo pair and navigation to share a short screen. */
+@media (max-width: 480px) and (max-height: 800px) {
+  .quiz .mast {
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+  }
+  .scene h2 {
+    font-size: clamp(1.5rem, 7.5vw, 1.95rem);
+    margin-bottom: 12px;
+  }
+  .scene .pictures {
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .scene .pictures img {
+    height: clamp(54px, 23svh - 78px, 96px);
+  }
+  .scene .pictures span {
+    min-height: 36px;
+    font-size: clamp(0.8rem, 3.8vw, 0.875rem);
   }
 }
 @media (max-width: 480px) and (max-height: 650px) {

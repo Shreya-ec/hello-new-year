@@ -30,7 +30,14 @@ const go = async (path) => {
 };
 const el = (q) => page.locator(q).first(),
   button = (name) => page.getByRole("button", { name, exact: true }).first(),
-  click = (name) => button(name).click(),
+  click = async (name) => {
+    await button(name).click();
+    // Rewind replaces the prompt inside the browser's view transition callback.
+    if (["Continue", "Skip", "Back"].includes(name))
+      await page
+        .locator("html[data-rewind-turn]")
+        .waitFor({ state: "detached" });
+  },
   fill = (s) => el("textarea").fill(s);
 async function download(name, ext = "png") {
   const [file] = await Promise.all([
@@ -116,7 +123,7 @@ if (["all", "reflect"].includes(phase)) {
   await wait();
   await page.reload();
   await page
-    .locator("details")
+    .locator("main details")
     .getByText(/Warm coffee/)
     .waitFor();
   await download("Download gratitude journal", "pdf");
@@ -195,7 +202,7 @@ if (["all", "create"].includes(phase)) {
   await click("Edit");
   await click("Remove");
   await go("create/future-self");
-  await el("summary").click();
+  await el("main summary").click();
   await el("input[type=date]").fill("2026-12-31");
   await fill("Remember this day.");
   await click("Preview");

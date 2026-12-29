@@ -63,7 +63,7 @@ try {
   )
     errors.push("Invalid stored date allowed a broken calendar reminder");
   await click("Edit letter");
-  await page.locator("summary").click();
+  await page.locator("main summary").click();
   await page.getByLabel("Open on").fill("2027-07-23");
   await click("Preview");
   const [ics] = await Promise.all([

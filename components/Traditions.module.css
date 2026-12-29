@@ -115,58 +115,94 @@
   container-type: inline-size;
 }
 .poster {
+  position: relative;
   display: grid;
-  grid-template-rows: 21cqi 1fr 21cqi;
   align-items: center;
-  border-radius: 4px;
-  overflow: hidden;
-  box-shadow: 0 14px 32px #0c052a4f;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .poster {
-    animation: arrive 0.28s ease-out;
-  }
-  @keyframes arrive {
-    from {
-      opacity: 0.68;
-      transform: translateY(5px);
-    }
-  }
+  min-height: 94cqi;
+  padding-block: 27cqi;
 }
 .art {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  user-select: none;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 25cqi;
   pointer-events: none;
+  user-select: none;
+}
+.art[data-bottom] {
+  inset-block: auto 0;
+  rotate: 180deg;
+}
+.art[data-bottom] span {
+  rotate: 180deg;
 }
 .art span {
   position: absolute;
+  translate: -50% -50%;
   aspect-ratio: 1;
-  background-size: 100% 100%;
   display: grid;
   place-items: center;
 }
+.art span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cutout) center / contain no-repeat;
+  transform: rotate(var(--tilt));
+}
+.poster[data-motif="grapes"] .art span::before {
+  /* Centre the fruit beneath its number, allowing for its stem. */
+  transform: rotate(var(--tilt)) translateY(-6%);
+}
 .art b {
-  font: 700 5.4cqi/1 var(--sans);
-  color: #8c1010;
-  transform: rotate(-12deg);
-  text-shadow: 0 1px 3px #fffbb390;
+  position: relative;
+  font: 700 3.7cqi/1 var(--sans);
+  color: #481920;
 }
 .copy {
   position: relative;
-  padding: 6cqi 7cqi;
+  width: 86%;
+  margin: auto;
 }
 .copy :is(h2, h3) {
-  font: 750 max(1.7rem, 9cqi)/1.04 var(--sans);
-  letter-spacing: -0.05em;
+  font: 600 10cqi/1.04 var(--serif);
+  color: var(--tint);
+  letter-spacing: -0.045em;
   margin-bottom: 3cqi;
+  text-wrap: balance;
 }
 .copy p {
-  font-size: max(1rem, 4.3cqi);
-  line-height: 1.4;
+  font-size: clamp(0.96rem, 4.35cqi, 1.125rem);
+  line-height: 1.43;
   text-wrap: balance;
-  font-weight: 500;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .poster[data-entered] .copy {
+    animation: arrive 0.32s ease-out;
+  }
+  .poster[data-entered] .art {
+    animation: settle 650ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+  }
+  .poster[data-entered] .art[data-bottom] {
+    animation-delay: 75ms;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.4;
+      transform: translateY(4px);
+    }
+  }
+  @keyframes settle {
+    from {
+      opacity: 0.3;
+      transform: translate(-9px, -5px);
+    }
+    65% {
+      transform: translate(1px, 1px);
+    }
+    to {
+      transform: none;
+    }
+  }
 }
 .actions {
   margin-top: 20px;
@@ -264,6 +300,9 @@
   margin: clamp(22px, 4svh, 48px) 0 0;
   color: var(--ink);
   background: #fff6e5;
+}
+.stage .more svg {
+  color: currentColor;
 }
 .stage .more:hover {
   background: var(--gold-light);
@@ -451,12 +490,6 @@
     font-size: 0.8rem;
     gap: 6px;
   }
-  .poster {
-    grid-template-rows: 19cqi 1fr 19cqi;
-  }
-  .copy {
-    padding-block: 7cqi;
-  }
 }
 @media (max-width: 350px) {
   .globe {
@@ -499,8 +532,9 @@
   :global(#traditions) .compass {
     margin-bottom: 12px;
   }
-  :global(#traditions) .copy {
-    padding: 3.5cqi 5cqi;
+  :global(#traditions) .poster {
+    min-height: 90cqi;
+    padding-block: 25cqi;
   }
   :global(#traditions) .copy p {
     font-size: 0.95rem;
@@ -555,10 +589,8 @@
     margin: 0 0 2px;
   }
   :global(#traditions) .poster {
-    grid-template-rows: 17cqi 1fr 17cqi;
-  }
-  :global(#traditions) .copy {
-    padding: 5cqi;
+    min-height: 90cqi;
+    padding-block: 25cqi;
   }
   :global(#traditions) .copy h3 {
     font-size: max(1.38rem, 8.4cqi);

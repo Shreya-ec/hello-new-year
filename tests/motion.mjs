@@ -97,6 +97,10 @@ try {
     assert.notEqual(await firstPhoto.getAttribute("src"), initial);
     await section("traditions");
     if (mobile) await seen("turnGlobe");
+    await seen("settle");
+    const grapes = page.locator('#traditions article[data-motif="grapes"]');
+    assert.equal(await grapes.locator("b").count(), 12);
+    assert.equal(await loops(), 0);
     await shot("globe");
     await section("wish-jar");
     await seen("rockGlass");
@@ -127,6 +131,11 @@ try {
       1,
     );
     await page.emulateMedia({ reducedMotion: "reduce" });
+    await section("traditions");
+    assert.equal(
+      await grapes.evaluate((el) => el.getAnimations({ subtree: true }).length),
+      0,
+    );
     await section("wish-jar");
     await page.getByRole("button", { name: "Read another wish" }).click();
     assert.equal(

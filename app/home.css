@@ -6,6 +6,16 @@
 .shell:has(.book:not([data-sheet="night"])) > footer {
   display: none;
 }
+/* On phones, calculate the chapter sizes before the peel finishes.
+   The clipped, hidden stack takes no space and has no focusable controls. */
+@media (pointer: coarse) and (max-width: 740px) {
+  .book:not([data-sheet="night"]) ~ .journey {
+    display: block;
+    height: 0;
+    overflow: clip;
+    visibility: hidden;
+  }
+}
 html:has(.book:not([data-sheet="night"])) {
   overscroll-behavior-y: none;
 }

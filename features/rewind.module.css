@@ -627,6 +627,44 @@
     gap: 8px;
   }
 }
+/* Keep both navigation controls within reach above the first prompt.
+   Earlier notes get their own row when a saved journal is present. */
+@media (min-width: 320px) and (max-width: 650px) {
+  .contents:has(.recapLink:only-child) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 10px;
+  }
+  .contents .select {
+    padding-inline: 9px 30px;
+    background-position: right 8px center;
+  }
+}
+@media (max-width: 650px) and (max-height: 680px) {
+  .desk {
+    padding-top: 6px;
+  }
+  .toolbar {
+    margin-bottom: 4px;
+  }
+  .leaf {
+    padding-block: 12px;
+  }
+  .leaf h2 {
+    margin: 11px auto;
+    font-size: 1.63rem;
+  }
+  .prompt :global(.pictures) {
+    margin-top: 14px;
+  }
+  .prompt :global(.pictures) img {
+    aspect-ratio: 1.15;
+  }
+  .leaf textarea {
+    margin-block: 10px 6px;
+  }
+}
 @media (max-width: 355px) {
   .toolbar button svg,
   .controls svg,

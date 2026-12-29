@@ -209,7 +209,7 @@ try {
   await link("Preview my recap");
   await canvas.waitFor();
   assert.match(await canvas.getAttribute("aria-label"), /Italy · 2026-06-01/);
-  await page.locator("summary").click();
+  await page.locator("main summary").click();
   await click("Include photo 1");
   await canvas.waitFor();
   await check("chosen");

@@ -59,7 +59,7 @@ try {
       await click("Another idea");
     }
     assert.equal(seen.size, 7);
-    assert.equal(await page.locator("progress,details").count(), 0);
+    assert.equal(await page.locator("main progress, main details").count(), 0);
     await click("Previous");
     const selected = await prompt.textContent();
     await check.check();
@@ -73,7 +73,7 @@ try {
     await page.reload();
     await click("Previous");
     assert.equal(await check.isChecked(), false);
-    assert.equal(await page.locator("details").count(), 0);
+    assert.equal(await page.locator("main details").count(), 0);
     await page.getByRole("link", { name: "Rewind 2026" }).click();
     await page.waitForURL("**/reflect/2026-wrapped/");
     await page.goto(base);

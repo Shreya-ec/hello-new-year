@@ -12,12 +12,17 @@ import {
   Download,
   ArrowUpRight,
 } from "lucide-react";
-import { decorations, tileUrl, type Story } from "@/lib/traditionArt";
+import {
+  decorations,
+  cornerArt,
+  tileUrl,
+  type Story,
+} from "@/lib/traditionArt";
 import { download } from "@/lib/export";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { exploreTabs } from "@/lib/navigation";
-import { useInView } from "./useInView";
+import { enterOnce, useInView } from "./useInView";
 
 const TraditionGlobe = dynamic(() => import("./TraditionGlobe"));
 const highlights = traditions.filter((story) =>
@@ -32,23 +37,27 @@ function Art({
   bottom?: boolean;
 }) {
   return (
-    <div aria-hidden="true" className={styles.art}>
-      {decorations(motif, bottom).map(
-        ({ id, x, y, w, rotation, number }, i) => (
-          <span
-            key={i}
-            style={{
+    <div
+      aria-hidden="true"
+      className={styles.art}
+      data-bottom={bottom || undefined}
+    >
+      {cornerArt(motif, bottom).map(({ id, x, y, w, rotation, number }, i) => (
+        <span
+          key={i}
+          style={
+            {
               left: x + "%",
-              top: y + "%",
-              width: (motif === "grapes" ? w * 0.92 : w) + "%",
-              transform: `translate(-50%,-50%) rotate(${rotation}deg)`,
-              backgroundImage: `url(${tileUrl(id)})`,
-            }}
-          >
-            {number && <b>{number}</b>}
-          </span>
-        ),
-      )}
+              top: y + "cqi",
+              width: w + "%",
+              "--tilt": rotation + "deg",
+              "--cutout": `url(${tileUrl(id)})`,
+            } as CSSProperties
+          }
+        >
+          {number && <b>{number}</b>}
+        </span>
+      ))}
     </div>
   );
 }
@@ -251,15 +260,17 @@ export default function Traditions({
               <article
                 key={story.country}
                 className={styles.poster}
-                style={{ backgroundColor: story.paper, color: story.ink }}
+                ref={enterOnce}
+                data-motif={story.motif}
+                style={{ "--tint": story.paper } as CSSProperties}
               >
-                <Art motif={story.motif} />
+                {(!preview || visible) && <Art motif={story.motif} />}
                 <div className={styles.copy}>
                   <span className="sr-only">{story.country}</span>
                   <Title>{story.title}</Title>
                   <p>{story.story}</p>
                 </div>
-                <Art motif={story.motif} bottom />
+                {(!preview || visible) && <Art motif={story.motif} bottom />}
               </article>
             </div>
             {!preview && (
@@ -306,13 +317,15 @@ export default function Traditions({
                         className={styles.stamp + " stamp"}
                         style={{ backgroundColor: t.paper }}
                       >
+                        {/* All ten stamps share a file. Decode offscreen crops too
+                            so a fast horizontal swipe never reveals empty paper. */}
                         <picture>
                           <source
                             type="image/avif"
                             srcSet="/traditions/stamps-512.avif"
                           />
                           <img
-                            loading="lazy"
+                            loading="eager"
                             width="512"
                             height="512"
                             alt=""
