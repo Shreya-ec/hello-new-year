@@ -1,6 +1,6 @@
 # HELLO 2027
 
-**[Turn the page →](https://hellonewyear.pages.dev/)** · [Latest build](https://github.com/Shreya-ec/hello-new-year/actions/workflows/deploy.yml)
+**[Turn the page →](https://hellonewyear.pages.dev/)** · [Build checks](https://github.com/Shreya-ec/hello-new-year/actions/workflows/deploy.yml)
 
 [![A gold paper corner peels back to reveal the new year against a midnight sky.](docs/cover.png)](https://hellonewyear.pages.dev/)
 
@@ -35,6 +35,8 @@ Open [localhost:3000](http://localhost:3000). The [local inbox](http://127.0.0.1
 
 ## Publishing
 
-[GitHub Actions](.github/workflows/deploy.yml) checks every push. With production credentials configured, passing pushes to **`2027`** publish the site, Wish Jar, feedback endpoint and private inbox to Cloudflare Pages. Apply database migrations separately before releasing code that needs them.
+We publish manually from `2027` to Cloudflare Pages. GitHub checks each push. Confirm the deployed commit in Cloudflare before announcing a release.
 
-[Deployment notes](docs/deployment.md) · [Tests](tests/) · [Design system](DESIGN-SYSTEM.md) · [Artwork](ARTWORK.md) · [Tradition sources](lib/traditions.ts)
+**[Manual release guide](docs/deployment.md)** · [Rollback](docs/deployment.md#recover-a-release) · [Google Search Console](docs/search.md)
+
+[Tests](tests/) · [Design system](DESIGN-SYSTEM.md) · [Artwork](ARTWORK.md) · [Tradition sources](lib/traditions.ts)
