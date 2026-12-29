@@ -58,6 +58,10 @@ try {
         ];
         return {
           title: doc.title,
+          jarIntro: doc.querySelector("main p")?.textContent,
+          exposedTimers: doc.querySelectorAll(
+            '[role="timer"]:not([data-nosnippet])',
+          ).length,
           tags: Object.fromEntries(metas.map((key) => [key, content(key)])),
           canonicals: Array.from(
             doc.querySelectorAll('link[rel="canonical"]'),
@@ -79,12 +83,17 @@ try {
       read(path + "index.html"),
     );
     const { title, tags, headings, canonicals, schema } = data;
+    if (path === "/play/wish-jar/") {
+      assert.match(data.jarIntro, /New Year wishes/);
+      assert.match(data.jarIntro, /private jar/);
+    }
+    assert.equal(data.exposedTimers, 0, path);
     assert.equal(headings.length, 1, path);
     assert(headings[0] && title && tags.description, path);
     if (saved.has(path)) {
       assert(tags.robots.includes("noindex"));
-      assert.equal(schema.length,0);
-      links.set(path,data.links);
+      assert.equal(schema.length, 0);
+      links.set(path, data.links);
       continue;
     }
     if (!legacy.has(path)) {

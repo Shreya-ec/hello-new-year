@@ -13,6 +13,8 @@
   gap: 8px;
 }
 .loading {
+  max-width: 42ch;
+  text-align: center;
   margin: 2rem auto;
   flex-direction: column;
 }

@@ -54,6 +54,20 @@ async function request(action: string, data: Data = {}): Promise<ResponseData> {
   return json;
 }
 
+const jarIntro =
+  "Share one link with friends to collect New Year wishes in a private jar. Open their notes now or save them for midnight.";
+
+function JarLoading() {
+  return (
+    <div className={s.loading}>
+      <p>{jarIntro}</p>
+      <span data-nosnippet="" role="status">
+        Opening the jar…
+      </span>
+    </div>
+  );
+}
+
 export function WishJar() {
   const [view, setView] = useState<string | null>(null);
   useEffect(() => {
@@ -69,12 +83,7 @@ export function WishJar() {
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
-  if (view === null)
-    return (
-      <p role="status" className={s.loading}>
-        Opening the jar…
-      </p>
-    );
+  if (view === null) return <JarLoading />;
   return (
     <FriendsJar
       key={view}
@@ -297,15 +306,14 @@ function FriendsJar({ invite }: { invite?: string }) {
     <Challenge key={attempt} siteKey={key} change={verify} />
   );
   const blocked = busy || !!(key && !challenge);
+  if (!ready && !error) return <JarLoading />;
   if (!ready)
     return (
-      <div className={s.loading}>
-        {alert || <p role="status">Opening the jar…</p>}
-        {error && (
-          <button className="under" onClick={() => location.reload()}>
-            Try again
-          </button>
-        )}
+      <div className={s.loading} data-nosnippet="">
+        {alert}
+        <button className="under" onClick={() => location.reload()}>
+          Try again
+        </button>
       </div>
     );
   if (guest)
@@ -411,10 +419,7 @@ function FriendsJar({ invite }: { invite?: string }) {
               <h2>
                 A little <em>midnight mail</em>
               </h2>
-              <p>
-                Send one link to your friends. They’ll fill your jar with notes
-                only you can open.
-              </p>
+              <p>{jarIntro}</p>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}

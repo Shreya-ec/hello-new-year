@@ -6,8 +6,8 @@ import { pageSeo } from "@/lib/seo";
 
 const seo = pageSeo(
   "/play/wish-jar",
-  "Make a Private New Year Wish Jar",
-  "Invite friends to fill your Wish Jar with private New Year notes. Read each wish privately and share the collection as an Instagram Story.",
+  "New Year Wish Jar for Friends",
+  "Create a private Wish Jar and share one link with friends. Read their New Year wishes at midnight or turn the collection into an Instagram Story.",
 );
 export const metadata = seo.metadata;
 

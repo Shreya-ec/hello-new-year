@@ -4,7 +4,7 @@ import { pageSeo } from "@/lib/seo";
 const seo = pageSeo(
   "/midnight",
   "Live New Year Countdown to 2027",
-  "Count down to midnight in your time zone or choose a city around the world. Make a wish and share a personalised Happy New Year 2027 card.",
+  "Watch the last ten seconds of 2026 tick by in your city. Celebrate midnight with fireworks, open your Wish Jar and share a Happy New Year card.",
 );
 export const metadata = seo.metadata;
 

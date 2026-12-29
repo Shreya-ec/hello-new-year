@@ -54,7 +54,7 @@ export function Clock({
   return clock.done ? (
     <h2 role="status">Happy New Year!</h2>
   ) : (
-    <div className="digits" role="timer">
+    <div className="digits" role="timer" data-nosnippet="">
       {clock.digits.map((v, i) => (
         <div key={i}>
           {animate ? (

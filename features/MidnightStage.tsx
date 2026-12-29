@@ -64,6 +64,7 @@ function LastTen({ seconds }: { seconds: number }) {
   return (
     <div
       className={s.dial}
+      data-nosnippet=""
       role="timer"
       aria-label={seconds + (seconds === 1 ? " second left" : " seconds left")}
     >
@@ -185,9 +186,9 @@ export function MidnightStage({
                 </select>
                 <ChevronDown aria-hidden size={16} />
               </div>
-              <p className={s.local}>
+              <div className={s.local} data-nosnippet="">
                 {live ? formatter.format(clock.now) : "Local time"}
-              </p>
+              </div>
             </>
           )}
           <div className={s.moment} data-final={final} data-done={done}>
