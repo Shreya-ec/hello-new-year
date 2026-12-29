@@ -1,3 +1,5 @@
+import { truthSQL, truthRow } from "../lib/truth.mjs";
+import { dayOf } from "../lib/insights-data.mjs";
 import { inboxHTML } from "../lib/inbox-view.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -21,12 +23,25 @@ export function openInbox(directory) {
       "utf8",
     ),
   );
+  db.exec(
+    readFileSync(
+      new URL("../migrations/0005_truth.sql", import.meta.url),
+      "utf8",
+    ),
+  );
+  const truth = db.prepare(truthSQL);
   const turn = db.prepare(countSQL);
   const save = db.prepare(saveSQL);
   const totals = db.prepare(totalsSQL);
   const notes = db.prepare(notesSQL + "?");
   return {
     add(data) {
+      if (data?.kind === "truth") {
+        const row = truthRow(data, dayOf(Date.now()));
+        if (!row) return false;
+        truth.run(...row);
+        return true;
+      }
       if (data?.kind === "turn") {
         turn.run();
         return true;

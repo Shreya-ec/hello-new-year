@@ -1,7 +1,7 @@
 "use client";
 
 import { insight } from "@/lib/insights";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Images,
   Copy,
@@ -17,6 +17,7 @@ import {
 import { shelf } from "@/lib/navigation";
 import { copyJarText, RecoverJar, SaveKey } from "./JarAccess";
 import { notice } from "@/lib/notice";
+import { openFromJar, paperStyle, sampleSlot } from "./wishPaper";
 import { Envelope } from "./Envelope";
 import { WishStory } from "./WishStory";
 import s from "./friendsJar.module.css";
@@ -173,10 +174,13 @@ function FriendsJar({ invite }: { invite?: string }) {
   const reader = useRef<HTMLDialogElement>(null);
   const note = jar?.notes.find((n) => n.id === selected);
   const loading = useRef(0);
-  useEffect(() => {
-    if ((note || story) && !reader.current?.open) reader.current?.showModal();
+  const slot = note && jar ? jar.notes.indexOf(note) % 6 : 0;
+  useLayoutEffect(() => {
+    if (note && reader.current && !reader.current.open)
+      openFromJar(reader.current, slot);
+    if (story && !reader.current?.open) reader.current?.showModal();
     if (!note && !story) reader.current?.close();
-  }, [note, story]);
+  }, [note, story, slot]);
   useEffect(() => {
     if (Date.now() < new Date(2027, 0, 1).getTime())
       setZone(Intl.DateTimeFormat().resolvedOptions().timeZone || "");
@@ -637,7 +641,7 @@ function FriendsJar({ invite }: { invite?: string }) {
         {story && <WishStory messages={story} />}
         {note && (
           <>
-            <div className={s.letter}>
+            <div className={s.letter} data-paper="" style={paperStyle(slot)}>
               <Envelope />
               <p>{note.body}</p>
               <small>{note.sender ? "From " + note.sender : "Unsigned"}</small>
@@ -694,7 +698,10 @@ function Invitation({ id, secondary }: { id: string; secondary: boolean }) {
         url,
       });
     } catch (e) {
-      if ((e as Error)?.name !== "AbortError") show(true);
+      if ((e as Error)?.name !== "AbortError") {
+        insight("shareFail");
+        show(true);
+      }
     }
   }
   return (
@@ -725,14 +732,25 @@ function Invitation({ id, secondary }: { id: string; secondary: boolean }) {
 
 function JarPreview() {
   const [sample, setSample] = useState(0);
+  const [slot, choose] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
+  const redraw = useRef(false);
+  useLayoutEffect(() => {
+    if (redraw.current && dialog.current?.open)
+      openFromJar(dialog.current, slot);
+    redraw.current = false;
+  }, [sample, slot]);
   return (
     <div className={s.peek}>
       <button
         type="button"
         className={s.tryJar}
         aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
+        onClick={(event) => {
+          const index = sampleSlot(event.target, slot);
+          choose(index);
+          openFromJar(dialog.current!, index);
+        }}
       >
         <JarArt mode="sample" />
         <span className={s.caption}>
@@ -752,7 +770,12 @@ function JarPreview() {
           </button>
         </div>
         <div aria-live="polite">
-          <div key={sample} className={s.letter}>
+          <div
+            key={sample}
+            className={s.letter}
+            data-paper=""
+            style={paperStyle(slot)}
+          >
             <Envelope />
             <p>{examples[sample]}</p>
           </div>
@@ -760,7 +783,12 @@ function JarPreview() {
         <button
           type="button"
           className={s.link}
-          onClick={() => setSample((sample + 1) % examples.length)}
+          onClick={() => {
+            const index = (slot + 2) % 5;
+            choose(index);
+            redraw.current = true;
+            setSample((sample + 1) % examples.length);
+          }}
         >
           <RotateCw size={16} aria-hidden /> Read another wish
         </button>

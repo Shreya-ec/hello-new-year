@@ -1,4 +1,5 @@
 "use client";
+import { insight } from "@/lib/insights";
 import { notice } from "@/lib/notice";
 import { ShareButton } from "@/components/ShareButton";
 import { CopyText } from "@/components/CopyText";
@@ -309,6 +310,7 @@ export default function Recap({
       }
       download(await png(ctx.canvas), "My-Rewind-2026.png");
     } catch {
+      insight("exportFail");
       notice("Try saving individual pages on this device.");
     } finally {
       combine(false);

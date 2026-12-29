@@ -16,7 +16,9 @@ export async function shareFiles(files: File[]) {
     await navigator.share(data);
     return true;
   } catch (error) {
-    return (error as Error)?.name === "AbortError";
+    if ((error as Error)?.name === "AbortError") return true;
+    insight("shareFail");
+    return false;
   }
 }
 
@@ -49,6 +51,7 @@ export function ShareButton(
       // A blocked or unavailable share sheet must never initiate a download.
       setPreview(file);
     } catch {
+      insight("shareFail");
       notice("Couldn’t prepare the image. Please try again.");
     } finally {
       setBusy(false);

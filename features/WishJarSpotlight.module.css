@@ -59,14 +59,17 @@
 .invite :global(.btn) {
   box-shadow: 0 0 0 1px #edc398;
 }
-.note {
-  color: var(--ink);
+.stack {
   position: relative;
   width: min(100%, 396px);
   margin-top: -7%;
+}
+.note {
+  position: relative;
+  color: var(--ink);
   padding: 22px 26px;
-  rotate: -3deg;
-  background: var(--grain), #fffaf0;
+  rotate: var(--angle);
+  background: var(--grain), var(--paper-tone);
   box-shadow:
     0 8px 24px #6c374522,
     0 1px 2px #6c374523;
@@ -99,15 +102,44 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.note[data-leaving] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .note [data-drawn] {
-    transform-origin: 50% 0;
-    animation: unfold 370ms 165ms ease-out backwards;
+  .note[data-leaving] {
+    animation: putAside 285ms ease-in both;
+  }
+  .note[data-drawn] {
+    transform-origin: 50% 20%;
+    animation: unfold 390ms 365ms cubic-bezier(0.22, 0.77, 0.3, 1) backwards;
+  }
+  @keyframes putAside {
+    from {
+      visibility: visible;
+      opacity: 1;
+    }
+    to {
+      visibility: hidden;
+      opacity: 0;
+      transform: translate(calc(var(--side) * 32%), 12%)
+        rotate(calc(var(--side) * 14deg)) scale(0.92);
+    }
   }
   @keyframes unfold {
-    from {
+    0% {
       opacity: 0;
-      transform: perspective(480px) rotateX(-62deg) translateY(-10px);
+      transform: perspective(600px) translate(calc(var(--side) * 18%), -55%)
+        rotate(calc(var(--side) * 12deg)) rotateX(-64deg) scale(0.28);
+    }
+    73% {
+      opacity: 1;
+      transform: perspective(600px) translateY(3%) rotateX(6deg) scale(1.025);
+    }
+    100% {
+      transform: none;
     }
   }
 }
@@ -132,9 +164,11 @@
   .preview > [data-mode="sample"] {
     width: min(80%, 36svh, 320px, max(28svh, 100svh - 515px));
   }
-  .note {
+  .stack {
     width: min(96%, 370px);
     margin-top: -3.8svh;
+  }
+  .note {
     padding: 16px;
     font-size: clamp(1.08rem, 5.1vw, 1.3rem);
     min-height: calc(4.64em + 32px);
@@ -204,12 +238,14 @@
   .preview > [data-mode="sample"] {
     width: clamp(106px, 100svh - 218px, 62%);
   }
-  .note {
+  .stack {
     width: 100%;
+    margin-top: -5svh;
+  }
+  .note {
     font-size: clamp(0.97rem, 2.2vw, 1.2rem);
     min-height: calc(4.64em + 18px);
     padding: 9px 10px;
-    margin-top: -5svh;
   }
   .next {
     margin-top: 2px;

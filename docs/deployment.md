@@ -137,7 +137,7 @@ A Pages rollback changes deployed files and Functions. It leaves D1 data and Git
 
 ## Database changes
 
-For ordinary content and front-end releases, leave production D1 alone. The existing database has four setup files in [migrations](../migrations/).
+For ordinary content and front-end releases, leave production D1 alone. The existing database has five setup files in [migrations](../migrations/).
 
 | File | Purpose |
 | --- | --- |
@@ -145,6 +145,7 @@ For ordinary content and front-end releases, leave production D1 alone. The exis
 | `0002_inbox_sessions.sql` | Sign-in sessions for the separate inbox |
 | `0003_wish_jars.sql` | Friends’ jars, notes and owner sessions |
 | `0004_insights.sql` | Aggregate totals per India calendar day |
+| `0005_truth.sql` | Anonymous feedback and optional comments, separate from hearts and notes |
 
 ### Local rehearsal
 
@@ -223,6 +224,14 @@ The production website sends small groups of predefined counts to the existing f
 Counts are estimates. Deleting browser data can increase first-time counts. Backgrounding a tab counts as a last visible location. Active time pauses after a minute idle. A share is an attempt, and a download is a request. Existing jars and notes feed separate summaries, so deleting a wish updates these totals. Opening an old message updates the opened count for the date it was received. Traffic cannot be backfilled.
 
 Run `node tests/inbox.mjs` and `node tests/insight-layout.mjs` before publishing. Keep test messages and simulated visits out of production. The original setup scripts and 0004 were applied directly, so the Wrangler migration ledger can show earlier filenames as pending. Compare the schema before applying changes. Deploy both Pages projects for a coordinated analytics change. Publishing the public project alone leaves the private dashboard unchanged.
+
+### The Brutal Truth
+
+The signed-in Cloudflare inbox has a [private report](https://hellonewyear-inbox.pages.dev/#truth) with the same date filters as the rest of the inbox. Its voluntary feedback uses `0005_truth.sql`. Each submission has a single-use receipt for retry safety, an India calendar day, a fixed reason and an optional comment. No browser ID or device data is attached. Comments are excluded from the downloadable Wrapped report. The original note viewer still lists hearts and regular notes separately.
+
+A departure under five seconds can include a reload. Closing a mobile browser may skip a departure event. Section jumps count toward scroll depth. Rapid taps, file errors and unfinished activities are approximate signals, not votes. Use them alongside direct feedback. No session replay, raw tap coordinates, typed drafts or Wish Jar messages are collected by usage reporting.
+
+Use `BASE=http://127.0.0.1:3177/ node tests/honest-feedback.mjs` only with a disposable local inbox. Add `WEBKIT=1` to include WebKit. Test both Pages projects before publishing. The database already contains the older tables even when their migration ledger entries are missing.
 
 ## Wish Jar and privacy
 

@@ -1,4 +1,5 @@
 "use client";
+import { insight } from "@/lib/insights";
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Share2 } from "lucide-react";
@@ -67,6 +68,7 @@ export function WishStory({ messages }: { messages: string[] }) {
         "Unzip the collection and select the numbered images in order in Instagram Stories.",
       );
     } catch {
+      insight("exportFail");
       explain("Couldn’t save the collection. Please try again.");
     } finally {
       wait(false);

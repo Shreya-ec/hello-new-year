@@ -24,6 +24,7 @@ export async function output(canvas: HTMLCanvasElement, name: string) {
   try {
     download(await png(canvas), name + ".png");
   } catch {
+    insight("exportFail");
     notice("Could not export. Try the download again.");
   }
 }
@@ -162,6 +163,7 @@ export async function pdf(title: string, sections: string[][]) {
     finish();
     download(doc.output("blob"), title + ".pdf");
   } catch {
+    insight("exportFail");
     notice("PDF unavailable. Check your connection and retry.");
   }
 }

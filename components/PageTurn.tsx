@@ -12,7 +12,7 @@ import { phoneFold, type Grip } from "@/lib/phoneFold";
 import { scrollToChapter, watchChapterWheel } from "./ChapterLink";
 import { CanReturn, useSelection } from "./ReturnPlace";
 import { pullVelocity, samplePull, type PullPoint } from "@/lib/pull";
-import { optedOut } from "@/lib/insights";
+import { insight, optedOut } from "@/lib/insights";
 import { countTurn } from "@/lib/feedback";
 import { trackScene } from "@/lib/parallax";
 import { desktopFold } from "@/lib/desktopFold";
@@ -221,6 +221,7 @@ export default function PageTurn({
         remember(to);
         if (to === 1) {
           root.current?.setAttribute("data-shine", "");
+          insight("turned");
           if (!optedOut()) void countTurn();
         }
         if (focus && !(to === 1 && linkedChapter()))

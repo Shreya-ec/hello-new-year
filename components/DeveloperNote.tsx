@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check, Heart, Mail, Send, X } from "lucide-react";
 import { feedbackEnabled, feedbackId, submitFeedback } from "@/lib/feedback";
+import { reasons } from "@/lib/truth.mjs";
 import s from "./DeveloperNote.module.css";
 
 const browserKey = "hello-2027:feedback";
@@ -123,6 +124,7 @@ export default function DeveloperNote() {
           >
             Leave me a note
           </button>
+          <HonestFeedback />
         </div>
       </div>
       <div role="status" className={s.status}>
@@ -197,5 +199,119 @@ export default function DeveloperNote() {
         )}
       </dialog>
     </aside>
+  );
+}
+
+function HonestFeedback() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const receipt = useRef<string | null>(null);
+  const [reason, choose] = useState("");
+  const [text, write] = useState("");
+  const [sending, busy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+  const valid = reason && (reason !== "other" || text.trim());
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!valid || sending) return;
+    busy(true);
+    setError("");
+    receipt.current ??= feedbackId();
+    const status = await submitFeedback({
+      kind: "truth",
+      id: receipt.current,
+      reason,
+      text: text.trim(),
+    });
+    busy(false);
+    if (status !== 204) return setError(failure(status));
+    write("");
+    choose("");
+    setSent(true);
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className={s.honest}
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        {sent ? "Thanks for being honest" : "Didn’t love it? Be honest."}
+      </button>
+      <dialog ref={dialog} className={s.letter} aria-labelledby="honest-title">
+        <div className="dialogBar">
+          <span>HELLO 2027</span>
+          <button
+            type="button"
+            className="icon"
+            aria-label="Close feedback"
+            onClick={() => dialog.current?.close()}
+          >
+            <X aria-hidden />
+          </button>
+        </div>
+        <h2 id="honest-title">
+          {sent ? "Thanks for being honest." : "What didn’t work for you?"}
+        </h2>
+        {sent ? (
+          <div role="status">
+            <p>Your feedback went straight to my private inbox.</p>
+            <button className="btn" onClick={() => dialog.current?.close()}>
+              Done <Check aria-hidden />
+            </button>
+          </div>
+        ) : (
+          <form
+            onSubmit={submit}
+            onChange={() => {
+              receipt.current = null;
+              setError("");
+            }}
+          >
+            <fieldset disabled={sending} className={s.reasons}>
+              <legend className="sr-only">Pick one reason</legend>
+              {Object.entries(reasons).map(([key, label]) => (
+                <label key={key}>
+                  <input
+                    type="radio"
+                    name="reason"
+                    value={key}
+                    required
+                    checked={reason === key}
+                    onChange={() => choose(key)}
+                  />
+                  {label}
+                </label>
+              ))}
+            </fieldset>
+            <label htmlFor="honest-text">
+              {reason === "other"
+                ? "Tell me what happened"
+                : "Anything else? (optional)"}
+            </label>
+            <textarea
+              id="honest-text"
+              maxLength={400}
+              rows={2}
+              readOnly={sending}
+              required={reason === "other"}
+              value={text}
+              onChange={(e) => write(e.target.value)}
+              aria-describedby="honest-privacy"
+            />
+            <p id="honest-privacy">
+              Anonymous and only visible to me. Please leave out personal
+              details.
+            </p>
+            {error && <p role="alert">{error}</p>}
+            <button className="btn" type="submit" disabled={!valid || sending}>
+              {sending ? "Sending…" : "Send feedback"} <Send aria-hidden />
+            </button>
+          </form>
+        )}
+      </dialog>
+    </>
   );
 }

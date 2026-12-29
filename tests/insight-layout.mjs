@@ -26,6 +26,18 @@ try {
         counters: JSON.stringify({
           visits: [40, 102, 84, 54, 27, 34, 11][i],
           open_home: 60,
+          quick_home: 12,
+          departure_home: 50,
+          cover_closed: 8,
+          cover_opened: 51,
+          depth_25: 40,
+          depth_75: 28,
+          unfinished_board: 8,
+          finished_board: 10,
+          uploadFail_board: 1,
+          repeat_home: 1,
+          view_phone: 50,
+          trouble_phone: 2,
           open_jar: 30,
           done_jar: 15,
           share_jar: 9,
@@ -65,6 +77,11 @@ try {
         ],
         q.get("range") || "7",
       );
+      report.truth = {
+        counts: [{ reason: "slow", total: 3 }],
+        comments: [{ reason: "slow", comment: "long".repeat(99) }],
+        page: 1,
+      };
       const data = {
         turns: 244,
         respondents: 12,
@@ -105,6 +122,10 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    if (process.env.SHOTS)
+      await p
+        .locator("#truth")
+        .screenshot({ path: process.env.SHOTS + "/truth" + width + ".png" });
     await p.getByText("Preview & download").click();
     const [dl] = await Promise.all([
       p.waitForEvent("download"),

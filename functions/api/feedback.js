@@ -1,4 +1,5 @@
-import { metricsStatement } from "../../lib/insights-data.mjs";
+import { truthSQL, truthRow } from "../../lib/truth.mjs";
+import { dayOf, metricsStatement } from "../../lib/insights-data.mjs";
 import { countSQL, saveSQL, feedbackRow } from "../../lib/feedback-data.mjs";
 
 const reply = (status) =>
@@ -54,6 +55,14 @@ export async function onRequest({ request, env }) {
       const statement = metricsStatement(env.DB, data, request.cf?.country);
       if (!statement) return reply(400);
       await statement.run();
+    } else if (data?.kind === "truth") {
+      if (new URL(request.url).hostname !== "hellonewyear.pages.dev")
+        return reply(403);
+      const row = truthRow(data, dayOf(Date.now()));
+      if (!row) return reply(400);
+      await env.DB.prepare(truthSQL)
+        .bind(...row)
+        .run();
     } else if (data?.kind === "turn") {
       await env.DB.prepare(countSQL).run();
     } else {

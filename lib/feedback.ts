@@ -14,6 +14,7 @@ export function feedbackEnabled() {
 
 export async function submitFeedback(
   data:
+    | { kind: "truth"; id: string; reason: string; text: string }
     | { kind: "metrics"; counts: Record<string, number> }
     | { kind: "turn" }
     | { kind: "heart"; visitor: string }

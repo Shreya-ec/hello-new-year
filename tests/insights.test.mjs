@@ -143,6 +143,7 @@ test("Client sends only predefined counters and respects hidden tabs and opt-out
     {
       kind: "metrics",
       counts: {
+        view_phone: 1,
         visit_new_phone_instagram: 1,
         ready: 15,
         open_bucket: 1,
@@ -155,13 +156,14 @@ test("Client sends only predefined counters and respects hidden tabs and opt-out
   ]);
   ms += 95000;
   close();
-  assert.equal(requests.length, 1);
+  assert.deepEqual(requests[1].counts, { finished_bucket: 1 });
   document.hidden = false;
   const close2 = observePage("/create/greeting");
   insight("theme", 5);
   insight("share");
   close2();
-  assert.deepEqual(requests[1].counts, {
+  assert.deepEqual(requests[2].counts, {
+    view_phone: 1,
     open_cards: 1,
     theme_5: 1,
     share_cards: 1,
@@ -169,15 +171,70 @@ test("Client sends only predefined counters and respects hidden tabs and opt-out
   now += 31 * 60000;
   const close3 = observePage("/play/wish-jar");
   close3();
-  assert.equal(requests[2].counts.visit_return_phone_instagram, 1);
+  assert.equal(requests[3].counts.visit_return_phone_instagram, 1);
   assert(!JSON.stringify(requests).includes("PRIVATE"));
   const close4 = observePage("/play/party-games");
   setOptOut(true);
   close4();
-  assert.equal(requests.length, 3);
+  assert.equal(requests.length, 4);
   assert.equal(observePage("/"), undefined);
   setOptOut(false);
   env.navigator.globalPrivacyControl = true;
   assert.equal(observePage("/"), undefined);
   assert.equal(storage.size, 0);
+  env.navigator.globalPrivacyControl = false;
+  document.querySelector = () => ({ getAttribute: () => "day" });
+  const finishHome = observePage("/");
+  document.hidden = true;
+  document.dispatchEvent(new Event("visibilitychange"));
+  assert(!requests.at(-1).counts.quick_home);
+  events.dispatchEvent(new Event("pagehide"));
+  finishHome();
+  assert.deepEqual(requests.at(-1).counts, {
+    departure_home: 1,
+    quick_home: 1,
+    cover_closed: 1,
+  });
+  document.hidden = false;
+  document.documentElement = { scrollHeight: 1800 };
+  env.innerHeight = 800;
+  env.scrollY = 780;
+  const finish2 = observePage("/");
+  insight("turned");
+  finish2();
+  const home = requests.at(-1).counts;
+  assert.equal(home.cover_opened, 1);
+  assert.equal(home.depth_75, 1);
+  assert(!home.depth_100 && !home.quick_home);
+  env.Element = class {
+    closest(s) {
+      return s === "main" || s.startsWith("button,[") ? this : null;
+    }
+  };
+  const finish3 = observePage("/create/vision-board/");
+  const el = new env.Element();
+  for (let i = 0; i < 4; i++) {
+    const click = new Event("click");
+    Object.defineProperties(click, {
+      target: { value: el },
+      detail: { value: 1 },
+    });
+    document.dispatchEvent(click);
+    ms += 100;
+  }
+  insight("uploadFail");
+  insight("shareFail");
+  insight("exportFail");
+  ms += 6000;
+  events.dispatchEvent(new Event("pagehide"));
+  finish3();
+  const final = requests.at(-1).counts;
+  assert.equal(final.trouble_phone, 1);
+  assert.equal(final.repeat_board, 1);
+  assert.equal(final.unfinished_board, 1);
+  assert.equal(final.uploadFail_board, 1);
+  assert.equal(final.exportFail_board, 1);
+  assert.equal(final.shareFail_board, 1);
+  assert(!final.quick_board);
+  assert(!JSON.stringify(requests).includes("PRIVATE"));
 });

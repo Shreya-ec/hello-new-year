@@ -41,6 +41,7 @@ test("Private inbox isolates visitor messages and revokes sessions", async (t) =
     "0002_inbox_sessions",
     "0003_wish_jars",
     "0004_insights",
+    "0005_truth",
   ]) {
     const sql = readFileSync("migrations/" + file + ".sql", "utf8");
     for (const statement of sql.split(";").filter((s) => s.trim()))
@@ -138,9 +139,73 @@ test("Private inbox isolates visitor messages and revokes sessions", async (t) =
     await (await read("", "/?report=wrapped")).text(),
     /Developer insights|<svg|wishes received/,
   );
+  const submit = (data) =>
+    mf.dispatchFetch(site + "/api/feedback", {
+      method: "POST",
+      headers: { origin: site, "content-type": "application/json" },
+      body: JSON.stringify(data),
+    });
+  const truth = {
+    kind: "truth",
+    reason: "slow",
+    id: "1".repeat(32),
+    text: "<private critique>",
+  };
+  for (const invalid of [
+    { reason: "visitor" },
+    { reason: "other", text: " " },
+    { text: "x".repeat(401) },
+    { visitor: "x" },
+    { id: "bad" },
+  ])
+    assert.equal((await submit({ ...truth, ...invalid })).status, 400);
+  assert.equal((await submit(truth)).status, 204);
+  assert.equal((await submit(truth)).status, 204);
+  assert.equal(
+    (await db.prepare("SELECT count(*) AS n FROM honest_feedback").first()).n,
+    1,
+  );
+  assert.equal(
+    (await submit({ ...truth, id: "2".repeat(32), reason: "broken", text: "" }))
+      .status,
+    204,
+  );
+  assert.equal(
+    (
+      await record({
+        repeat_board: 1,
+        trouble_phone: 1,
+        unfinished_board: 1,
+        view_phone: 1,
+        quick_home: 1,
+        departure_home: 1,
+        cover_closed: 1,
+      })
+    ).status,
+    204,
+  );
+  assert.equal((await record({ repeat_unknown: 1 })).status, 400);
+  assert.doesNotMatch(
+    await (await read("", "/?comments=1")).text(),
+    /critique|The Brutal Truth/,
+  );
   const cookie = await login();
   const view = await (await read(cookie)).text();
   assert.match(view, /Developer insights/);
+  assert.match(view, /The Brutal Truth/);
+  assert.match(view, /2 anonymous responses/);
+  assert.match(view, /&lt;private critique&gt;/);
+  assert.match(view, /Something broke/);
+  assert.doesNotMatch(
+    view,
+    /<private critique>|11111111111111111111111111111111/,
+  );
+  await db.prepare("UPDATE honest_feedback SET day='2020-01-01'").run();
+  assert.doesNotMatch(
+    await (await read(cookie, "/?range=1")).text(),
+    /critique/,
+  );
+  assert.match(await (await read(cookie, "/?range=all")).text(), /critique/);
   assert.match(view, /Bucket List/);
   assert.match(view, /Instagram/);
   assert.match(view, /Travel/);
@@ -159,7 +224,7 @@ test("Private inbox isolates visitor messages and revokes sessions", async (t) =
   assert.match(card, /Download PNG/);
   assert.doesNotMatch(
     card,
-    /private|HIDDEN-WISH|SECRET-RECOVERY|SENDER-NAME|secret-id|PRIVATE/,
+    /critique|The Brutal Truth|private|HIDDEN-WISH|SECRET-RECOVERY|SENDER-NAME|secret-id|PRIVATE/,
   );
   assert.match(view, /&lt;private&gt;25/);
   assert.doesNotMatch(view, /<private>|&lt;private&gt;0</);

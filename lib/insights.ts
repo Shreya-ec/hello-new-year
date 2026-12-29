@@ -1,3 +1,4 @@
+import { observeFriction } from "./friction";
 import { routes, sections, sources } from "./insight-keys.mjs";
 import { submitFeedback } from "./feedback";
 
@@ -52,7 +53,17 @@ function referral() {
   return "other";
 }
 type EventKind =
-  "done" | "download" | "share" | "theme" | "category" | "game" | "tradition";
+  | "exportFail"
+  | "shareFail"
+  | "uploadFail"
+  | "turned"
+  | "done"
+  | "download"
+  | "share"
+  | "theme"
+  | "category"
+  | "game"
+  | "tradition";
 let report: ((kind: EventKind, value?: number) => void) | undefined;
 export function insight(kind: EventKind, value?: number) {
   report?.(kind, value);
@@ -139,6 +150,7 @@ export function observePage(path: string) {
   function show() {
     if (visible || document.hidden || optedOut()) return;
     visible = true;
+    friction ??= observeFriction(page, add, () => visible);
     at = lastAction = performance.now();
     visit();
     if (!measuredLoad) {
@@ -158,6 +170,16 @@ export function observePage(path: string) {
       add("open_" + page);
       opened = true;
     }
+  }
+  // Count visible views only, including ones restored from the browser cache.
+  let friction: ReturnType<typeof observeFriction> | undefined;
+  function leave() {
+    if (!opened || optedOut()) return;
+    friction?.finish(true);
+    friction?.dispose();
+    friction = undefined;
+    hide();
+    flush();
   }
   function hide() {
     if (!visible) return;
@@ -210,6 +232,15 @@ export function observePage(path: string) {
   }
   report = (kind, value) => {
     if (!visible) return;
+    if (kind === "turned") return friction?.turn();
+    if (kind === "exportFail" || kind === "shareFail" || kind === "uploadFail")
+      return friction?.issue(kind);
+    if (
+      kind === "done" ||
+      kind === "download" ||
+      (kind === "tradition" && page === "world")
+    )
+      friction?.complete();
     add(kind + "_" + (value ?? page));
     if (kind === "download" && ["cards", "prints", "album"].includes(page))
       add("done_" + page);
@@ -222,7 +253,7 @@ export function observePage(path: string) {
     flush();
   }, minute);
   window.addEventListener("pageshow", show);
-  window.addEventListener("pagehide", hide);
+  window.addEventListener("pagehide", leave);
   document.addEventListener("visibilitychange", visibility);
   window.addEventListener("storage", preference);
   const actions = ["pointerdown", "keydown", "scroll"];
@@ -231,13 +262,16 @@ export function observePage(path: string) {
   return () => {
     report = undefined;
     checkpoint();
-    // A client-side route change is not an exit.
+    // Count a finished activity view on an internal navigation, without
+    // treating a tab switch or navigation to another activity as a quick exit.
+    if (opened && !optedOut()) friction?.finish(false);
+    friction?.dispose();
     flush();
     clearInterval(interval);
     observer?.disconnect();
     window.removeEventListener("orientationchange", watchSections);
     window.removeEventListener("pageshow", show);
-    window.removeEventListener("pagehide", hide);
+    window.removeEventListener("pagehide", leave);
     document.removeEventListener("visibilitychange", visibility);
     window.removeEventListener("storage", preference);
     for (const type of actions) window.removeEventListener(type, action);

@@ -1,5 +1,6 @@
 import { ambientMotion } from "@/components/useInView";
 import { Check, LockKeyhole } from "lucide-react";
+import { paperStyle } from "./wishPaper";
 import { Envelope } from "./Envelope";
 import s from "./friendsJar.module.css";
 
@@ -21,6 +22,7 @@ export function JarArt({
   mode,
   writing,
   draw,
+  slot = 0,
   notes = [],
   open,
   busy,
@@ -28,6 +30,7 @@ export function JarArt({
   mode: "sample" | "guest" | "sent" | "owner" | "sealed";
   writing?: boolean;
   draw?: number;
+  slot?: number;
   notes?: Note[];
   open?: (n: Note) => void;
   busy?: boolean;
@@ -63,7 +66,30 @@ export function JarArt({
         <use href="/wish-jar.svg#ribbon" />
       </svg>
       {!!draw && (
-        <span key={draw} className={s.outgoing} aria-hidden>
+        <span
+          key={draw}
+          className={s.outgoing}
+          aria-hidden
+          style={paperStyle(slot)}
+          ref={(el) => {
+            if (!el) return;
+            const jar = el.parentElement!;
+            const slip = jar.querySelector<HTMLElement>(
+              '[data-slip="' + slot + '"]',
+            );
+            if (!slip) return;
+            const a = slip.getBoundingClientRect(),
+              b = jar.getBoundingClientRect();
+            el.style.setProperty(
+              "--from-x",
+              a.left + a.width / 2 - b.left - b.width / 2 + "px",
+            );
+            el.style.setProperty(
+              "--from-y",
+              a.top + a.height / 2 - b.top - b.height * 0.205 + "px",
+            );
+          }}
+        >
           <Envelope />
         </span>
       )}
@@ -84,6 +110,8 @@ export function JarArt({
               return n ? (
                 <button
                   key={n.id}
+                  data-slip={i}
+                  style={paperStyle(i)}
                   disabled={busy}
                   aria-label={
                     "Open received wish " +
@@ -97,7 +125,9 @@ export function JarArt({
                   {!!n.opened && <Check size={14} />}
                 </button>
               ) : (
-                <span key={i}>{slip}</span>
+                <span key={i} data-slip={i} style={paperStyle(i)}>
+                  {slip}
+                </span>
               );
             },
           )}

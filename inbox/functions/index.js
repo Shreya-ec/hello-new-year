@@ -140,6 +140,29 @@ async function serve(request, { DB, INBOX_KEY_HASH }) {
     const nonce = hex(crypto.getRandomValues(new Uint8Array(16)));
     return response(200, wrappedHTML(report, nonce), {}, nonce);
   }
+  if (report) {
+    const n = url.searchParams.get("comments");
+    const page = /^[1-9]\d{0,6}$/.test(n) ? Number(n) : 1;
+    try {
+      const [counts, comments] = await DB.batch([
+        DB.prepare(
+          "SELECT reason,COUNT(*) AS total FROM honest_feedback WHERE day>=? GROUP BY reason",
+        ).bind(report.from),
+        DB.prepare(
+          "SELECT reason,comment FROM honest_feedback WHERE day>=? AND comment<>'' ORDER BY day DESC,rowid DESC LIMIT 11 OFFSET ?",
+        ).bind(report.from, (page - 1) * 10),
+      ]);
+      report.truth = {
+        counts: counts.results,
+        comments: comments.results,
+        showComments: n !== null,
+        page,
+      };
+    } catch {
+      // Keep activity reports and existing notes usable during a staged release.
+      report.truth = null;
+    }
+  }
   const p = url.searchParams.get("page");
   const page = /^[1-9]\d{0,6}$/.test(p) ? Number(p) : 1;
   const [counts, notes] = await DB.batch([

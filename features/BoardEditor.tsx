@@ -1,4 +1,5 @@
 "use client";
+import { insight } from "@/lib/insights";
 import { useState, useRef, useEffect, type PointerEvent } from "react";
 import {
   Check,
@@ -75,6 +76,7 @@ export default function BoardEditor({
       if (replace) change(active, { value: src });
       else add("image", src);
     } catch {
+      insight("uploadFail");
       notice("Choose a readable image under 25 MB.");
     } finally {
       loading(false);

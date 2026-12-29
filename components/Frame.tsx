@@ -460,7 +460,8 @@ export function Frame({ children }: { children: React.ReactNode }) {
           <p>
             We count completed page turns. If you send a heart or a note, a
             random browser ID helps count responses once. Clearing saved work
-            won’t remove feedback you’ve sent to the developer.
+            won’t remove feedback you’ve sent to the developer. Honest
+            feedback is separate and does not include the browser ID.
           </p>
         )}
         {hasInbox && (
@@ -468,7 +469,8 @@ export function Frame({ children }: { children: React.ReactNode }) {
             <summary>Anonymous usage counts</summary>
             <p>
               To improve HELLO, we count visits, broad screen size, country,
-              referral source, page speed, active time and activity choices.
+              referral source, page speed, active time, scroll depth, unfinished
+              activities, rapid repeat taps and reported action failures.
               Your last active minute stays in this browser to estimate return
               visits. Reports contain totals only. No names, private content,
               tracking IDs or full links are sent with these counts.
