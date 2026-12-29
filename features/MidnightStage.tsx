@@ -3,6 +3,8 @@ import { scrollScene } from "@/lib/parallax";
 import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronDown, Globe2, ArrowRight } from "lucide-react";
+import { activities } from "@/lib/navigation";
+import { MidnightFireworks } from "./MidnightFireworks";
 import { Clock, useClock } from "@/components/Clock";
 import { useProject } from "@/lib/storage";
 import cities from "@/lib/cities.json";
@@ -51,38 +53,54 @@ const Sky = memo(function Sky({
               </b>
             ))}
           </div>
-          {done && (
-            <div className={s.finale + " celebrate"}>
-              {[0, 1, 2].map((n) => (
-                <svg
-                  key={n}
-                  viewBox="-110 -110 220 220"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                >
-                  {Array.from({ length: 24 }, (_, i) => (
-                    <g key={i} transform={`rotate(${i * 15})`}>
-                      <path
-                        d={i % 2 ? "M0 -22L0 -62" : "M0 -29L0 -86"}
-                        strokeWidth={i % 2 ? 1.6 : 1}
-                      />
-                      <circle
-                        cy={i % 2 ? -70 : -98}
-                        r={i % 2 ? 1.4 : 2}
-                        fill="currentColor"
-                      />
-                    </g>
-                  ))}
-                </svg>
-              ))}
-            </div>
-          )}
+          {done && <MidnightFireworks />}
         </>
       )}
     </div>
   );
 });
+
+function LastTen({ seconds }: { seconds: number }) {
+  return (
+    <div
+      className={s.dial}
+      role="timer"
+      aria-label={seconds + (seconds === 1 ? " second left" : " seconds left")}
+    >
+      <svg
+        viewBox="-110 -110 220 220"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+      >
+        <circle r="98" opacity=".35" />
+        <circle r="81" opacity=".22" strokeWidth=".7" />
+        {Array.from({ length: 60 }, (_, i) => (
+          <path
+            key={i}
+            transform={`rotate(${i * 6})`}
+            d={i % 5 ? "M0 -92v3" : "M0 -93v8"}
+            opacity={i % 5 ? 0.45 : 1}
+          />
+        ))}
+        <circle
+          r="98"
+          transform="rotate(-90)"
+          pathLength="10"
+          strokeDasharray="10"
+          strokeDashoffset={10 - seconds}
+          strokeWidth="1.8"
+        />
+        <g transform={`rotate(${-seconds * 36})`} fill="currentColor">
+          <path d="M0 -109 Q1 -99 9 -98 Q1 -97 0 -87 Q-1 -97 -9 -98 Q-1 -99 0 -109" />
+        </g>
+      </svg>
+      <span key={seconds} aria-hidden="true">
+        {seconds}
+      </span>
+    </div>
+  );
+}
 
 export type Panel = "wish" | "card";
 
@@ -133,11 +151,13 @@ export function MidnightStage({
   }, []);
   const live = ready && clock.now !== 0;
   const done = live && clock.done;
+  const final = live && clock.finalSeconds;
   return (
     <div
       {...scrollScene}
       className={s.stage}
       data-panel={panel ?? undefined}
+      data-phase={done ? "party" : final ? "ten" : "waiting"}
       data-motion={motion}
       onKeyDown={(e) => {
         if (panel && e.key === "Escape") close?.();
@@ -170,15 +190,11 @@ export function MidnightStage({
               </p>
             </>
           )}
-          <div
-            className={s.moment}
-            data-final={live && clock.finalSeconds}
-            data-done={done}
-          >
-            {!home && (
+          <div className={s.moment} data-final={final} data-done={done}>
+            {!home && !done && !final && (
               <div className={s.eyeline}>
                 <i aria-hidden />
-                {done ? "A thousand possibilities" : "Countdown to 2027"}
+                Countdown to 2027
                 <i aria-hidden />
               </div>
             )}
@@ -187,7 +203,9 @@ export function MidnightStage({
               aria-live={home ? "polite" : undefined}
             >
               {done ? (
-                "Hello, 2027"
+                <>
+                  <span>Hello,</span> 2027
+                </>
               ) : (
                 <>
                   {home ? "Meet me at midnight." : "Until midnight"}
@@ -195,7 +213,9 @@ export function MidnightStage({
                 </>
               )}
             </Heading>
-            {home && done ? null : live ? (
+            {final ? (
+              <LastTen seconds={Number(clock.digits[3])} />
+            ) : home && done ? null : live ? (
               <Clock clock={clock} />
             ) : (
               <div className={s.wait} aria-label="Loading countdown" />
@@ -210,9 +230,22 @@ export function MidnightStage({
                     : "One last wish before the year turns."}
             </p>
           </div>
+          {done && (
+            <Link
+              href={activities.wishes.href}
+              prefetch={false}
+              className={s.openJar + " btn"}
+            >
+              Open my Wish Jar <ArrowRight size={18} aria-hidden />
+            </Link>
+          )}
           <div className={s.actions}>
             {home ? (
-              <Link prefetch={false} href="/midnight" className="btn">
+              <Link
+                prefetch={false}
+                href="/midnight"
+                className={done ? "btn alt" : "btn"}
+              >
                 Celebrate with me <ArrowRight size={16} aria-hidden />
               </Link>
             ) : (

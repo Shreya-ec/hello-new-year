@@ -61,11 +61,7 @@ const stars = await page.locator(".starlight b").count();
 assert(stars > 0 && stars <= 20);
 const city = page.locator("select");
 await city.selectOption({ label: "Mumbai" });
-await page.waitForFunction(() =>
-  document
-    .querySelector(".digits")
-    ?.lastElementChild.textContent.startsWith("02"),
-);
+await page.getByRole("timer", { name: "2 seconds left" }).waitFor();
 const selectedCity = await city.inputValue();
 await page.emulateMedia({ reducedMotion: "reduce" });
 await page.locator(".starlight").waitFor({ state: "detached" });
@@ -76,11 +72,7 @@ assert.equal(
   "true",
 );
 await page.clock.setFixedTime(new Date("2026-12-31T18:29:59Z"));
-await page.waitForFunction(() =>
-  document
-    .querySelector(".digits")
-    ?.lastElementChild.textContent.startsWith("01"),
-);
+await page.getByRole("timer", { name: "1 second left" }).waitFor();
 await click("Ambient sound");
 await page.emulateMedia({ reducedMotion: "no-preference" });
 assert.equal(
@@ -124,7 +116,7 @@ await page.goto(base);
 await ready();
 assert.deepEqual(
   await page.locator(".digits div:last-child").allTextContents(),
-  ["01Seconds", "01Seconds"],
+  ["01Seconds"],
 );
 await page.clock.setFixedTime(new Date("2027-01-01T05:00:00Z"));
 await ready();
@@ -132,6 +124,8 @@ await button("Turn the page to the midnight sky").press("Enter");
 await page.locator(".nextSheet").getByText("Happy New Year!").waitFor();
 await finale.getByRole("heading", { name: "Hello, 2027" }).waitFor();
 assert.equal(await finale.getByRole("timer").count(), 0);
+await finale.getByRole("link", { name: "Open my Wish Jar" }).click();
+await page.waitForURL("**/play/wish-jar/");
 await browser.close();
 console.log(
   "PASS mobile navigation, sound, motion, midnight boundaries, wish, card and clear",

@@ -49,7 +49,7 @@ export function Midnight() {
             Make a wish
           </button>
           <button
-            className={done ? "btn" : "btn alt"}
+            className="btn alt"
             aria-expanded={panel === "card"}
             onClick={(e) => open("card", e.currentTarget)}
           >

@@ -8,16 +8,26 @@ try {
   const ticking = await browser.newPage({ timezoneId: "Europe/London" });
   ticking.setDefaultTimeout(6000);
   await ticking.clock.install({ time: new Date("2026-12-31T23:59:00Z") });
-  await ticking.clock.pauseAt(new Date("2026-12-31T23:59:58.555Z"));
+  await ticking.clock.pauseAt(new Date("2026-12-31T23:59:49.999Z"));
   await ticking.goto(base + "midnight/");
-  const seconds = ticking.locator(".digits div").last();
-  await seconds.waitFor();
-  assert.match(await seconds.textContent(), /^02/);
-  await ticking.clock.runFor(445);
-  await ticking.getByText(/^01Seconds/).waitFor();
-  await ticking.clock.runFor(999);
-  assert.match(await seconds.textContent(), /^01/);
+  await ticking.locator(".digits").waitFor();
+  const seconds = ticking.getByRole("timer");
+  const invitation = ticking.getByRole("link", { name: "Open my Wish Jar" });
   await ticking.clock.runFor(1);
+  for (let i = 10; i >= 1; i--) {
+    await ticking
+      .getByRole("timer", {
+        name: i + (i === 1 ? " second left" : " seconds left"),
+        exact: true,
+      })
+      .waitFor();
+    assert.equal(await invitation.count(), 0);
+    await ticking.clock.runFor(999);
+    assert.equal(await seconds.textContent(), String(i));
+    await ticking.clock.runFor(1);
+  }
+  await invitation.waitFor();
+  assert.equal(await invitation.getAttribute("href"), "/play/wish-jar/");
   await ticking.getByText("Happy New Year!").waitFor();
   assert.equal(await ticking.getByRole("timer").count(), 0);
   await ticking.close();
@@ -80,13 +90,13 @@ try {
         .locator(".digits div")
         .evaluateAll((els) => els.map((el) => el.firstChild.textContent));
     assert.deepEqual(await units(), ["12", "00", "00", "00"]);
-    const primaryAction = () =>
-      page.locator("button.btn:not(.alt)").first().innerText();
+    const primaryAction = async () =>
+      (await page.locator("main .btn:not(.alt)").first().innerText()).trim();
     assert.equal(await primaryAction(), "Make a wish");
     await shot("before");
     await jump("2026-12-31T10:14:59.860Z");
     await page.locator("[data-final=true]").waitFor();
-    assert.deepEqual(await units(), ["00", "00", "00", "01"]);
+    assert.equal(await page.getByRole("timer").textContent(), "1");
     await click("Make a wish");
     await page.locator("textarea").fill("Private midnight note");
     await page.waitForTimeout(300);
@@ -109,18 +119,20 @@ try {
     await jump("2027-01-01T08:00:01Z");
     await page.getByText("Happy New Year!").waitFor();
     await page.waitForTimeout(900);
-    assert.equal(await primaryAction(), "Celebration card");
+    assert.equal(await primaryAction(), "Open my Wish Jar");
     await shot("after");
     if (width === 320)
       assert.equal(await page.locator(".celebrate").count(), 0);
-    else assert.equal(await page.locator(".celebrate svg").count(), 3);
+    else assert.equal(await page.locator("canvas.celebrate").count(), 1);
     await page.reload();
     await page.getByText("Happy New Year!").waitFor();
     assert.equal(await page.locator(".digits").count(), 0);
     await click("Celebration card");
     await page.locator("main input").fill("Riya");
     await page.waitForTimeout(500);
-    const label = await page.locator("canvas").getAttribute("aria-label");
+    const label = await page
+      .locator("canvas[role=img]")
+      .getAttribute("aria-label");
     assert.match(label, /Los Angeles/);
     assert.match(label, /Riya/);
     assert(!label.includes("Private midnight note"));
