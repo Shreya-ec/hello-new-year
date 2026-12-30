@@ -24,6 +24,7 @@ import { notice, strings, useProject } from "@/lib/storage";
 import {
   chapters,
   pages,
+  quickPages,
   draftSchema,
   fromRecap,
   oldNotes,
@@ -31,10 +32,12 @@ import {
   recapLabels,
   gallerySchema,
   type Draft,
+  type Memory,
 } from "./rewind-data";
 import Recap from "./RewindRecap";
 import s from "./rewind.module.css";
 
+const noPhotos: Memory[] = [];
 const blank: Draft = { step: 0, answers: {} };
 export function Reflect() {
   const [draft, , , saved] = useProject("rewind", draftSchema, blank);
@@ -48,7 +51,7 @@ export function Reflect() {
       firstPhoto={photos.find((v) => v.src && !v.omitted)?.src}
       hasRecap={
         photos.length > 0 ||
-        Object.keys(draft.answers).length > 0 ||
+        pages.some((p) => draft.answers[p.id]?.trim()) ||
         old.some((v) => v.trim())
       }
       hasJournal={notes.some((v) => v.trim())}
@@ -159,13 +162,20 @@ function Rewind({
   const [saving, busy] = useState(false);
   const canReturn = useContext(CanReturn);
   const heading = useRef<HTMLHeadingElement>(null);
-  const { step: bookmarkStep, answers } = saved ? draft : fromRecap(old);
+  const book = saved ? draft : fromRecap(old);
+  const { step: bookmarkStep, answers, quickStep = 0 } = book;
+  const quick = view === "quick" || view === "quickRecap";
   const journalOpen = gratitudeFirst && view === null;
-  const step = journalOpen ? chapters[3].start : bookmarkStep;
-  const page = pages[step];
+  const step = quick
+    ? quickStep
+    : journalOpen
+      ? chapters[3].start
+      : bookmarkStep;
+  const prompts = quick ? quickPages : pages;
+  const page = prompts[step];
   const chapter = chapters.findLastIndex((c) => c.start <= step);
   const current = chapters[chapter];
-  const last = step === pages.length - 1;
+  const last = step === prompts.length - 1;
   const answer = answers[page.id] ?? "";
   const archive = [
     {
@@ -188,40 +198,54 @@ function Rewind({
     ready && oldReady && journalReady && photosReady && thanksReady;
   useEffect(() => {
     if (location.hash === "#recap") setView("recap");
+    if (location.hash === "#quick") setView("quick");
   }, [setView]);
   useEffect(() => {
     if (!loaded || view === null) return;
     const h = heading.current;
     h?.focus({ preventScroll: true });
-    if (h && (h.getBoundingClientRect().top < 0 || window.scrollY > 100))
+    if (quick) {
+      // A fragment entry from halfway down the homepage can retain its scroll
+      // offset. Keep the title and return control in view on every short page.
+      window.scrollTo({ top: 0, behavior: "instant" });
+    } else if (h && (h.getBoundingClientRect().top < 0 || window.scrollY > 100))
       h.scrollIntoView({
         block: "start",
         behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
           ? "instant"
           : "smooth",
       });
-  }, [step, view, loaded]);
-  function show(next: "book" | "recap" | "archive") {
+  }, [step, view, loaded, quick]);
+  function switchLength() {
+    history.replaceState(
+      history.state,
+      "",
+      location.pathname + location.search + (quick ? "" : "#quick"),
+    );
+    setView(quick ? "book" : "quick");
+  }
+  function show(next: "book" | "recap" | "archive" | "quick" | "quickRecap") {
     if (location.hash === "#recap" && next !== "recap")
       history.replaceState(history.state, "", location.pathname);
     if (
-      next === "recap" &&
-      (photos.length || Object.values(answers).some((v) => v?.trim()))
+      (next === "recap" || next === "quickRecap") &&
+      ((!quick && photos.some((p) => !p.omitted)) ||
+        prompts.some((p) => answers[p.id]?.trim()))
     )
       insight("done");
     setView(next);
   }
   function turn(index: number) {
-    if (index >= pages.length) {
-      show("recap");
+    if (index >= prompts.length) {
+      show(quick ? "quickRecap" : "recap");
       return;
     }
     function advance() {
-      save({ answers, step: index });
-      show("book");
+      save(quick ? { ...book, quickStep: index } : { ...book, step: index });
+      show(quick ? "quick" : "book");
     }
     if (
-      mode !== "book" ||
+      (mode !== "book" && mode !== "quick") ||
       index === step ||
       !document.startViewTransition ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -237,12 +261,20 @@ function Rewind({
     });
   }
   function write(value: string) {
-    save({ step, answers: { ...answers, [page.id]: value } });
+    save({
+      ...book,
+      step: quick ? bookmarkStep : step,
+      answers: { ...answers, [page.id]: value },
+    });
   }
   async function bookmark() {
     busy(true);
     try {
-      await set("rewind", { step, answers }, database());
+      await set(
+        "rewind",
+        { ...book, step: quick ? bookmarkStep : step, quickStep },
+        database(),
+      );
       notice("Bookmark saved in this browser");
       if (canReturn) history.back();
       else busy(false);
@@ -263,58 +295,67 @@ function Rewind({
           {canReturn ? "Save & return" : "Save progress"}
         </button>
       </div>
-      <div className={s.spread} aria-busy={!loaded}>
-        <aside className={s.contents} inert={!loaded}>
-          <p className={s.kicker}>Chapters</p>
-          <div className={s.index}>
-            {chapters.map((c, i) => (
-              <button
-                key={c.title}
-                aria-current={
-                  mode === "book" && chapter === i ? "step" : undefined
-                }
-                onClick={() => turn(c.start)}
-              >
-                <span>{c.numeral}</span>
-                {c.title}
-              </button>
-            ))}
-          </div>
-          <select
-            aria-label="Choose a chapter"
-            className={s.select}
-            value={mode === "book" ? chapter : ""}
-            onChange={(e) => turn(chapters[Number(e.target.value)].start)}
-          >
-            <option value="" disabled>
-              Chapters
-            </option>
-            {chapters.map((c, i) => (
-              <option value={i} key={c.title}>
-                {c.numeral} · {c.title}
-              </option>
-            ))}
-          </select>
-          <div className={s.extras}>
-            {selected && (
-              <button onClick={() => show("archive")}>
-                <BookOpen aria-hidden size={17} />
-                Earlier notes
-              </button>
-            )}
-            <button
-              className={s.recapLink}
-              onClick={() => show(mode === "recap" ? "book" : "recap")}
+      <div
+        className={s.spread}
+        data-quick={quick || undefined}
+        aria-busy={!loaded}
+      >
+        {!quick && (
+          <aside className={s.contents} inert={!loaded}>
+            <p className={s.kicker}>Chapters</p>
+            <div className={s.index}>
+              {chapters.map((c, i) => (
+                <button
+                  key={c.title}
+                  aria-current={
+                    mode === "book" && chapter === i ? "step" : undefined
+                  }
+                  onClick={() => turn(c.start)}
+                >
+                  <span>{c.numeral}</span>
+                  {c.title}
+                </button>
+              ))}
+            </div>
+            <select
+              aria-label="Choose a chapter"
+              className={s.select}
+              value={mode === "book" ? chapter : ""}
+              onChange={(e) => turn(chapters[Number(e.target.value)].start)}
             >
-              <Stars aria-hidden size={18} />
-              {mode === "recap" ? "Edit memories" : "See my recap"}
-            </button>
-          </div>
-        </aside>
+              <option value="" disabled>
+                Chapters
+              </option>
+              {chapters.map((c, i) => (
+                <option value={i} key={c.title}>
+                  {c.numeral} · {c.title}
+                </option>
+              ))}
+            </select>
+            <div className={s.extras}>
+              {!archiveFirst && !gratitudeFirst && (
+                <button onClick={switchLength}>Quick Rewind</button>
+              )}
+              {selected && (
+                <button onClick={() => show("archive")}>
+                  <BookOpen aria-hidden size={17} />
+                  Earlier notes
+                </button>
+              )}
+              <button
+                className={s.recapLink}
+                onClick={() => show(mode === "recap" ? "book" : "recap")}
+              >
+                <Stars aria-hidden size={18} />
+                {mode === "recap" ? "Edit memories" : "See my recap"}
+              </button>
+            </div>
+          </aside>
+        )}
         <section key={mode + step} className={s.leaf + " revealContent"}>
           {!loaded ? (
             <>
-              <h2>Your 2026 in six chapters</h2>
+              <h2>Your 2026 in memories</h2>
               <p>
                 Revisit your favourite memories, the people who made them
                 special and the lessons you want to keep. Choose any chapter and
@@ -322,17 +363,23 @@ function Rewind({
               </p>
               <Loading>Opening your book…</Loading>
             </>
-          ) : mode === "recap" ? (
+          ) : mode === "recap" || mode === "quickRecap" ? (
             <>
               <h2 ref={heading} tabIndex={-1}>
-                Your keepsake
+                {quick ? "Your 2026 in a snapshot" : "Your keepsake"}
               </h2>
               <Recap
                 answers={answers}
-                photos={photos}
+                quick={quick}
+                photos={quick ? noPhotos : photos}
                 savePhotos={savePhotos}
-                edit={() => show("book")}
+                edit={() => (quick ? turn(0) : show("book"))}
               />
+              {quick && quickPages.some((p) => answers[p.id]?.trim()) && (
+                <button className="under" onClick={() => turn(0)}>
+                  Edit answers
+                </button>
+              )}
             </>
           ) : mode === "archive" && selected ? (
             <>
@@ -406,12 +453,16 @@ function Rewind({
             <>
               <div className={s.folio}>
                 <span className={s.kicker}>
-                  Chapter {current.numeral} · {current.title}
+                  {quick
+                    ? "Quick Rewind"
+                    : "Chapter " + current.numeral + " · " + current.title}
                 </span>
                 <span>
-                  {step - current.start + 1} /{" "}
-                  {(chapters[chapter + 1]?.start ?? pages.length) -
-                    current.start}
+                  {quick ? step + 1 : step - current.start + 1} /{" "}
+                  {quick
+                    ? prompts.length
+                    : (chapters[chapter + 1]?.start ?? pages.length) -
+                      current.start}
                 </span>
               </div>
               <h2 ref={heading} tabIndex={-1} aria-live="polite">
@@ -421,14 +472,28 @@ function Rewind({
                 <Release />
               ) : (
                 <div key={page.id} className={s.prompt}>
-                  <Choices
-                    labels={page.choices}
-                    photos={page.photos}
-                    value={page.choices.indexOf(answer)}
-                    pick={(i) =>
-                      write(answer === page.choices[i] ? "" : page.choices[i])
-                    }
-                  />
+                  {quick && last ? (
+                    <div className={s.quickChoices}>
+                      {page.choices.map((choice) => (
+                        <button
+                          key={choice}
+                          aria-pressed={answer === choice}
+                          onClick={() => write(answer === choice ? "" : choice)}
+                        >
+                          {choice}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <Choices
+                      labels={page.choices}
+                      photos={page.photos}
+                      value={page.choices.indexOf(answer)}
+                      pick={(i) =>
+                        write(answer === page.choices[i] ? "" : page.choices[i])
+                      }
+                    />
+                  )}
                   {chapter === 3 && thanks.some((v) => v.trim()) && (
                     <select
                       aria-label="Add from gratitude journal"
@@ -451,6 +516,9 @@ function Rewind({
                       )}
                     </select>
                   )}
+                  {quick && last && (
+                    <p className={s.tip}>Optional · Shown on your card</p>
+                  )}
                   <textarea
                     aria-label={page.question}
                     rows={2}
@@ -471,7 +539,7 @@ function Rewind({
                     Back
                   </button>
                 ) : null}
-                {!answer.trim() && (
+                {!answer.trim() && !quick && (
                   <button onClick={() => turn(step + 1)}>Skip</button>
                 )}
                 <button className="btn" onClick={() => turn(step + 1)}>
@@ -479,7 +547,12 @@ function Rewind({
                   <ArrowRight aria-hidden />
                 </button>
               </div>
-              {chapter === 0 && (
+              {quick && !last && (
+                <p className={s.tip}>
+                  Pick a photo, write a line or continue without answering.
+                </p>
+              )}
+              {!quick && chapter === 0 && (
                 <p className={s.tip}>
                   Choose a picture or write your own memory. Both are optional.
                 </p>
@@ -539,6 +612,11 @@ function Rewind({
           )}
         </section>
       </div>
+      {quick && loaded && (
+        <button className={s.fullBook} onClick={switchLength}>
+          <BookOpen size={17} aria-hidden /> Open all six chapters
+        </button>
+      )}
     </div>
   );
 }

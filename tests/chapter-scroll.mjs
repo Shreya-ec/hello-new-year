@@ -93,7 +93,7 @@ try {
       await touch("touchEnd");
     } else await page.mouse.wheel(0, 100);
     await page.waitForFunction(() => {
-      const el = document.getElementById("wish-jar");
+      const el = document.getElementById("dream");
       return (
         Math.abs(
           el.getBoundingClientRect().top -

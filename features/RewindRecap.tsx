@@ -20,7 +20,7 @@ import {
   surface,
 } from "@/lib/export";
 import { activities } from "@/lib/navigation";
-import { pages, type Memory, type Draft } from "./rewind-data";
+import { pages, quickPages, type Memory, type Draft } from "./rewind-data";
 import s from "./rewind.module.css";
 
 type Entry = { label: string; text: string; illustration?: number };
@@ -71,6 +71,7 @@ async function draw(
   sheet: Sheet,
   page: number,
   count: number,
+  quick: boolean,
 ) {
   const { prints, blocks } = sheet;
   ctx.fillStyle = "#fbf5ea";
@@ -135,7 +136,13 @@ async function draw(
     ctx.fillText(memory.date, 0, h / 2 - 9, side);
     ctx.restore();
   }
-  const used = blocks.reduce((n, b) => n + 76 + b.rows.length * 54, 0);
+  // Give short answers more of the paper, keeping the pagination metrics
+  // for long answers and the full scrapbook unchanged.
+  const roomy = quick && blocks.every((b) => b.rows.length === 1);
+  const used = blocks.reduce(
+    (n, b) => n + (roomy ? 112 : 76) + b.rows.length * 54,
+    0,
+  );
   let y =
     (prints.length ? 756 : 345) +
     Math.max(0, ((prints.length ? 620 : 1020) - used) / 2);
@@ -146,15 +153,19 @@ async function draw(
   }
   for (const { label, rows } of blocks) {
     const short = blocks.length === 1 && rows.length === 1;
-    ctx.font = (short ? "600 30px " : "600 25px ") + sans;
+    ctx.font = (roomy ? "600 32px " : short ? "600 30px " : "600 25px ") + sans;
     ctx.fillStyle = plum;
     ctx.fillText("✦   " + label.toUpperCase() + "   ✦", 600, y + 20);
-    y += short ? 138 : 76;
-    ctx.font = short ? "italic 550 108px " + serif : body;
+    y += short ? 138 : roomy ? 101 : 76;
+    ctx.font = short
+      ? "italic 550 108px " + serif
+      : roomy
+        ? "600 67px " + serif
+        : body;
     ctx.fillStyle = ink;
     for (const row of rows) {
       ctx.fillText(row, 600, y, 900);
-      y += 54;
+      y += roomy ? 65 : 54;
     }
   }
   ctx.fillStyle = gold;
@@ -173,7 +184,9 @@ export default function Recap({
   photos,
   savePhotos,
   edit,
+  quick = false,
 }: {
+  quick?: boolean;
   answers: Draft["answers"];
   photos: Memory[];
   savePhotos: (value: Memory[]) => void;
@@ -189,7 +202,7 @@ export default function Recap({
   const previous = useRef<number | null>(null);
   const entries = useMemo(
     () =>
-      pages.flatMap((p) => {
+      (quick ? quickPages : pages).flatMap((p) => {
         const text = answers[p.id]?.trim();
         return text && p.id !== "release"
           ? [
@@ -201,7 +214,7 @@ export default function Recap({
             ]
           : [];
       }),
-    [answers],
+    [answers, quick],
   );
   const included = useMemo(() => photos.filter((p) => !p.omitted), [photos]);
   const empty = !entries.length && !included.length;
@@ -229,7 +242,7 @@ export default function Recap({
         return;
       }
       const sheet = sheets[index];
-      const missing = await draw(ctx, sheet, index, sheets.length);
+      const missing = await draw(ctx, sheet, index, sheets.length, quick);
       if (!active) return;
       const blob = await png(buffer);
       if (!active) return;
@@ -293,7 +306,7 @@ export default function Recap({
       active = false;
       overlay?.remove();
     };
-  }, [index, entries, included, empty, change]);
+  }, [index, entries, included, empty, change, quick]);
   function flip(n: number) {
     prepare(undefined);
     fail("");
@@ -306,7 +319,7 @@ export default function Recap({
       const sheets = layout(ctx, entries, included);
       for (const [i, sheet] of sheets.entries()) {
         ctx.setTransform(1, 0, 0, 1, 0, i * 1500);
-        await draw(ctx, sheet, i, sheets.length);
+        await draw(ctx, sheet, i, sheets.length, quick);
       }
       download(await png(ctx.canvas), "My-Rewind-2026.png");
     } catch {
@@ -427,7 +440,7 @@ export default function Recap({
                 : "Download all pages as one image"}
             </button>
           )}
-          {entries.length > 0 && (
+          {!quick && entries.length > 0 && (
             <div className="actions justify-center">
               <button
                 className="under"

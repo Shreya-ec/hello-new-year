@@ -304,7 +304,7 @@ html:has(.book:not([data-sheet="night"])) {
   background:
     var(--grain),
     linear-gradient(
-      var(--atlas-blue),
+      var(--sky),
       var(--theatre-plum) 46%,
       var(--jar-paper)
     );

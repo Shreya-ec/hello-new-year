@@ -38,7 +38,7 @@ for (const width of [390, 820, 1440]) {
   for (const [label, href] of [
     ["Create a Wish Jar", "/play/wish-jar/"],
     ["Start creating", "/create/vision-board/#template-0"],
-    ["Open Wish Jar", "/play/wish-jar/"],
+    ["Create my Wish Jar", "/play/wish-jar/"],
     ["Bucket List", "/create/bucket-list/"],
     ["Letter to Future Self", "/create/future-self/"],
     ["Greeting Cards", "/create/greeting/"],
@@ -77,7 +77,11 @@ for (const width of [390, 820, 1440]) {
   await click(link("Let’s begin"));
   await click(link("Revisit my year"));
   await click(button("A trip"));
-  await click(button("See my recap"));
+  await click(button("Continue"));
+  await click(button("My family"));
+  await click(button("Continue"));
+  await click(button("Overthinking"));
+  await click(button("Reveal recap"));
   await button("Download PNG").waitFor();
   await page.goto(base);
   await turn();
@@ -122,7 +126,7 @@ for (const width of [390, 820, 1440]) {
   const original = await note.innerText();
   await click(button("Read another wish"));
   assert.notEqual(await note.innerText(), original);
-  await click(link("Open Wish Jar"));
+  await click(link("Create my Wish Jar"));
   await page.waitForURL("**/play/wish-jar/");
   await button("Create my Wish Jar").waitFor();
   await page.goto(base + "#play");

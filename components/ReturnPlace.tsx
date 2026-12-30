@@ -25,7 +25,7 @@ type Selections = {
   palette: number;
   era: number[];
   party: number;
-  rewind: "book" | "recap" | "archive" | null;
+  rewind: "book" | "recap" | "archive" | "quick" | "quickRecap" | null;
   recap: number;
   midnight: "wish" | "card" | null;
 };

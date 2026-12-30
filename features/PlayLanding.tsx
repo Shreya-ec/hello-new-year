@@ -5,7 +5,7 @@ import { savePosition } from "@/components/ReturnPlace";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ChapterLink } from "@/components/ChapterLink";
-import { ArrowDown, ArrowUpRight, Moon, Sun, Dice5 } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Moon, Sun, Dice5 } from "lucide-react";
 import Image from "next/image";
 import { Envelope } from "./Envelope";
 import { Wheel, colours } from "./PlayArt";
@@ -95,9 +95,13 @@ export function Play({ home = false }: { home?: boolean }) {
             </output>
           </button>
           <div className={s.bill}>
-            {hubs.play.map(({ href, label }, i) => {
+            {(home
+              ? [activities.fortune, activities.era, activities.games]
+              : hubs.play
+            ).map((item) => {
+              const { href, label } = item;
+              const i = hubs.play.indexOf(item);
               const jar = href === activities.wishes.href;
-              if (home && jar) return null;
               const title = home ? invitations[href] : label;
               const Icon = [Sun, Moon, Dice5][i];
               return (
@@ -132,9 +136,9 @@ export function Play({ home = false }: { home?: boolean }) {
                     <p>
                       {
                         [
-                          "Five pictures. Which 2027 is yours?",
-                          "A trip, a win or a reunion?",
-                          "Start with the 2026 memory quiz.",
+                          "Pick five photos to find your 2027 era.",
+                          "Flip a card. What’s coming your way?",
+                          "Who remembers 2026 best?",
                           "Collect notes from your favourite people.",
                         ][i]
                       }
@@ -157,7 +161,7 @@ export function Play({ home = false }: { home?: boolean }) {
               reveal(false);
             }}
           >
-            <span>Up next</span> Wish Jar <ArrowDown size={18} aria-hidden />
+            <span>Back to</span> Wish Jar <ArrowUp size={18} aria-hidden />
           </ChapterLink>
         )}
       </div>

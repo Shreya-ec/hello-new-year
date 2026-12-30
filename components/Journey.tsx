@@ -19,14 +19,14 @@ export default function Journey() {
       <section id="stories" aria-label="Reflect" tabIndex={-1}>
         <RewindCover home />
       </section>
+      <WishJarSpotlight />
+      <section id="play" aria-label="Play" tabIndex={-1}>
+        <Play home />
+      </section>
       <section id="dream" aria-label="Create" tabIndex={-1}>
         <StudioPreview home />
       </section>
       <World />
-      <section id="play" aria-label="Play" tabIndex={-1}>
-        <Play home />
-      </section>
-      <WishJarSpotlight />
       <section
         className="night"
         id="celebrate"

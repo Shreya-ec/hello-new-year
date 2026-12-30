@@ -59,8 +59,8 @@ export function RewindCover({
             <h2>
               Rewind <em>2026</em>
             </h2>
-            <p>What would you relive?</p>
-            <Link className="btn" href={book} prefetch={false}>
+            <p>Three questions. One shareable recap.</p>
+            <Link className="btn" href={book + "/#quick"} prefetch={false}>
               Revisit my year <ArrowRight aria-hidden />
             </Link>
           </div>
@@ -98,7 +98,7 @@ export function RewindCover({
       <div className={s.cover}>
         {album}
         <div className={s.invite}>
-          <p className={s.kicker}>Your year in six chapters</p>
+          <p className={s.kicker}>Three questions or six chapters</p>
           <h1>
             Rewind <em>2026</em>
           </h1>
@@ -107,7 +107,10 @@ export function RewindCover({
             surprises and the little things you’re grateful for.
           </p>
           <div className="actions">
-            <Link className="btn" prefetch={false} href={book}>
+            <Link className="btn" prefetch={false} href={book + "/#quick"}>
+              Quick Rewind <ArrowRight aria-hidden />
+            </Link>
+            <Link className="under" prefetch={false} href={book}>
               {started ? "Resume my book" : "Turn the first page"}{" "}
               <ArrowRight aria-hidden />
             </Link>

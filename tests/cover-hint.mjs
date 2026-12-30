@@ -71,7 +71,7 @@ try {
     await page.getByRole("link", { name: "Let’s begin" }).click();
     await page.locator("header[data-reading=stories]").waitFor();
     await page.getByRole("link", { name: "Revisit my year" }).click();
-    await page.waitForURL("**/reflect/2026-wrapped/");
+    await page.waitForURL("**/reflect/2026-wrapped/#quick");
     await page.goBack();
     await page.locator("header[data-reading=stories]").waitFor();
     await page.reload();

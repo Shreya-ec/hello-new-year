@@ -13,7 +13,7 @@ page.on("pageerror", (e) => errors.push(e.message));
 const link = (name) => page.getByRole("link", { name, exact: true });
 const button = (name) => page.getByRole("button", { name, exact: true });
 const nav = page.locator("#main-nav");
-const menu = ["Reflect", "Create", "Celebrate", "Play", "Midnight"];
+const menu = ["Reflect", "Play", "Create", "Celebrate", "Midnight"];
 const groups = {
   Reflect: {
     "Rewind 2026": "reflect/2026-wrapped",
@@ -51,7 +51,7 @@ try {
     await page
       .locator(".journey > section")
       .evaluateAll((items) => items.map((i) => i.id)),
-    ["stories", "dream", "traditions", "play", "wish-jar", "celebrate"],
+    ["stories", "wish-jar", "play", "dream", "traditions", "celebrate"],
   );
   await button("Turn the page to the midnight sky").press("Enter");
   const enterJourney = async () => {
@@ -82,8 +82,8 @@ try {
     if (section === "Play") {
       await page.locator("#play h3").first().waitFor();
       assert.deepEqual(await page.locator("#play h3").allTextContents(), [
-        "Discover your era",
         "Reveal your fortune",
+        "Discover your era",
         "Party Games",
       ]);
     }
@@ -104,7 +104,7 @@ try {
       } else if (name === "Wish Jar") {
         await link("Wish Jar").click();
         await page.waitForURL(base + "#wish-jar");
-        await link("Open Wish Jar").click();
+        await link("Create my Wish Jar").click();
       } else {
         const invitation = {
           "2027 Era Quiz": "Discover your era",
@@ -116,7 +116,7 @@ try {
         base +
           path +
           "/" +
-          (name === "Vision Board Studio" ? "#template-0" : ""),
+          (name === "Vision Board Studio" ? "#template-0" : name === "Rewind 2026" ? "#quick" : ""),
       );
       await page
         .getByRole("heading", { name, exact: true, level: 1 })

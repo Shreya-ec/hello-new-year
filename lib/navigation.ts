@@ -1,9 +1,9 @@
 // These are logical parents. Reset keeps its original public URL.
 export const primary = [
   { label: "Reflect", href: "/reflect", anchor: "stories" },
+  { label: "Play", href: "/play", anchor: "play" },
   { label: "Create", href: "/create", anchor: "dream" },
   { label: "Celebrate", href: "/explore", anchor: "traditions" },
-  { label: "Play", href: "/play", anchor: "play" },
   { label: "Midnight", href: "/midnight", anchor: "celebrate" },
 ] as const;
 
@@ -17,7 +17,7 @@ export const activities = {
   wrapped: {
     label: "Rewind 2026",
     href: "/reflect/2026-wrapped",
-    detail: "Revisit your year in six chapters and save a personal recap.",
+    detail: "Make a three-question recap or revisit all six chapters.",
   },
   journal: { label: "Year-end journal", href: "/reflect/year-end" },
   museum: {

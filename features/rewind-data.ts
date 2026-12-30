@@ -121,6 +121,24 @@ export const pages = [
   },
 ];
 
+// The last answer is explicitly for the shared card. The full book’s
+// private release page never contributes data to either recap.
+export const quickPages = [
+  { ...pages[0], question: "What made you happiest in 2026?" },
+  { ...pages[3], question: "Who made your year special?" },
+  {
+    id: "quickLeaving",
+    label: "I’m leaving behind",
+    question: "What are you leaving in 2026?",
+    choices: [
+      "Overthinking",
+      "Saying yes to everything",
+      "Waiting for the perfect time",
+    ],
+    photos: [],
+  },
+];
+
 export const journalLabels = [
   "Where did you surprise yourself?",
   "What changed in your work or studies?",
@@ -143,6 +161,13 @@ export const recapLabels = [
 ];
 export const oldNotes = z.array(z.string().catch("")).max(8);
 export const draftSchema = z.object({
+  quickStep: z
+    .number()
+    .int()
+    .min(0)
+    .max(quickPages.length - 1)
+    .catch(0)
+    .optional(),
   step: z
     .number()
     .int()
@@ -154,7 +179,7 @@ export const draftSchema = z.object({
     .catch({})
     .transform((values) =>
       Object.fromEntries(
-        pages
+        [...pages, quickPages[2]]
           .filter((p) => p.id !== "release" && values[p.id]?.trim())
           .map((p) => [p.id, values[p.id]]),
       ),

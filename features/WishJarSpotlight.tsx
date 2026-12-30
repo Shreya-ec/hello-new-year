@@ -25,7 +25,7 @@ export function WishJarSpotlight() {
     >
       <div className={s.layout}>
         <div className={s.title}>
-          <p>A little love from your favourite people.</p>
+          <p>What do your friends wish for you?</p>
           <h2 id="jar-title">
             Wish <em>Jar</em>
           </h2>
@@ -72,11 +72,11 @@ export function WishJarSpotlight() {
         </button>
         <div className={s.invite}>
           <p>
-            Send your friends a link. They’ll fill your jar with New Year wishes
-            only you can open.
+            Share one link. Friends leave you private wishes to open now or at
+            midnight.
           </p>
           <Link className="btn" prefetch={false} href={activities.wishes.href}>
-            Open Wish Jar <ArrowRight aria-hidden />
+            Create my Wish Jar <ArrowRight aria-hidden />
           </Link>
         </div>
       </div>

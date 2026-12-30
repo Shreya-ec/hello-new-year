@@ -39,12 +39,18 @@ export function enterOnce(node: HTMLElement | null) {
 
 export function ambientMotion(node: HTMLElement | null) {
   if (!node) return;
-  const observer = new IntersectionObserver((entries) => {
-    node.toggleAttribute(
-      "data-in-view",
-      entries[entries.length - 1].isIntersecting,
-    );
-  });
+  // Adjacent chapters touch the viewport edge at a scroll snap. Wait for
+  // visible artwork before animating the jar or the Midnight sky.
+  const threshold = 0.08;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      node.toggleAttribute(
+        "data-in-view",
+        entries[entries.length - 1].intersectionRatio >= threshold,
+      );
+    },
+    { threshold },
+  );
   observer.observe(node);
   return () => observer.disconnect();
 }
