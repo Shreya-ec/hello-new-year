@@ -21,6 +21,10 @@ try {
       });
       Object.defineProperty(navigator, "share", {
         value: async ({ files, text }) => {
+          if (!files) {
+            window.eraText = text;
+            return;
+          }
           window.caption = text;
           window.lastShare = files[0].name;
         },
@@ -101,6 +105,28 @@ try {
       for (let i = 0; i < 4; i++) await click("Skip");
       await p.getByRole("heading", { name: name + " Era" }).waitFor();
       assert((await label()).includes(name + " Era"));
+      const intro = p.getByText("Welcome to your", { exact: true });
+      const print = p.locator("canvas");
+      const writeup = await intro
+        .locator("..")
+        .locator(":scope > p, dd")
+        .allTextContents();
+      if (mobile) {
+        const buttonBox = await button("Share as text").boundingBox();
+        assert(buttonBox.y + buttonBox.height <= (await print.boundingBox()).y);
+      }
+      await click("Share as text");
+      const sharedText = await p.evaluate(() => window.eraText);
+      assert.equal(
+        sharedText,
+        [
+          "Welcome to your " + name + " Era",
+          writeup[0],
+          "Your first move\n" + writeup[1],
+          "For the bucket list\n" + writeup[2],
+          "What’s your 2027 era? https://hellonewyear.pages.dev/play/2027-era/",
+        ].join("\n\n"),
+      );
       if (name === "Main Character") {
         await shot("era");
         await share("2027-era/");

@@ -1,11 +1,13 @@
 "use client";
+import { cardLinks } from "@/lib/shareLinks";
+import { CopyText } from "@/components/CopyText";
 import { insight } from "@/lib/insights";
 import { activities, exploreTabs } from "@/lib/navigation";
 import { useState, useEffect, useRef } from "react";
 import { useSelection } from "@/components/ReturnPlace";
 import Link from "next/link";
 import { Result, muse } from "@/components/Choices";
-import { ArrowRight, Check, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, RotateCcw, Share2, X } from "lucide-react";
 import { winner } from "@/lib/quiz";
 import { Stage, Oracle, signs } from "./PlayArt";
 import { PlayPrint } from "./PlayPrint";
@@ -199,6 +201,42 @@ const routes = [
   ["Host a game", activities.games.href],
   ["Try a reset", activities.reset.href],
 ];
+function ShareEraText({ text }: { text: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  async function share() {
+    insight("share");
+    if (navigator.share) {
+      try {
+        await navigator.share({ text });
+        return;
+      } catch (error) {
+        if ((error as Error)?.name === "AbortError") return;
+        insight("shareFail");
+      }
+    }
+    dialog.current?.showModal();
+  }
+  return (
+    <>
+      <button type="button" className="btn" onClick={share}>
+        <Share2 aria-hidden /> Share as text
+      </button>
+      <dialog ref={dialog} className={s.textPreview} aria-label="Share as text">
+        <div className="dialogBar">
+          Share as text
+          <form method="dialog">
+            <button className="icon" aria-label="Close">
+              <X aria-hidden />
+            </button>
+          </form>
+        </div>
+        <p>{text}</p>
+        <CopyText inline text={text} label="Copy result and quiz link" />
+      </dialog>
+    </>
+  );
+}
+
 export function Era() {
   const [answers, set] = useSelection("era", []);
   const [selected, select] = useState<number | null>(null);
@@ -298,10 +336,9 @@ export function Era() {
         <Result>
           {picks.length ? (
             <div className={s.outcome}>
-              <PlayPrint era={name} id={id} message={affirm} />
               <div className={s.reveal}>
-                <span className={s.kicker}>Welcome to your</span>
-                <h2>
+                <span className={s.welcome}>Welcome to your</span>
+                <h2 data-long={name.length > 10 || undefined}>
                   {name} <em>Era</em>
                 </h2>
                 <p>{desc}</p>
@@ -311,10 +348,22 @@ export function Era() {
                   <dt>For the bucket list</dt>
                   <dd>{idea}</dd>
                 </dl>
+                <ShareEraText
+                  text={[
+                    "Welcome to your " + name + " Era",
+                    desc,
+                    "Your first move\n" + goal,
+                    "For the bucket list\n" + idea,
+                    cardLinks.era.prompt + " " + cardLinks.era.url,
+                  ].join("\n\n")}
+                />
+              </div>
+              <PlayPrint era={name} id={id} message={affirm} />
+              <div className={s.eraFooter}>
                 {routes[id][1] === activities.reset.href && (
                   <Link
                     href={exploreTabs[1].href + "-cosy"}
-                    className="btn phoneSuggestion"
+                    className="under phoneSuggestion"
                   >
                     Plan a quiet night <ArrowRight />
                   </Link>
@@ -323,8 +372,8 @@ export function Era() {
                   href={routes[id][1]}
                   className={
                     routes[id][1] === activities.reset.href
-                      ? "btn desktopResource"
-                      : "btn"
+                      ? "under desktopResource"
+                      : "under"
                   }
                 >
                   {routes[id][0]} <ArrowRight />

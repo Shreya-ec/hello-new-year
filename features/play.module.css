@@ -513,30 +513,69 @@
   max-width: 960px;
   margin: clamp(24px, 6vh, 80px) auto 0;
 }
-.reveal {
-  animation-delay: 0.12s;
+.outcome {
+  column-gap: 6%;
+  row-gap: 28px;
+  margin-top: 0;
+  text-align: center;
 }
-.reveal .kicker,
-.reveal .controls {
-  justify-content: start;
+.reveal {
+  container-type: inline-size;
+  text-wrap: balance;
+}
+.welcome {
+  display: block;
+  color: #694383;
+  font: 400 clamp(1.85rem, 3.1vw, 2.45rem)/1.2 var(--script);
 }
 .reveal h2 {
-  margin: 10px 0 18px;
+  margin: 4px 0 18px;
+  font-size: clamp(3rem, 6.2vw, 5.4rem);
+  line-height: .96;
+  letter-spacing: -.045em;
+}
+.reveal h2[data-long] {
+  font-size: clamp(2.2rem, 13.6cqi, 4rem);
+}
+.reveal h2 em {
+  color: #734082;
+}
+.reveal > p {
+  max-width: 40ch;
+  margin: auto;
+  font-size: clamp(1.06rem, 1.45vw, 1.24rem);
+  line-height: 1.48;
 }
 .reveal dl {
-  border-block: 1px solid var(--rule);
-  padding: 22px 0;
-  margin: 24px auto;
+  margin: 22px auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
 }
 .reveal dt {
   color: #694383;
   margin-bottom: 4px;
 }
 .reveal dd + dt {
-  margin-top: 16px;
+  margin-top: 14px;
 }
-.reveal .controls {
-  margin-top: 12px;
+.eraFooter {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 36px;
+  flex-wrap: wrap;
+}
+.eraFooter a {
+  gap: 6px;
+}
+.eraFooter a svg {
+  width: 16px;
+}
+.textPreview p {
+  white-space: pre-line;
+  user-select: text;
+  overflow-wrap: anywhere;
 }
 @keyframes flip {
   from {
@@ -1086,12 +1125,20 @@
     margin: 0 auto;
     max-width: 430px;
   }
-  .reveal {
-    text-align: center;
+  .quiz :global(.result):has(.outcome) {
+    scroll-margin-block-start: 12px;
   }
-  .reveal .kicker,
-  .reveal .controls {
-    justify-content: center;
+  .reveal h2 {
+    font-size: clamp(2.85rem, 13vw, 4.2rem);
+    margin-bottom: 14px;
+  }
+  .reveal dl {
+    margin: 16px auto;
+    padding-top: 16px;
+  }
+  .eraFooter {
+    flex-direction: column;
+    gap: 2px;
   }
   .print canvas {
     max-width: 315px;
