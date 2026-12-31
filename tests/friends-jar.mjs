@@ -219,6 +219,7 @@ try {
       value: async (data) => {
         window.singlePayload = [
           Object.keys(data),
+          data.text,
           data.files.map((f) => [f.name, f.type, f.size]),
         ];
       },
@@ -226,7 +227,8 @@ try {
   });
   await tap(owner, "Share story");
   assert.deepEqual(await owner.evaluate(() => window.singlePayload), [
-    ["files"],
+    ["files", "text"],
+    "Start your own Wish Jar at https://hellonewyear.pages.dev/play/wish-jar/",
     [["Hello-2027-Wish.png", "image/png", singleBytes.length]],
   ]);
   await tap(owner, "Back to wish");

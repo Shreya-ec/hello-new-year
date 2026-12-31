@@ -6,14 +6,32 @@ import { createPortal } from "react-dom";
 import { Copy, Share2, X } from "lucide-react";
 import { png } from "@/lib/export";
 import { notice } from "@/lib/notice";
+import { publicSite } from "@/lib/site";
+
+// Only link to public destinations. A visitor's URL can contain a jar invite.
+export function shareCaption() {
+  const origin = publicSite?.origin ?? "https://hellonewyear.pages.dev";
+  switch (location.pathname.replace(/\/$/, "")) {
+    case "/create/greeting":
+      return (
+        "Create and share your own New Year wish at " +
+        origin +
+        "/create/greeting/"
+      );
+    case "/play/wish-jar":
+      return "Start your own Wish Jar at " + origin + "/play/wish-jar/";
+    default:
+      return "Celebrate the New Year with me at " + origin + "/";
+  }
+}
 
 // Return false only when the caller should offer a manual fallback.
 export async function shareFiles(files: File[]) {
   insight("share");
-  const data = { files };
   try {
-    if (!navigator.share || !navigator.canShare?.(data)) return false;
-    await navigator.share(data);
+    if (!navigator.share || !navigator.canShare?.({ files })) return false;
+    const data = { files, text: shareCaption() };
+    await navigator.share(navigator.canShare(data) ? data : { files });
     return true;
   } catch (error) {
     if ((error as Error)?.name === "AbortError") return true;
@@ -124,6 +142,7 @@ function SharePreview({ file, close }: { file: File; close: () => void }) {
         </button>
       </div>
       <img ref={image} alt="Full resolution card" />
+      <p className="shareCaption">{shareCaption()}</p>
       <p role="status">
         {message ||
           (touch

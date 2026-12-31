@@ -28,3 +28,12 @@
     display: none;
   }
 }
+
+.preview {
+  padding: 8px 12px 12px;
+}
+.preview canvas {
+  display: block;
+  width: min(84vw, 60dvh, 440px);
+  height: auto;
+}

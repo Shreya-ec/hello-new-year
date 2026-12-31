@@ -158,7 +158,9 @@ export function Card({
           onClick={() => output(ref.current!, "Hello-2027")}
         >
           <Download />
-          Download PNG
+          <span>
+            Download<span className="pngSuffix"> PNG</span>
+          </span>
         </button>
         {!personal && (
           <>
@@ -175,8 +177,7 @@ export function Card({
       </div>
       {whatsapp && (
         <p className="whatsappHint">
-          Tap <strong>Share</strong> and choose WhatsApp, or attach the
-          downloaded card in a chat.
+          Tap <strong>Share</strong> and choose WhatsApp.
         </p>
       )}
     </div>

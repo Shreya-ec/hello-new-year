@@ -812,7 +812,11 @@ textarea::placeholder {
 }
 @media (max-width: 760px) {
   .greeting {
-    gap: 20px;
+    --card-width: min(27svh, 58%, 245px);
+    gap: 0;
+  }
+  .greetingSheet .heading {
+    margin-bottom: 4px;
   }
   .greetingSheet .heading p {
     display: none;
@@ -824,21 +828,58 @@ textarea::placeholder {
     margin: auto;
   }
   .greeting > div.stack {
-    position: static;
     grid-row: 1;
-    gap: 16px;
+    top: 0;
+    z-index: 2;
+    align-self: start;
+    grid-template-columns: var(--card-width) minmax(0, 112px);
+    justify-content: center;
+    align-items: center;
+    gap: 8px 4%;
+    width: 100%;
+    padding-block: 10px;
+    background: var(--grain), var(--ivory);
+    border-radius: var(--radius) var(--radius) 0 0;
   }
   .greeting canvas {
-    width: clamp(221px, 34svh, 320px);
-    max-width: 88%;
+    width: 100%;
+    height: auto;
+  }
+  .greeting .whatsappHint {
+    grid-column: 1 / -1;
+    font-size: .82rem;
   }
   .greeting .actions {
-    gap: 7px;
+    width: 100%;
+    flex-direction: column;
+    gap: 6px;
   }
   .greeting .actions .btn {
+    width: 100%;
     min-height: 44px;
-    padding: 10px 12px;
-    gap: 7px;
+    padding: 9px 4px;
+    gap: 5px;
+  }
+  .greeting .pngSuffix {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .greeting .panel :is(button, summary, select, input, textarea) {
+    scroll-margin-top: calc(34svh + 54px);
+  }
+  .greeting .panel {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+  .greeting details .stack {
+    gap: 10px;
+  }
+  .greeting textarea {
+    min-height: 6rem;
+    height: 16svh;
   }
   .wishAudience {
     gap: 8px;

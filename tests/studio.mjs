@@ -249,11 +249,12 @@ try {
     await tap(category);
     await p.getByLabel("My wish", { exact: true }).fill(wish);
     await tap("Add wish");
-    await tap("All categories");
+    await saved();
+    await tap("Back");
+    await button("Travel").waitFor();
   }
-  await select("Show category", 1);
-  assert.equal(await p.locator("main article").count(), 1);
-  assert.equal(await p.locator("main article li").count(), 2);
+  assert.equal(await p.locator("main article").count(), 8);
+  assert.equal(await p.locator("main article").filter({has: button("Travel")}).locator("li").count(), 2);
   await tap("Travel");
   await button("Later").first().tap();
   assert.deepEqual(

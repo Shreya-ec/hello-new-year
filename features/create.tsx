@@ -2,12 +2,20 @@
 import { insight } from "@/lib/insights";
 import { activities } from "@/lib/navigation";
 import css from "./bucket.module.css";
-import { ArrowUp, ArrowDown, ChevronRight, Check } from "lucide-react";
-import { useState } from "react";
+import {
+  ArrowUp,
+  ArrowDown,
+  ChevronRight,
+  Check,
+  Trash2,
+  ArrowLeft,
+} from "lucide-react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { CanReturn, savePosition } from "@/components/ReturnPlace";
 import { z } from "zod";
-import { Sheet, Field } from "@/components/UI";
+import { Sheet } from "@/components/UI";
 import { muse, Result } from "@/components/Choices";
-import { useProject, notice } from "@/lib/storage";
+import { useProject } from "@/lib/storage";
 import { pdf } from "@/lib/export";
 const categories = [
   "Travel",
@@ -50,42 +58,67 @@ const tones = [
 function palette(n: number) {
   return { backgroundColor: tones[n][0], color: tones[n][1] };
 }
+const fragments = categories.map(
+  (name) => "#" + name.toLowerCase().replaceAll(" ", "-"),
+);
+
 export function Bucket() {
-  const [wishes, save, ready] = useProject("bucket", list, []);
-  const [goal, set] = useState("");
+  const [wishes, persist, ready, exists] = useProject("bucket", list, []);
+  const [status, report] = useState("");
+  const revision = useRef(0);
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [category, choose] = useState(-1);
-  const [editing, edit] = useState(-1);
-  const [destination, moveTo] = useState(0);
-  const [filter, filterBy] = useState(-1);
+  const canReturn = useContext(CanReturn);
+  const goal = drafts[category] ?? "";
+  function setGoal(text: string) {
+    setDrafts((current) => ({ ...current, [category]: text }));
+  }
+  useEffect(() => {
+    function sync() {
+      choose(fragments.indexOf(location.hash));
+    }
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  function open(n: number) {
+    savePosition();
+    window.location.assign(fragments[n]);
+  }
+  // One history entry for the whole run, so Back always returns to the grid.
+  function nextCategory() {
+    const next = (category + 1) % categories.length;
+    history.replaceState(history.state, "", fragments[next]);
+    choose(next);
+  }
+  async function save(next: typeof wishes) {
+    const version = ++revision.current;
+    report("Saving…");
+    const ok = await persist(next);
+    if (version === revision.current)
+      report(
+        ok
+          ? "Saved in this browser"
+          : "Couldn’t save. Download your list before leaving.",
+      );
+  }
+  const saved = (
+    <p role="status" className={css.status}>
+      {status ||
+        (exists
+          ? "Saved in this browser"
+          : "Wishes save in this browser when you add them.")}
+    </p>
+  );
   const groups = categories.map((_, n) =>
     wishes.flatMap((wish, i) => (wish.category === n ? [i] : [])),
   );
-  function select(n: number) {
-    choose(n);
-    edit(-1);
-    set("");
-  }
   function add(value: string) {
     const text = value.trim();
     if (!text) return;
-    const target = editing < 0 ? category : destination;
-    if (editing < 0) {
-      insight("category", target);
-      insight("done");
-    }
-    const wish = {
-      goal: text,
-      category: target,
-      done: wishes[editing]?.done ?? false,
-    };
-    save(
-      editing < 0
-        ? [wish, ...wishes]
-        : wishes.map((w, i) => (i === editing ? wish : w)),
-    );
-    notice(editing < 0 ? "Added to " + categories[target] : "Wish updated");
-    if (filter !== -1) filterBy(target);
-    select(target);
+    insight("category", category);
+    insight("done");
+    void save([{ goal: text, category, done: false }, ...wishes]);
   }
   function swap(i: number, j: number) {
     const next = wishes.slice();
@@ -131,58 +164,64 @@ export function Bucket() {
       <fieldset disabled={!ready} className="stack text-center">
         {category < 0 ? (
           <div className="stack revealContent">
+            {saved}
             {wishes.length > 0 && (
-              <div className="actions justify-center">
-                <Field
-                  label="Show category"
-                  items={["All categories", ...categories]}
-                  value={filter + 1}
-                  change={(n) => filterBy(n - 1)}
-                />
-                {download}
-              </div>
+              <div className="actions justify-center">{download}</div>
             )}
             <div className={css.grid}>
-              {categories.map((name, n) =>
-                filter >= 0 && filter !== n ? null : (
-                  <article key={name} style={palette(n)} className={css.card}>
-                    <button aria-label={name} onClick={() => select(n)}>
-                      <img src={muse(covers[n])} alt="" />
-                      <span>
-                        {name}
-                        <ChevronRight size={17} aria-hidden />
-                      </span>
-                    </button>
-                    {groups[n].length > 0 && (
-                      <ul>
-                        {groups[n].map((i) => (
-                          <li key={i}>
-                            {wishes[i].done ? (
-                              <s>
-                                <span className="sr-only">Done </span>
-                                {wishes[i].goal}
-                              </s>
-                            ) : (
-                              wishes[i].goal
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </article>
-                ),
-              )}
+              {categories.map((name, n) => (
+                <article key={name} style={palette(n)} className={css.card}>
+                  <button aria-label={name} onClick={() => open(n)}>
+                    <img src={muse(covers[n])} alt="" />
+                    <span>
+                      {name}
+                      <ChevronRight size={17} aria-hidden />
+                    </span>
+                  </button>
+                  {groups[n].length > 0 && (
+                    <ul>
+                      {groups[n].map((i) => (
+                        <li key={i}>
+                          {wishes[i].done ? (
+                            <s>
+                              <span className="sr-only">Done </span>
+                              {wishes[i].goal}
+                            </s>
+                          ) : (
+                            wishes[i].goal
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              ))}
             </div>
-            <p>Choose a category to add or edit wishes.</p>
+            <p>Choose a category to add wishes.</p>
           </div>
         ) : (
           <Result key={category}>
+            {!canReturn && (
+              <button
+                className="under"
+                onClick={() => {
+                  history.replaceState(
+                    history.state,
+                    "",
+                    location.pathname + location.search,
+                  );
+                  choose(-1);
+                }}
+              >
+                <ArrowLeft size={16} aria-hidden /> Back
+              </button>
+            )}
             <article
               className={css.open + " revealContent"}
               style={palette(category)}
             >
               <h2>{categories[category]}</h2>
-              {editing < 0 && suggestions.length > 0 && (
+              {suggestions.length > 0 && (
                 <div className="actions justify-center">
                   {suggestions.map((s) => (
                     <button key={s} className="chip" onClick={() => add(s)}>
@@ -196,49 +235,19 @@ export function Bucket() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   add(goal);
+                  setGoal("");
                 }}
               >
-                {editing >= 0 && (
-                  <Field
-                    label="Move goal"
-                    items={categories}
-                    value={destination}
-                    change={moveTo}
-                  />
-                )}
                 <input
                   value={goal}
-                  onChange={(e) => set(e.target.value)}
+                  onChange={(e) => setGoal(e.target.value)}
                   maxLength={160}
                   placeholder="Or add a wish of your own…"
-                  aria-label={editing < 0 ? "My wish" : "Edit goal"}
+                  aria-label="My wish"
                 />
-                <div className="actions justify-center">
-                  <button
-                    type="button"
-                    className="under"
-                    onClick={() => select(editing < 0 ? -1 : category)}
-                  >
-                    {editing < 0 ? "All categories" : "Cancel"}
-                  </button>
-                  <button className="btn" disabled={!goal.trim()}>
-                    {editing < 0 ? "Add wish" : "Save changes"}
-                  </button>
-                  {editing >= 0 && (
-                    <button
-                      type="button"
-                      className="under"
-                      onClick={() => {
-                        if (wishes.length === 1) filterBy(-1);
-                        save(wishes.filter((_, k) => k !== editing));
-                        select(category);
-                        notice("Wish removed");
-                      }}
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
+                <button className="btn" disabled={!goal.trim()}>
+                  Add wish
+                </button>
               </form>
               {groups[category].length > 0 && (
                 <>
@@ -267,27 +276,19 @@ export function Bucket() {
                           </button>
                           <h3>{w.done ? <s>{w.goal}</s> : w.goal}</h3>
                           <button
-                            className="under"
-                            onClick={() => {
-                              edit(i);
-                              set(w.goal);
-                              moveTo(category);
-                              requestAnimationFrame(() =>
-                                document
-                                  .querySelector<HTMLInputElement>(
-                                    '[aria-label="Edit goal"]',
-                                  )
-                                  ?.focus(),
-                              );
-                            }}
+                            aria-label="Remove wish"
+                            title="Remove wish"
+                            onClick={() =>
+                              save(wishes.filter((_, j) => j !== i))
+                            }
                           >
-                            Edit
+                            <Trash2 size={17} aria-hidden />
                           </button>
                           {groups[category].length > 1 && (
                             <div>
                               <button
                                 aria-label="Earlier"
-                                disabled={editing >= 0 || !pos}
+                                disabled={!pos}
                                 onClick={() =>
                                   swap(i, groups[category][pos - 1])
                                 }
@@ -296,10 +297,7 @@ export function Bucket() {
                               </button>
                               <button
                                 aria-label="Later"
-                                disabled={
-                                  editing >= 0 ||
-                                  pos === groups[category].length - 1
-                                }
+                                disabled={pos === groups[category].length - 1}
                                 onClick={() =>
                                   swap(i, groups[category][pos + 1])
                                 }
@@ -315,7 +313,11 @@ export function Bucket() {
                   {download}
                 </>
               )}
+              {saved}
             </article>
+            <button className={"btn " + css.next} onClick={nextCategory}>
+              Next category <ChevronRight size={17} aria-hidden />
+            </button>
           </Result>
         )}
       </fieldset>

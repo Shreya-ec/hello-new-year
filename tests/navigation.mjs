@@ -116,7 +116,11 @@ try {
         base +
           path +
           "/" +
-          (name === "Vision Board Studio" ? "#template-0" : name === "Rewind 2026" ? "#quick" : ""),
+          (name === "Vision Board Studio"
+            ? "#template-0"
+            : name === "Rewind 2026"
+              ? "#quick"
+              : ""),
       );
       await page
         .getByRole("heading", { name, exact: true, level: 1 })
@@ -181,6 +185,11 @@ try {
   await button("World Traditions").click();
   await page.getByRole("heading", { name: "The Grape Theory" }).waitFor();
   await button("Privacy & saved work").click();
+  const library = page.getByRole("dialog", { name: "Privacy and saved work" });
+  assert.doesNotMatch(
+    await library.innerText(),
+    /anonymous usage counts|turn off anonymous/i,
+  );
   await link("Year-end rituals").click();
   await page.locator("input:checked").waitFor();
   console.log(

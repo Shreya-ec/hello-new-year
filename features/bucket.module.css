@@ -10,11 +10,6 @@
   box-shadow: 0 6px 18px #30234712;
   border-radius: 6px;
 }
-.card:only-child {
-  grid-column: 1/-1;
-  width: min(100%, 360px);
-  margin: auto;
-}
 .card button {
   width: 100%;
   text-align: left;
@@ -62,6 +57,16 @@
   width: 100%;
   gap: 12px;
   min-width: 0;
+}
+.form button {
+  justify-self: center;
+}
+.status {
+  font-size: .9rem;
+  line-height: 1.4;
+}
+.next {
+  margin: 18px auto 0;
 }
 .form input {
   background: #fffcf6;

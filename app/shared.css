@@ -580,15 +580,6 @@ footer .collectionLink:hover {
   .journalEntry.stack {
     gap: 14px;
   }
-  .greetingSheet .greeting {
-    gap: 14px;
-  }
-  .greetingSheet .greeting > div.stack {
-    gap: 10px;
-  }
-  .greetingSheet .greeting canvas {
-    width: clamp(218px, 31svh, 300px);
-  }
   .greetingSheet .greeting .panel {
     padding: 14px;
     gap: 8px;
@@ -657,6 +648,13 @@ footer .collectionLink:hover {
   margin-bottom: 0;
   font-size: 0.94rem;
   text-wrap: balance;
+}
+.shareCaption {
+  user-select: all;
+  -webkit-user-select: all;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-size: .9rem;
 }
 .sharePreview .btn {
   margin: 16px auto 0;

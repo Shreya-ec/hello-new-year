@@ -21,13 +21,7 @@ import { clear, get, keys } from "idb-keyval";
 import { primary, sectionFor, shelf } from "@/lib/navigation";
 import { notice } from "@/lib/notice";
 import { database } from "@/lib/database";
-import {
-  observePage,
-  optedOut,
-  privacySignal,
-  setOptOut,
-} from "@/lib/insights";
-import { feedbackEnabled } from "@/lib/feedback";
+import { observePage } from "@/lib/insights";
 export function Logo() {
   const home = usePathname() === "/";
   const HomeLink = home ? ChapterLink : Link;
@@ -236,19 +230,9 @@ export function Frame({ children }: { children: React.ReactNode }) {
     [savedCities, setSavedCities] = useState<string[]>([]),
     [confirming, ask] = useState(false),
     [error, fail] = useState("");
-  const [paused, pause] = useState(false);
-  const [privacyLocked, lock] = useState(false);
-  useEffect(() => {
-    pause(optedOut());
-    lock(privacySignal());
-  }, []);
-  useEffect(() => {
-    if (!paused) return observePage(path);
-  }, [path, paused]);
-  const [hasInbox, setHasInbox] = useState(false);
+  useEffect(() => observePage(path), [path]);
   const cancel = useRef<HTMLButtonElement>(null);
   async function library() {
-    void feedbackEnabled().then(setHasInbox);
     set(false);
     ask(false);
     fail("");
@@ -447,50 +431,12 @@ export function Frame({ children }: { children: React.ReactNode }) {
         </div>
         <h2>{confirming ? "Clear all saved work?" : "Your saved work"}</h2>
         <p>
-          Your answers, creations and photos stay in this browser. Clearing site
-          data or leaving a private session may erase them. Download anything
-          you want to keep.
+          Your work is saved in this browser. Download anything you want to keep.
         </p>
         <p>
-          Wishes from friends are stored separately on the server. Manage or
-          delete them in your Wish Jar. Keep your private code before clearing
-          cookies.
+          Keep your Wish Jar code safe. Clearing saved work won’t delete your
+          jar or feedback you’ve sent.
         </p>
-        {hasInbox && (
-          <p>
-            We count completed page turns. If you send a heart or a note, a
-            random browser ID helps count responses once. Clearing saved work
-            won’t remove feedback you’ve sent to the developer. Honest
-            feedback is separate and does not include the browser ID.
-          </p>
-        )}
-        {hasInbox && (
-          <details>
-            <summary>Anonymous usage counts</summary>
-            <p>
-              To improve HELLO, we count visits, broad screen size, country,
-              referral source, page speed, active time, scroll depth, unfinished
-              activities, rapid repeat taps and reported action failures.
-              Your last active minute stays in this browser to estimate return
-              visits. Reports contain totals only. No names, private content,
-              tracking IDs or full links are sent with these counts.
-            </p>
-            <button
-              className="under"
-              disabled={privacyLocked}
-              onClick={() => {
-                setOptOut(!paused);
-                pause(optedOut());
-              }}
-            >
-              {privacyLocked
-                ? "Off by browser preference"
-                : paused
-                  ? "Allow anonymous counts"
-                  : "Turn off anonymous counts"}
-            </button>
-          </details>
-        )}
         {error && <p role="alert">{error}</p>}
         {!confirming && !error && (
           <div className="savedLinks">

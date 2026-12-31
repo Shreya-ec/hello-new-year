@@ -9,7 +9,7 @@ import {
   renderCollection,
   type StorySlide,
 } from "@/lib/wishStory";
-import { shareFiles } from "@/components/ShareButton";
+import { shareCaption, shareFiles } from "@/components/ShareButton";
 import s from "./friendsJar.module.css";
 
 export function WishStory({ messages }: { messages: string[] }) {
@@ -48,6 +48,7 @@ function StoryPreview({
   const [failed, fail] = useState(false);
   const [progress, report] = useState("");
   const [hint, explain] = useState("");
+  const [showCaption, setCaption] = useState(false);
   const [busy, wait] = useState(false);
   const image = useRef<HTMLImageElement>(null);
   const current = slides[index];
@@ -90,6 +91,7 @@ function StoryPreview({
           ? "Download and unzip the collection, then select the numbered images together in Instagram Stories."
           : "Download the image, then choose it from your photos in Instagram Stories.",
       );
+      setCaption(true);
     }
     wait(false);
   }
@@ -163,6 +165,7 @@ function StoryPreview({
             ? "Only this wish is included. The signature is hidden. Check the text for names before sharing."
             : "Includes unopened wishes. Signatures are hidden. Check for names before sharing.")}
       </p>
+      {showCaption && <p className="shareCaption">{shareCaption()}</p>}
       <div className="actions justify-center">
         <button type="button" className="btn" disabled={busy} onClick={share}>
           <Share2 size={16} aria-hidden />

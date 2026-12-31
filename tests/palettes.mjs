@@ -92,7 +92,21 @@ try {
   await p.locator(".toast").waitFor({ state: "hidden" });
   await capture("phone");
   await button("View card").tap();
-  await p.waitForFunction(() => document.activeElement.tagName === "CANVAS");
+  const large = p
+    .getByRole("dialog", { name: "Card preview" })
+    .locator("canvas");
+  await large.waitFor();
+  assert(
+    await large.evaluate((el) => {
+      const original = document.querySelector(".greeting canvas");
+      return (
+        el.clientWidth > original.clientWidth &&
+        el.toDataURL() === original.toDataURL()
+      );
+    }),
+  );
+  await button("Close card preview").tap();
+  await large.waitFor({ state: "hidden" });
   await p.getByText("Personalise the message").click();
   await p.getByLabel("Recipient", { exact: true }).fill("Riya");
   await p.getByLabel("Sender", { exact: true }).fill("Shreya");
@@ -105,6 +119,22 @@ try {
   const field = (name) => p.getByRole("combobox", { name, exact: true });
   await field("Theme & palette").selectOption({ label: "Disco" });
   await button("Photograph").tap();
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [430, 932],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const box = await canvas.boundingBox();
+    const control = await button("Photograph").boundingBox();
+    assert(
+      box.y >= 0 &&
+        box.y + box.height <= control.y &&
+        control.y + control.height <= height,
+    );
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
   await p.reload();
   await p.waitForFunction(
     () =>

@@ -92,12 +92,16 @@ try {
   assert.deepEqual([meta.width, meta.height, meta.format], [1200, 1500, "png"]);
   await page.evaluate(() => {
     navigator.canShare = () => true;
-    navigator.share = async ({ files }) => {
+    navigator.share = async ({ files, text }) => {
+      window.caption = text;
       window.shared = files;
     };
   });
   await button("Share").tap();
   await page.waitForFunction(() => window.shared?.length === 1);
+  const caption =
+    "Create and share your own New Year wish at https://hellonewyear.pages.dev/create/greeting/";
+  assert.equal(await page.evaluate(() => window.caption), caption);
   assert(
     await page.evaluate(async () => {
       const img = window.shared[0];
@@ -118,6 +122,7 @@ try {
   page.on("download", () => downloads.push(1));
   await button("Share").tap();
   await page.getByRole("dialog", { name: "Share image" }).waitFor();
+  assert.equal(await page.locator(".shareCaption").innerText(), caption);
   await button("Close").tap();
   assert.equal(downloads.length, 0);
   await button("English").tap();

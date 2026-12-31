@@ -181,26 +181,26 @@ if (["all", "create"].includes(phase)) {
   await click("Travel");
   await el("input").fill("See Japan");
   await click("Add wish");
-  await click("All categories");
+  await click("Back");
   await click("Learning");
   await click("Make my first clay bowl");
 
   await click("Mark as done");
-  await click("Edit");
-  await select("Move goal", 3);
-  await page.getByLabel("Edit goal").fill("Learn to swim");
-  await click("Save changes");
-  await wait();
+  await page.getByText("Saved in this browser", { exact: true }).waitFor();
+  await click("Next category");
+  await page.getByRole("heading", { name: "Experiences" }).waitFor();
+  await click("Back");
+  await page.getByRole("button", { name: "Learning", exact: true }).waitFor();
   await page.reload();
-  await page.locator("main article s").getByText("Learn to swim").waitFor();
-  await click("Health");
+  await page.locator("main article s").getByText("Make my first clay bowl").waitFor();
+  await click("Learning");
   assert.equal(
     await page.locator('main article button[aria-pressed="true"]').count(),
     1,
   );
   await download("Download list PDF", "pdf");
-  await click("Edit");
-  await click("Remove");
+  await click("Remove wish");
+  await button("Make my first clay bowl").waitFor();
   await go("create/future-self");
   await el("main summary").click();
   await el("input[type=date]").fill("2026-12-31");
