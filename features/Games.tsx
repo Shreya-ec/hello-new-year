@@ -9,7 +9,14 @@ import {
 } from "react";
 import { CurrentGame, useSelection } from "@/components/ReturnPlace";
 import { PartyPrint, type PartyRow } from "./PartyPrint";
-import { memories, likely, dilemmas, deal } from "./partyPrompts";
+import {
+  memories,
+  likely,
+  dilemmas,
+  dilemmaRounds,
+  dealDilemmas,
+  deal,
+} from "./partyPrompts";
 import { Stage } from "./PlayArt";
 import { Result } from "@/components/Choices";
 import {
@@ -30,7 +37,7 @@ const rules = [
   "Pass the phone and tap one choice each. See where the room agrees and which questions divide it.",
   "On three, point to a friend. Add the winner’s nickname or both names for a tie. Only named awards appear on your card.",
 ];
-const rounds = [5, 6, 8];
+const rounds = [5, dilemmaRounds, 8];
 
 // Keep the question on the ticket as round one, then deal without replacement.
 function dealRounds<T>(pack: T[], count: number, first?: number) {
@@ -44,7 +51,7 @@ function dealRounds<T>(pack: T[], count: number, first?: number) {
   ];
 }
 
-function startGame(mode: number, first?: number) {
+function startGame(mode: number, first?: number, previousPairs?: string[][]) {
   insight("game", mode);
   const total = rounds[mode];
   return {
@@ -56,7 +63,7 @@ function startGame(mode: number, first?: number) {
         : mode === 2
           ? dealRounds(likely, total, first)
           : [],
-    pairs: mode === 1 ? dealRounds(dilemmas, total, first) : [],
+    pairs: mode === 1 ? dealDilemmas(first, previousPairs) : [],
     n: 0,
     clue: "",
     answer: "",
@@ -391,7 +398,7 @@ export function Games() {
     return () => window.removeEventListener("hashchange", openSharedGame);
   }, [play]);
   function restart() {
-    if (game) play(startGame(game.mode));
+    if (game) play(startGame(game.mode, undefined, game.pairs));
   }
   return (
     <Stage title="Party Games" tone={s.party}>

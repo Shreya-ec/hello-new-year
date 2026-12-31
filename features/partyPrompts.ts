@@ -46,148 +46,261 @@ export const likely = [
   "say ‘I’m five minutes away’ while still in a towel",
 ];
 
-export const dilemmas = [
+const dilemmaPacks: [string, string][][] = [
+  // Everyday trade-offs
   [
-    "Your last unsent text goes on the big screen",
-    "Your friends get to send it",
+    ["Never wait in a queue again", "Never wash another dish"],
+    ["Get half-price groceries for life", "Never pay another electricity bill"],
+    [
+      "Always find a seat on a crowded train",
+      "Hit every green light on your commute",
+    ],
+    ["Have a house that cleans itself", "Have a fridge that restocks itself"],
+    [
+      "Spend a week in slightly damp socks",
+      "Spend a week with a popcorn kernel in your teeth",
+    ],
+    [
+      "Have a pocket that always has the perfect snack",
+      "Have a drawer that finds anything you’ve lost",
+    ],
+    [
+      "Get a surprise day off every month",
+      "Save all 12 days for one long holiday",
+    ],
+    [
+      "Have perfect hair every day",
+      "Have every outfit fit straight off the rack",
+    ],
+    [
+      "Get a guaranteed afternoon nap every day",
+      "Sleep in as late as you want every Sunday",
+    ],
+    [
+      "Live rent-free above a karaoke bar",
+      "Pay full rent to wake up beside the sea",
+    ],
   ],
+  // Food debates
   [
-    "Your entire 2026 camera roll becomes a slideshow",
-    "Your saved videos play on the TV all night",
+    ["Give up crispy food for a year", "Give up melted cheese for a year"],
+    [
+      "Get free street food anywhere for life",
+      "Eat at any fancy restaurant free once a month",
+    ],
+    [
+      "Have a chef who picks every meal",
+      "Cook whatever you like with free ingredients",
+    ],
+    [
+      "Always get the crunchy corner of the brownie",
+      "Always get the gooey middle",
+    ],
+    [
+      "Eat every meal with a tiny spoon",
+      "Drink everything from a giant soup bowl",
+    ],
+    [
+      "Bring back one snack they stopped making",
+      "Get a lifetime supply of your current favourite",
+    ],
+    [
+      "Let a stranger order for you at every restaurant",
+      "Order the same dish every time you go out",
+    ],
+    [
+      "Eat a bowl of rice one grain at a time",
+      "Eat a bowl of soup with a fork",
+    ],
+    ["Have fries that stay hot forever", "Have ice cream that never melts"],
+    [
+      "Eat your favourite meal every day for a year",
+      "Give it up for a year and try a new dish each day",
+    ],
   ],
+  // Travel and days out
   [
-    "Always have to say exactly what you mean",
-    "Always have to hear what everyone else means",
+    [
+      "Take a mystery flight tonight with a backpack",
+      "Wait a year for a luxury trip you plan yourself",
+    ],
+    [
+      "Fly free for life in the middle seat",
+      "Fly first class for free once a year",
+    ],
+    ["Spend a night alone in a museum", "Get an empty theme park for one hour"],
+    [
+      "Take a road trip with no music",
+      "Take a road trip with one song on repeat",
+    ],
+    [
+      "Have a free hotel anywhere you go",
+      "Have free transport wherever you go",
+    ],
+    [
+      "Spend a week in a treehouse with no Wi-Fi",
+      "Spend a weekend in a penthouse with a private pool",
+    ],
+    [
+      "See the northern lights from a glass cabin",
+      "Swim in a bay that glows at night",
+    ],
+    [
+      "Go on holiday and take no photos at all",
+      "Take a film crew on holiday with you",
+    ],
+    [
+      "Visit a new city every weekend for a year",
+      "Live in your dream city for three months",
+    ],
+    [
+      "Take a six-hour flight with no legroom",
+      "Take a twelve-hour train ride with a bed",
+    ],
   ],
+  // Awkward moments
   [
-    "Bring back one person from your past",
-    "Skip ahead to meet someone from your future",
+    [
+      "Wave back at someone waving past you",
+      "Say ‘you too’ when the waiter says ‘enjoy’",
+    ],
+    [
+      "Have your last five searches on a billboard",
+      "Have your last five selfies on a bus",
+    ],
+    [
+      "Walk into a glass door in a busy café",
+      "Spend a full minute pushing a door marked ‘pull’",
+    ],
+    [
+      "Start a slow clap nobody joins",
+      "Blow out the candles on someone else’s cake",
+    ],
+    [
+      "Have your stomach growl into a live mic",
+      "Have your ringtone go off during a speech",
+    ],
+    [
+      "Send a screenshot to the person in it",
+      "Play a private voice note on a packed train",
+    ],
+    [
+      "Tell a joke and hear absolute silence",
+      "Laugh out loud at a story that wasn’t a joke",
+    ],
+    [
+      "Wear a dinosaur costume to a formal dinner",
+      "Turn up in a tuxedo at a pool party",
+    ],
+    [
+      "Walk around all day with a price tag on your jeans",
+      "Give a whole speech with spinach in your teeth",
+    ],
+    [
+      "Get caught practising your award speech",
+      "Get caught pretending to be on a call",
+    ],
   ],
+  // Odd superpowers
   [
-    "Miss the countdown stuck in a lift with your crush",
-    "Host the perfect party with your ex as the DJ",
+    [
+      "Pause time for ten minutes a day",
+      "Undo the last ten seconds whenever you want",
+    ],
+    [
+      "Talk to animals but only by barking",
+      "Speak every language but only while singing",
+    ],
+    [
+      "Teleport anywhere but arrive in pyjamas",
+      "Fly anywhere at walking speed",
+    ],
+    [
+      "Have a personal theme song announce every entrance",
+      "Have confetti fall every time you lie",
+    ],
+    [
+      "Shrink to the size of a coin for an hour",
+      "Grow as tall as a building for five minutes",
+    ],
+    [
+      "See a replay of anything you’ve forgotten",
+      "See the next five minutes once a day",
+    ],
+    [
+      "Know exactly when someone is lying",
+      "Know exactly what will make someone laugh",
+    ],
+    [
+      "Send ten words to your younger self",
+      "Get a ten-second voice note from future you",
+    ],
+    [
+      "Be invisible only while holding your breath",
+      "Read minds but sneeze every time you do",
+    ],
+    ["Choose your dreams every night", "Replay any dream like a movie"],
   ],
+  // Music, screens and celebrations
   [
-    "Relive your best day of 2026 with no memory of it",
-    "See one day of 2027 but never know the date",
-  ],
-  [
-    "Watch the first sunrise from a snowy peak with your best friend",
-    "Count down on a tropical beach with a hundred strangers",
-  ],
-  [
-    "Free front-row tickets all year, but you go alone",
-    "Free train trips with friends, but they pick every stop",
-  ],
-  [
-    "A private chef who chooses every meal",
-    "A spotless home, but your mum decorates it",
-  ],
-  [
-    "Send ten words to your younger self",
-    "Get a ten-second voice note from future you",
-  ],
-  [
-    "Keep every photo but lose the songs tied to them",
-    "Keep the soundtrack but lose the photos",
-  ],
-  [
-    "Let your friends write your dating profile",
-    "Let your parents choose your first date",
-  ],
-  [
-    "Read your last three deleted texts aloud",
-    "Hand the group your search history for a minute",
-  ],
-  [
-    "Have your crush narrate your year in review",
-    "Have your ex make the slideshow",
-  ],
-  [
-    "Swap wardrobes with the person on your left for a month",
-    "Let the person on your right pick your next haircut",
-  ],
-  [
-    "Know exactly who has a crush on you",
-    "Know exactly what your friends said after your first meeting",
-  ],
-  [
-    "Live rent-free above a karaoke bar",
-    "Pay full rent to wake up beside the sea",
-  ],
-  [
-    "Always arrive an hour early with no phone",
-    "Always arrive ten minutes late with coffee for everyone",
-  ],
-  [
-    "Turn every awkward pause into a dance break",
-    "Hear a laugh track every time you flirt",
-  ],
-  [
-    "Get a surprise day off every month",
-    "Save all twelve days for one epic trip",
-  ],
-  [
-    "Host every party and never clean up",
-    "Clean up every party but control the guest list",
-  ],
-  [
-    "Win a lifetime of fancy dinners for one",
-    "Get unlimited street food for the whole crew",
-  ],
-  [
-    "Know the ending of every film before it starts",
-    "Forget every film so you can see it fresh",
-  ],
-  [
-    "Be famous for a talent you secretly hate",
-    "Be everyone’s anonymous favourite artist",
-  ],
-  [
-    "Get one honest answer to any question",
-    "Take back one sentence you wish you’d never said",
-  ],
-  [
-    "Have your dreams screened at the cinema",
-    "Have your inner monologue play on the bus",
-  ],
-  [
-    "A dream job with your worst school rival",
-    "An ordinary job with your funniest friend",
-  ],
-  [
-    "Only communicate in song lyrics on dates",
-    "Only use work email language in the group chat",
-  ],
-  [
-    "Take a mystery flight tonight with only a backpack",
-    "Plan a luxury trip a year away with no changes allowed",
-  ],
-  [
-    "Have every pet tell you what it thinks of you",
-    "Understand every baby but have to answer out loud",
-  ],
-  [
-    "Never need sleep but everyone else still does",
-    "Sleep eight hours and choose your dreams",
-  ],
-  [
-    "Delete every social app for a year",
-    "Let your friends post once a week on your behalf",
-  ],
-  [
-    "Reunite with every old friend for one evening",
-    "Meet your future best friend a year early",
-  ],
-  [
-    "Get a redo button for one whole day",
-    "Pause time for ten minutes every Friday",
-  ],
-  [
-    "Have a personal theme song announce every entrance",
-    "Have confetti fall every time you lie",
+    [
+      "Count down to midnight on a snowy peak",
+      "Watch the first sunrise of 2027 on a beach",
+    ],
+    ["Relive your best day of 2026", "Preview one random day of 2027"],
+    [
+      "Get front-row tickets but go alone",
+      "Take the whole group but sit in the last row",
+    ],
+    [
+      "Only watch films you’ve already seen",
+      "Only listen to songs you’ve never heard",
+    ],
+    [
+      "Give up the skip button on every playlist",
+      "Give up the pause button on every film",
+    ],
+    [
+      "Have every movie spoiled halfway through",
+      "Miss the last five minutes of every movie",
+    ],
+    [
+      "Win a talent show with a skill you hate",
+      "Come second doing the thing you love",
+    ],
+    [
+      "Pick the party food but eat last",
+      "Pick the playlist but dance to every song",
+    ],
+    [
+      "Have a phone that never runs out of battery",
+      "Have perfect internet everywhere you go",
+    ],
+    [
+      "Watch your favourite film again for the first time",
+      "Get one more season of a show that ended too soon",
+    ],
   ],
 ];
+
+export const dilemmas = dilemmaPacks.flat();
+export const dilemmaRounds = dilemmaPacks.length;
+
+// Keep the lobby preview first and draw one question from every other topic.
+export function dealDilemmas(first?: number, previous: string[][] = []) {
+  const opener = first === undefined ? undefined : dilemmas[first];
+  const rest = dilemmaPacks
+    .filter((pack) => !opener || !pack.includes(opener))
+    .map(
+      (pack) =>
+        deal(
+          pack.filter((pair) => !previous.includes(pair)),
+          1,
+        )[0],
+    );
+  const shuffled = deal(rest, rest.length);
+  return opener ? [opener, ...shuffled] : shuffled;
+}
 
 export function deal<T>(deck: T[], count: number) {
   const pool = [...deck];
