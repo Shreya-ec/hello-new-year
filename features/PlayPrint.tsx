@@ -19,45 +19,45 @@ import s from "./play.module.css";
 
 const prints = [
   {
-    paper: "#ffe1d7",
-    ink: "#442739",
-    title: "#ac2453",
-    accent: "#69448c",
+    paper: "#fbefeb",
+    ink: "#655050",
+    title: "#924e60",
+    accent: "#935d60",
     pic: 133,
   },
   {
-    paper: "#cce9f1",
-    ink: "#142f42",
-    title: "#094e96",
-    accent: "#9c3921",
+    paper: "#eff3f5",
+    ink: "#435968",
+    title: "#436580",
+    accent: "#567081",
     pic: 134,
   },
   {
-    paper: "#d9e6ae",
-    ink: "#293522",
-    title: "#006144",
-    accent: "#91333e",
+    paper: "#eff3e7",
+    ink: "#505c49",
+    title: "#47664a",
+    accent: "#617250",
     pic: 135,
   },
   {
-    paper: "#ffd799",
-    ink: "#38282b",
-    title: "#3932a4",
-    accent: "#ac2818",
+    paper: "#fdf4e9",
+    ink: "#685047",
+    title: "#995b42",
+    accent: "#946146",
     pic: 136,
   },
   {
-    paper: "#ffbfc9",
-    ink: "#351d36",
-    title: "#9c0648",
-    accent: "#492796",
+    paper: "#f6ecf1",
+    ink: "#604d59",
+    title: "#854661",
+    accent: "#8c5a71",
     pic: 137,
   },
   {
-    paper: "#e3daf9",
-    ink: "#312b47",
-    title: "#6735a3",
-    accent: "#04605e",
+    paper: "#f1eff8",
+    ink: "#555065",
+    title: "#6c5789",
+    accent: "#756589",
     pic: 138,
   },
 ] as const;
@@ -86,6 +86,32 @@ function drawEra(
   const cx = c.canvas.width / 2;
   const width = 870;
 
+  // A fine inset rule and two small olive sprigs, printed in the same ink.
+  c.strokeStyle = accent + "66";
+  c.lineWidth = 2.5;
+  c.strokeRect(42, 42, c.canvas.width - 84, c.canvas.height - 84);
+  function sprig() {
+    const stem = new Path2D("M318 421 Q219 380 200 253");
+    const leaves = new Path2D(
+      "M201 260 Q170 229 195 179 Q217 221 201 260Z " +
+        "M213 307 Q165 290 151 246 Q198 258 213 307Z " +
+        "M223 329 Q208 278 251 241 Q252 291 223 329Z " +
+        "M248 371 Q189 370 160 326 Q217 330 248 371Z " +
+        "M266 386 Q249 337 280 301 Q290 351 266 386Z " +
+        "M294 409 Q255 431 205 400 Q257 385 294 409Z",
+    );
+    c.save();
+    c.lineWidth = 3;
+    c.fillStyle = accent + "70";
+    for (let side = 0; side < 2; side++) {
+      c.stroke(stem);
+      c.fill(leaves);
+      c.translate(cx * 2, 0);
+      c.scale(-1, 1);
+    }
+    c.restore();
+  }
+
   // Keep whole words together and balance the last line against the others.
   function paragraph(
     text: string,
@@ -95,7 +121,7 @@ function drawEra(
   ) {
     let rows;
     do {
-      c.font = "500 " + size + "px " + sans;
+      c.font = "420 " + size + "px " + sans;
       rows = lines(c, text, width);
       if (rows.length <= maxLines) break;
       size--;
@@ -126,12 +152,13 @@ function drawEra(
   function label(text: string, y: number) {
     c.save();
     c.fillStyle = accent;
-    c.font = "700 32px " + sans;
+    c.font = "600 32px " + sans;
     c.letterSpacing = "4px";
     c.fillText(text, cx, y);
     c.restore();
   }
   if (image) {
+    sprig();
     c.save();
     c.beginPath();
     c.roundRect(361, 112, 358, 332, [179, 179, 12, 12]);
@@ -152,7 +179,7 @@ function drawEra(
   c.fillStyle = title;
   fitted(name + " Era", 718, 145);
   paragraph(description, 944, 50, 5);
-  c.fillStyle = accent;
+  c.fillStyle = accent + "80";
   c.fillRect(cx - 100, 1132, 200, 2);
   label("YOUR FIRST MOVE", 1205);
   paragraph(goal, 1299, 45, 2);
@@ -161,8 +188,8 @@ function drawEra(
   c.fillStyle = title;
   fitted(affirmation, 1640, 63, true);
   label("WHAT’S YOUR 2027 ERA?", 1764);
-  c.fillStyle = ink;
-  c.font = "500 34px " + sans;
+  c.fillStyle = accent;
+  c.font = "420 34px " + sans;
   c.fillText(cardLinks.era.url.replace(/^https:\/\//, ""), cx, 1817, width);
 }
 
@@ -191,8 +218,7 @@ export function PlayPrint({ id, era, message }: PrintProps) {
       const [image] = await Promise.all([
         era ? photo("/muse" + palette.pic + ".webp").catch(() => null) : null,
         era && document.fonts.load("82px " + script),
-        era && document.fonts.load("500 50px " + sans),
-        era && document.fonts.load("700 32px " + sans),
+        era && document.fonts.load("420 50px " + sans),
         document.fonts.load("600 110px " + serif),
         document.fonts.load("italic 600 110px " + serif),
         document.fonts.load("600 45px " + sans),
@@ -218,22 +244,15 @@ export function PlayPrint({ id, era, message }: PrintProps) {
         c.fill(new Path2D("M0 -65Q3 -3 50 0Q3 3 0 65Q-3 3 -50 0Q-3 -3 0 -65"));
         c.restore();
       }
-      frame(38, 22, 4);
-      frame(53, 16, 1.6);
       if (era) {
-        if (image) {
-          for (const x of [200, 880]) {
-            star(x, 316, 60);
-            star(x + 42, 216, 19);
-            star(x - 35, 401, 15);
-          }
-        }
         drawEra(c, era, image, palette);
         // Prepare one PNG before the tap so sharing stays inside the user gesture.
         const blob = await png(c.canvas);
         if (!active) return;
         setStory(new File([blob], file + ".png", { type: "image/png" }));
       } else {
+        frame(38, 22, 4);
+        frame(53, 16, 1.6);
         for (const x of [113, 1087])
           for (const y of [121, 1379]) star(x, y, 34);
         c.font = "600 36px " + sans;
