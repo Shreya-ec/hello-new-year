@@ -1,3 +1,4 @@
+import "@fontsource-variable/caveat";
 import { WishJar } from "@/features/FriendsJar";
 import { Stage } from "@/features/PlayArt";
 import s from "@/features/play.module.css";

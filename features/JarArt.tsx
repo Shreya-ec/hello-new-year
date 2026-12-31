@@ -18,6 +18,31 @@ export const examples = [
   "Here’s to a year of good news you can’t wait to call me about.",
 ];
 
+// Non-interactive slips behind the six reachable envelopes. Fill from the
+// base towards the neck without rendering a button for every message.
+const pile = [
+  [28, 14, 28],
+  [55, 12, -30],
+  [22, 27, -36],
+  [65, 23, 33],
+  [43, 30, 24],
+  [14, 39, -19],
+  [51, 41, -32],
+  [32, 39, 27],
+  [63, 37, 17],
+  [25, 47, -14],
+  [42, 46, 14],
+  [59, 45, -31],
+  [16, 43, 16],
+  [32, 52, -22],
+  [49, 50, 32],
+  [25, 51, 14],
+  [55, 49, -25],
+  [39, 55, 8],
+  [31, 54, -10],
+  [45, 55, 18],
+];
+
 export function JarArt({
   mode,
   writing,
@@ -96,6 +121,25 @@ export function JarArt({
       {writing && (
         <span className={s.draft} aria-hidden>
           <Envelope />
+        </span>
+      )}
+      {mode === "owner" && notes.length > 6 && (
+        <span className={s.pile} aria-hidden>
+          {pile
+            .slice(0, 1 + Math.floor((6 * Math.sqrt(notes.length - 7)) / 3))
+            .map(([x, y, tilt], i) => (
+              <span
+                key={i}
+                style={{
+                  ...paperStyle(i + 2),
+                  left: x + "%",
+                  bottom: y + "%",
+                  rotate: tilt + "deg",
+                }}
+              >
+                <Envelope />
+              </span>
+            ))}
         </span>
       )}
       {mode === "sealed" ? (

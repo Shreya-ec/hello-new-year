@@ -122,7 +122,7 @@ export default function DeveloperNote() {
             onClick={() => dialog.current?.showModal()}
             aria-haspopup="dialog"
           >
-            Leave me a note
+            Send me a note
           </button>
           <HonestFeedback />
         </div>
@@ -238,7 +238,7 @@ function HonestFeedback() {
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >
-        {sent ? "Thanks for being honest" : "Didn’t love it? Be honest."}
+        {sent ? "Feedback sent" : "Be honest"}
       </button>
       <dialog ref={dialog} className={s.letter} aria-labelledby="honest-title">
         <div className="dialogBar">

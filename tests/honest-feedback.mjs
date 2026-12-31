@@ -73,7 +73,17 @@ for (const engine of process.env.WEBKIT ? [chromium, webkit] : [chromium]) {
       assert.equal(repeated.size, 5);
       await button("Read another wish").click();
       assert.equal(await paper.evaluate((el) => el.getAnimations().length), 0);
-      await button("Didn’t love it? Be honest.").click();
+      const checkLinks = async (label) => {
+        const note = await button("Send me a note").boundingBox();
+        const honest = await button(label).boundingBox();
+        assert.equal(note.y, honest.y);
+        assert(note.x + note.width < honest.x);
+        assert(honest.x + honest.width <= width);
+        assert.equal(note.height, honest.height);
+        assert(note.height >= 44 && note.height < 50);
+      };
+      await checkLinks("Be honest");
+      await button("Be honest").click();
       const dialog = p.getByRole("dialog", {
         name: "What didn’t work for you?",
       });
@@ -104,6 +114,7 @@ for (const engine of process.env.WEBKIT ? [chromium, webkit] : [chromium]) {
       ]);
       assert.equal(requests[0].reason, "confusing");
       await button("Done").click();
+      await checkLinks("Feedback sent");
       await p.emulateMedia({ reducedMotion: "no-preference" });
       await p.goto(base + "play/wish-jar/");
       await button("Open a sample wish").click();

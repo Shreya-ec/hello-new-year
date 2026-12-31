@@ -12,11 +12,12 @@ const errors = [];
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const tap = (page, name) => button(page, name).tap();
 async function phone(width) {
-  const p = await browser.newPage({
+  const context = await browser.newContext({
     viewport: { width, height: width === 320 ? 568 : 844 },
     isMobile: true,
     hasTouch: true,
   });
+  const p = await context.newPage();
   p.setDefaultTimeout(6500);
   p.on("pageerror", (e) => errors.push(e.message));
   return p;
@@ -103,7 +104,62 @@ try {
   });
   await tap(owner, "Invite friends");
   assert.equal(await owner.getByLabel("Invitation link").inputValue(), invite);
+  // The same invitation should open the inbox for its owner, even in a new tab.
+  const ownLink = await owner.context().newPage();
+  ownLink.setDefaultTimeout(7000);
+  await ownLink.goto(invite);
+  await button(ownLink, "Write myself a wish").waitFor();
+  assert.equal(
+    await ownLink.getByLabel("Your wish", { exact: true }).count(),
+    0,
+  );
+  await ownLink.setViewportSize({ width: 320, height: 568 });
+  await shot(ownLink, "jar-owner");
+  assert(
+    await button(ownLink, "Write myself a wish").evaluate(
+      (el) => el.getBoundingClientRect().bottom <= innerHeight,
+    ),
+  );
+  await tap(ownLink, "Write myself a wish");
+  assert.equal(await ownLink.getByLabel("Your name (optional)").count(), 0);
+  const wish = ownLink.getByLabel("Your wish", { exact: true });
+  await wish.fill("Dear me, keep painting");
+  await tap(ownLink, "Back to my jar");
+  await tap(ownLink, "Continue my wish");
+  assert.equal(await wish.inputValue(), "Dear me, keep painting");
+  await shot(ownLink, "jar-self");
+  await tap(ownLink, "Save to my jar");
+  await ownLink.getByText("1 wish · 1 unopened").waitFor();
+  await ownLink.reload();
+  await tap(ownLink, "Open received wish 1, unread");
+  const personal = ownLink.getByRole("dialog", { name: "Received wish" });
+  assert.match(await personal.innerText(), /Dear me, keep painting/);
+  assert.match(await personal.innerText(), /From Anya/);
+  await tap(ownLink, "Share this wish");
+  const solo = ownLink.getByRole("dialog", { name: "Wish Jar Story" });
+  await solo.getByRole("img").waitFor();
+  assert.equal(
+    await solo.getByRole("img").getAttribute("alt"),
+    "Story preview. Dear me, keep painting",
+  );
+  await shot(ownLink, "jar-solo");
+  await ownLink.evaluate(() =>
+    Object.defineProperty(navigator, "share", { value: undefined }),
+  );
+  await tap(ownLink, "Share story");
+  await solo.getByText(/choose it from your photos/).waitFor();
+  await tap(ownLink, "Back to wish");
+  await ownLink.getByLabel("Wish options").tap();
+  await tap(ownLink, "Remove this wish");
+  await tap(ownLink, "Delete wish");
+  await ownLink.getByText("0 wishes", { exact: true }).waitFor();
+  await ownLink.close();
+
   await guest.goto(invite);
+  await guest.getByLabel("Your wish", { exact: true }).waitFor();
+  await guest.getByRole("link", { name: "Go to my jar" }).tap();
+  await guest.getByLabel("Private recovery code").waitFor();
+  await guest.goBack();
   await guest.getByLabel("Your wish", { exact: true }).waitFor();
   await shot(guest, "jar-guest");
   await guest
@@ -131,16 +187,53 @@ try {
   await dialog.waitFor();
   assert.match(await dialog.innerText(), /More train rides together/);
   assert.match(await dialog.innerText(), /From Sam/);
-  assert.equal(
-    await dialog.getByRole("button", { name: /share|download|copy/i }).count(),
-    0,
-  );
   await shot(owner, "jar-card");
+  await tap(owner, "Share this wish");
+  const collection = owner.getByRole("dialog", { name: "Wish Jar Story" });
+  const image = collection.getByRole("img");
+  await image.waitFor();
+  assert.equal(
+    await image.getAttribute("alt"),
+    "Story preview. More train rides together.",
+  );
+  assert.doesNotMatch(
+    await collection.innerText(),
+    /Sam|house full of books|Anya|#jar=/,
+  );
+  await shot(owner, "jar-individual");
+  const [individual] = await Promise.all([
+    owner.waitForEvent("download"),
+    tap(owner, "Download"),
+  ]);
+  const singleBytes = await readFile(await individual.path());
+  const singleMeta = await sharp(singleBytes).metadata();
+  assert.deepEqual([singleMeta.width, singleMeta.height], [1080, 1920]);
+  assert.equal(individual.suggestedFilename(), "Hello-2027-Wish.png");
+  await owner.evaluate(() => {
+    Object.defineProperty(navigator, "canShare", {
+      configurable: true,
+      value: () => true,
+    });
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async (data) => {
+        window.singlePayload = [
+          Object.keys(data),
+          data.files.map((f) => [f.name, f.type, f.size]),
+        ];
+      },
+    });
+  });
+  await tap(owner, "Share story");
+  assert.deepEqual(await owner.evaluate(() => window.singlePayload), [
+    ["files"],
+    [["Hello-2027-Wish.png", "image/png", singleBytes.length]],
+  ]);
+  await tap(owner, "Back to wish");
+  assert.match(await dialog.innerText(), /From Sam/);
   await tap(owner, "Close wish");
   const preview = "Preview all wishes as a Story";
   await tap(owner, preview);
-  const collection = owner.getByRole("dialog", { name: "Wish Jar Story" });
-  const image = collection.getByRole("img");
   await image.waitFor();
   const caption = await image.getAttribute("alt");
   assert.match(caption, /More train rides together./);
@@ -210,11 +303,12 @@ try {
   await guest.getByText(/isn’t accepting wishes/).waitFor();
   await tap(owner, "Resume invitations");
   await button(owner, "Pause invitations").waitFor();
-  await second.goto(url + "#friends");
-  await tap(second, "Already have a jar? Use your key");
+  await second.goto(invite);
+  await second.getByRole("link", { name: "Go to my jar" }).tap();
   await second.getByLabel("Private recovery code").fill(code);
   await tap(second, "Open my jar");
   await tap(second, "Open received wish 2, unread");
+  await second.getByLabel("Wish options").tap();
   await tap(second, "Remove this wish");
   await tap(second, "Delete wish");
   await second.getByText("1 wish", { exact: true }).waitFor();
@@ -233,6 +327,39 @@ try {
   await tap(owner, "Refresh wishes");
   await owner.getByText(/7 wishes · 6 unopened/).waitFor();
   await tap(owner, preview);
+  await image.waitFor();
+  const collage = await image.getAttribute("alt");
+  for (let i = 1; i <= 6; i++)
+    assert.equal(collage.split("Note " + i).length, 2);
+  assert.match(collage, /More train rides/);
+  assert.doesNotMatch(collage, /house full of books|Just for me|Sam/);
+  assert.equal(await button(owner, "Next Story slide").count(), 0);
+  await shot(owner, "jar-collage");
+  const [poster] = await Promise.all([
+    owner.waitForEvent("download"),
+    tap(owner, "Download"),
+  ]);
+  const posterBytes = await readFile(await poster.path());
+  assert.equal(poster.suggestedFilename(), "Hello-2027-Wishes.png");
+  const posterInfo = await sharp(posterBytes).metadata();
+  assert.deepEqual([posterInfo.width, posterInfo.height], [1080, 1920]);
+  await owner.evaluate(() => {
+    Object.defineProperty(navigator, "canShare", {
+      configurable: true,
+      value: () => true,
+    });
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async ({ files }) => {
+        window.poster = files.map((f) => [f.name, f.type, f.size]);
+      },
+    });
+  });
+  await tap(owner, "Share story");
+  assert.deepEqual(await owner.evaluate(() => window.poster), [
+    [poster.suggestedFilename(), "image/png", posterBytes.length],
+  ]);
+  await tap(owner, "Larger text slides");
   await image.waitFor();
   const labels = [];
   for (;;) {
@@ -291,7 +418,7 @@ try {
   await guest.getByText(/isn’t accepting wishes/).waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    "PASS create, invite, single-note restrictions, full-jar Stories, ZIP and batch sharing, privacy, recovery, unread, pause, logout, delete and personal wishes",
+    "PASS create, invite, individual wish sharing, full-jar Stories, ZIP and batch sharing, privacy, recovery, unread, pause, logout, delete and personal wishes",
   );
 } finally {
   await browser.close();

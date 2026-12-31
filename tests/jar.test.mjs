@@ -121,3 +121,39 @@ test("Reject empty notes, oversized notes, invalid zones and rapid sends", async
   await post({ ...note, id }, "", midnight, 429);
   await post({ ...note, id }, "", midnight + 61000);
 });
+
+test("Invitation recognizes its own session and self wishes respect jar ownership and the midnight seal", async (t) => {
+  const post = fixture(t);
+  const owner = await post({
+    action: "create",
+    name: "Ari",
+    zone: "Asia/Kolkata",
+  });
+  const other = await post({ action: "create", name: "Sam" });
+  const { id } = (await post({ action: "inbox" }, owner.cookie)).jar;
+  const invite = { action: "invite", id };
+  assert.equal((await post(invite, owner.cookie)).ownJar, true);
+  assert.equal(
+    (await post(invite, owner.cookie, midnight + 61 * 86400000)).ownJar,
+    undefined,
+  );
+  const friend = await post(invite, other.cookie);
+  assert.equal(friend.name, "Ari");
+  assert.equal(friend.hasJar, true);
+  assert.equal(friend.ownJar, undefined);
+  assert.equal(friend.jar, undefined);
+  const self = { ...note, action: "self", id };
+  await post(self, "", midnight - 1, 403);
+  await post(self, other.cookie, midnight - 1, 403);
+  await post({ action: "pause", id, paused: true }, owner.cookie);
+  await post(invite, "", midnight - 1, 404);
+  assert.equal((await post(invite, owner.cookie)).ownJar, true);
+  await post(self, owner.cookie);
+  await post(self, owner.cookie);
+  const sealed = (await post({ action: "inbox" }, owner.cookie)).jar;
+  assert.equal(sealed.count, 1);
+  assert.deepEqual(sealed.notes, []);
+  const opened = (await post({ action: "inbox" }, owner.cookie, midnight)).jar;
+  assert.equal(opened.notes[0].body, note.body);
+  assert.equal(opened.notes[0].sender, "Ari");
+});

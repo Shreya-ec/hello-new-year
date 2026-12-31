@@ -18,7 +18,7 @@ Pull the corner halfway and the page waits for you. Give it a flick, drag past 6
 
 No account needed. Photos, drafts and [personal wishes](https://hellonewyear.pages.dev/saved/wishes/) stay in this browser. Download favourites before clearing site data.
 
-**Wish Jar** replies live on the server until deleted. Send friends the invitation link and keep your recovery key private. With two or more replies, you can share the collection as a Story. Signatures are omitted, so check the messages themselves before posting.
+**Wish Jar** replies live on the server until deleted. Send friends the invitation link and keep your recovery key private. Open a wish to share it on its own, or share the full collection as a Story once you have two or more wishes. Signatures are omitted, so check the messages themselves before posting.
 
 The private developer inbox shows aggregate activity counts and voluntary feedback. Visitors can disable anonymous counts under **Privacy & saved work**. Analytics never receives photos, drafts, wish text, jar links or visitor IDs.
 

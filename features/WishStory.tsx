@@ -4,11 +4,45 @@ import { insight } from "@/lib/insights";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Share2 } from "lucide-react";
 import { download } from "@/lib/export";
-import { renderCollection, type StorySlide } from "@/lib/wishStory";
+import {
+  groupWishes,
+  renderCollection,
+  type StorySlide,
+} from "@/lib/wishStory";
 import { shareFiles } from "@/components/ShareButton";
 import s from "./friendsJar.module.css";
 
 export function WishStory({ messages }: { messages: string[] }) {
+  const [split, setSplit] = useState(false);
+  const canSplit = groupWishes(messages).length > 1;
+  return (
+    <>
+      {canSplit && (
+        <div className={s.formats} role="group" aria-label="Story layout">
+          <button aria-pressed={!split} onClick={() => setSplit(false)}>
+            One image
+          </button>
+          <button aria-pressed={split} onClick={() => setSplit(true)}>
+            Larger text slides
+          </button>
+        </div>
+      )}
+      <StoryPreview
+        key={split ? "slides" : "image"}
+        messages={messages}
+        split={split}
+      />
+    </>
+  );
+}
+
+function StoryPreview({
+  messages,
+  split,
+}: {
+  messages: string[];
+  split: boolean;
+}) {
   const [slides, setSlides] = useState<StorySlide[]>([]);
   const [index, choose] = useState(0);
   const [failed, fail] = useState(false);
@@ -21,8 +55,16 @@ export function WishStory({ messages }: { messages: string[] }) {
   useEffect(() => {
     if (failed) return;
     const controller = new AbortController();
-    renderCollection(messages, controller.signal, (done, total) =>
-      report("Preparing your Story · " + done + " of " + total),
+    renderCollection(
+      messages,
+      controller.signal,
+      (done, total) =>
+        report(
+          total === 1
+            ? "Preparing your Story…"
+            : "Preparing your Story · " + done + " of " + total,
+        ),
+      split,
     )
       .then((pages) => {
         if (!controller.signal.aborted) setSlides(pages);
@@ -31,7 +73,7 @@ export function WishStory({ messages }: { messages: string[] }) {
         if (!controller.signal.aborted) fail(true);
       });
     return () => controller.abort();
-  }, [messages, failed]);
+  }, [messages, failed, split]);
 
   useEffect(() => {
     if (!current || !image.current) return;
@@ -117,7 +159,9 @@ export function WishStory({ messages }: { messages: string[] }) {
       )}
       <p className={s.fine} role="status">
         {hint ||
-          "All wishes are included, even unopened ones. Signatures are hidden. Check the text for names before sharing."}
+          (messages.length === 1
+            ? "Only this wish is included. The signature is hidden. Check the text for names before sharing."
+            : "Includes unopened wishes. Signatures are hidden. Check for names before sharing.")}
       </p>
       <div className="actions justify-center">
         <button type="button" className="btn" disabled={busy} onClick={share}>

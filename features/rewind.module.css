@@ -243,6 +243,30 @@
 .select {
   display: none;
 }
+.contents :is(.select, .index button[aria-current]) {
+  transition:
+    color 400ms,
+    background-color 400ms,
+    box-shadow 400ms;
+}
+.contents .select:focus-visible {
+  outline: 2px solid #864465;
+  outline-offset: 1px;
+}
+.contents[data-revealed] :is(.select, .index button[aria-current]) {
+  color: #682447;
+  background-color: #fff3d9;
+}
+.contents[data-revealed] .select {
+  border-color: #864465;
+  box-shadow: 0 0 0 6px #86446526;
+}
+.contents[data-revealed] .index button[aria-current] {
+  box-shadow:
+    -13px 0 #fff3d9,
+    -17px 0 #8e526e,
+    12px 0 #fff3d9;
+}
 .extras {
   display: grid;
   justify-items: start;

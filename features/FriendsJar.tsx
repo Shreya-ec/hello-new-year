@@ -3,6 +3,8 @@
 import { insight } from "@/lib/insights";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
+  List,
+  PenLine,
   Images,
   Copy,
   LockKeyhole,
@@ -11,7 +13,6 @@ import {
   Share2,
   Shuffle,
   RotateCw,
-  Trash2,
   X,
 } from "lucide-react";
 import { shelf } from "@/lib/navigation";
@@ -19,6 +20,7 @@ import { copyJarText, RecoverJar, SaveKey } from "./JarAccess";
 import { notice } from "@/lib/notice";
 import { openFromJar, paperStyle, useSampleDraw } from "./wishPaper";
 import { Envelope } from "./Envelope";
+import { WishReader } from "./WishReader";
 import { WishStory } from "./WishStory";
 import s from "./friendsJar.module.css";
 
@@ -34,6 +36,8 @@ type Inbox = {
 };
 type ResponseData = {
   jar?: Inbox | null;
+  ownJar?: boolean;
+  hasJar?: boolean;
   name?: string;
   key?: string;
   code?: string;
@@ -48,8 +52,7 @@ async function request(action: string, data: Data = {}): Promise<ResponseData> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ action, ...data }),
     cache: "no-store",
-    credentials:
-      action === "invite" || action === "send" ? "omit" : "same-origin",
+    credentials: action === "send" ? "omit" : "same-origin",
   }).catch(() => null);
   const json = await result?.json().catch(() => null);
   if (!result?.ok || !json) throw Error(json?.error || offline);
@@ -79,7 +82,11 @@ export function WishJar() {
         location.replace(shelf.wishes.href + (hash === "#mine" ? "" : hash));
         return;
       }
-      setView(hash.startsWith("#jar=") ? hash.slice(1) : "friends");
+      setView(
+        hash.startsWith("#jar=") || hash === "#recover"
+          ? hash.slice(1)
+          : "friends",
+      );
     }
     sync();
     window.addEventListener("hashchange", sync);
@@ -89,7 +96,8 @@ export function WishJar() {
   return (
     <FriendsJar
       key={view}
-      invite={view === "friends" ? undefined : view.slice(4)}
+      invite={view.startsWith("jar=") ? view.slice(4) : undefined}
+      recoverFirst={view === "recover"}
     />
   );
 }
@@ -150,7 +158,13 @@ function Challenge({
   );
 }
 
-function FriendsJar({ invite }: { invite?: string }) {
+function FriendsJar({
+  invite,
+  recoverFirst,
+}: {
+  invite?: string;
+  recoverFirst: boolean;
+}) {
   const guest = invite !== undefined;
   const [jar, setJar] = useState<Inbox | null>(null);
   const [ready, setReady] = useState(false),
@@ -164,7 +178,9 @@ function FriendsJar({ invite }: { invite?: string }) {
   const [message, write] = useState(""),
     [sender, sign] = useState(""),
     [sent, finish] = useState(false);
-  const [recover, recovering] = useState(false),
+  const [hasJar, setHasJar] = useState(false);
+  const [writingSelf, compose] = useState(false);
+  const [recover, recovering] = useState(recoverFirst),
     [code, protect] = useState("");
   const [selected, select] = useState(""),
     [confirm, ask] = useState("");
@@ -172,15 +188,10 @@ function FriendsJar({ invite }: { invite?: string }) {
   const noteId = useRef("");
   const [zone, setZone] = useState("");
   const reader = useRef<HTMLDialogElement>(null);
-  const note = jar?.notes.find((n) => n.id === selected);
   const loading = useRef(0);
-  const slot = note && jar ? jar.notes.indexOf(note) % 6 : 0;
   useLayoutEffect(() => {
-    if (note && reader.current && !reader.current.open)
-      openFromJar(reader.current, slot);
-    if (story && !reader.current?.open) reader.current?.showModal();
-    if (!note && !story) reader.current?.close();
-  }, [note, story, slot]);
+    if (story) reader.current?.showModal();
+  }, [story]);
   useEffect(() => {
     if (Date.now() < new Date(2027, 0, 1).getTime())
       setZone(Intl.DateTimeFormat().resolvedOptions().timeZone || "");
@@ -188,6 +199,11 @@ function FriendsJar({ invite }: { invite?: string }) {
     request(guest ? "invite" : "inbox", guest ? { id: invite } : {})
       .then((result) => {
         if (!active) return;
+        if (guest && result.ownJar) {
+          location.replace("#friends");
+          return;
+        }
+        setHasJar(!!result.hasJar);
         setJar(result.jar ?? null);
         setName(result.name ?? "");
         setKey(result.key ?? "");
@@ -203,7 +219,9 @@ function FriendsJar({ invite }: { invite?: string }) {
   const activeId = jar?.id;
   const opens = jar?.sealed ? jar.opens : 0;
   useEffect(() => {
-    if (!activeId || busy || story) return;
+    if (!activeId || busy || story || selected) return;
+    if (location.hash === "#recover")
+      history.replaceState(history.state, "", "#friends");
     let active = true;
     function refresh() {
       if (document.hidden) return;
@@ -231,7 +249,7 @@ function FriendsJar({ invite }: { invite?: string }) {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [activeId, opens, busy, story]);
+  }, [activeId, opens, busy, story, selected]);
   async function run(action: string, data: Data = {}) {
     if (busy) return;
     setError("");
@@ -247,12 +265,17 @@ function FriendsJar({ invite }: { invite?: string }) {
         protect(result.code);
         window.scrollTo({ top: 0, behavior: "instant" });
       }
-      if (action === "send") {
-        finish(true);
+      if (action === "send" || action === "self") {
+        noteId.current = "";
         write("");
         sign("");
         window.scrollTo({ top: 0, behavior: "instant" });
-        return;
+        if (action === "send") {
+          finish(true);
+          return;
+        }
+        compose(false);
+        notice("Your wish is in the jar");
       }
       if (action === "logout" || action === "deleteJar") {
         setJar(null);
@@ -260,7 +283,6 @@ function FriendsJar({ invite }: { invite?: string }) {
         return;
       }
       if (action === "read") {
-        select(data.note as string);
         setJar(
           (current) =>
             current && {
@@ -303,6 +325,23 @@ function FriendsJar({ invite }: { invite?: string }) {
       setBusy(false);
     }
   }
+  function saveWish() {
+    if (!noteId.current)
+      noteId.current = Array.from(
+        crypto.getRandomValues(new Uint8Array(16)),
+        (n) => n.toString(16).padStart(2, "0"),
+      ).join("");
+    void run(guest ? "send" : "self", {
+      body: message,
+      note: noteId.current,
+      ...(guest && { sender, challenge }),
+    });
+  }
+  const myJarLink = (
+    <a href={hasJar ? "#friends" : "#recover"} className={s.link}>
+      <LockKeyhole size={15} aria-hidden /> Go to my jar
+    </a>
+  );
   const alert = error && (
     <p role="alert" className={s.error}>
       {error}
@@ -320,9 +359,10 @@ function FriendsJar({ invite }: { invite?: string }) {
         <button className="under" onClick={() => location.reload()}>
           Try again
         </button>
+        {guest && myJarLink}
       </div>
     );
-  if (guest)
+  if (guest || writingSelf)
     return (
       <section className={s.friends} data-guest>
         <JarArt mode={sent ? "sent" : "guest"} writing={!!message.trim()} />
@@ -332,30 +372,35 @@ function FriendsJar({ invite }: { invite?: string }) {
               Your wish is in <em>{name}’s jar.</em>
             </h2>
             <p>It’s tucked away for {name} to open.</p>
-            <a className="btn" href="#friends">
-              Create your own Wish Jar
-            </a>
+            {hasJar ? (
+              myJarLink
+            ) : (
+              <>
+                <a className="btn" href="#friends">
+                  Create your own Wish Jar
+                </a>
+                {myJarLink}
+              </>
+            )}
           </div>
         ) : (
           <form
             className={s.column}
             onSubmit={(e) => {
               e.preventDefault();
-              if (!noteId.current)
-                noteId.current = Array.from(
-                  crypto.getRandomValues(new Uint8Array(16)),
-                  (n) => n.toString(16).padStart(2, "0"),
-                ).join("");
-              void run("send", {
-                sender,
-                body: message,
-                note: noteId.current,
-                challenge,
-              });
+              saveWish();
             }}
           >
             <h2>
-              A little wish for <em>{name}</em>
+              {guest ? (
+                <>
+                  A little wish for <em>{name}</em>
+                </>
+              ) : (
+                <>
+                  A wish for <em>myself</em>
+                </>
+              )}
             </h2>
             <div className={s.paper}>
               <textarea
@@ -363,28 +408,58 @@ function FriendsJar({ invite }: { invite?: string }) {
                 aria-label="Your wish"
                 maxLength={320}
                 rows={4}
-                placeholder="An inside joke, a favourite memory, or a hope for 2027…"
+                placeholder={
+                  guest
+                    ? "An inside joke, a favourite memory, or a hope for 2027…"
+                    : "Dear me, in 2027 I hope you…"
+                }
                 value={message}
                 onChange={(e) => write(e.target.value)}
               />
-              <input
-                aria-label="Your name (optional)"
-                maxLength={32}
-                placeholder="From … (optional)"
-                value={sender}
-                onChange={(e) => sign(e.target.value)}
-              />
+              {guest && (
+                <input
+                  aria-label="Your name (optional)"
+                  maxLength={32}
+                  placeholder="From … (optional)"
+                  value={sender}
+                  onChange={(e) => sign(e.target.value)}
+                />
+              )}
             </div>
             <p className={s.fine}>
-              <LockKeyhole size={15} /> Your friend can share the collection
-              without signatures. Leave out private details.
+              <LockKeyhole size={15} />{" "}
+              {guest
+                ? "Your friend can share this wish alone or with others. Your signature stays hidden. Leave out private details."
+                : "Only you can open it. You can share it alone or as part of your jar."}
             </p>
-            {widget}
+            {guest && widget}
             {alert}
-            <button className="btn" disabled={blocked || !message.trim()}>
+            <button
+              className="btn"
+              disabled={busy || (guest && blocked) || !message.trim()}
+            >
               <Mail size={18} />
-              {busy ? "Folding…" : "Drop it in the jar"}
+              {busy
+                ? "Folding…"
+                : guest
+                  ? "Drop it in the jar"
+                  : "Save to my jar"}
             </button>
+            {guest ? (
+              myJarLink
+            ) : (
+              <button
+                type="button"
+                className={s.link}
+                disabled={busy}
+                onClick={() => {
+                  setError("");
+                  compose(false);
+                }}
+              >
+                Back to my jar
+              </button>
+            )}
           </form>
         )}
       </section>
@@ -473,12 +548,15 @@ function FriendsJar({ invite }: { invite?: string }) {
       </section>
     );
   const unread = jar.notes.filter((n) => !n.opened).length;
-  const open = (n: Note) => {
-    ask("");
+  function markRead(n: Note) {
     setError("");
-    if (n.opened) select(n.id);
-    else void run("read", { note: n.id });
-  };
+    if (!n.opened) void run("read", { note: n.id });
+  }
+  function open(n: Note) {
+    ask("");
+    select(n.id);
+    markRead(n);
+  }
   function draw() {
     if (!jar || jar.sealed || !jar.notes.length) return;
     const choices = unread ? jar.notes.filter((n) => !n.opened) : jar.notes;
@@ -486,7 +564,7 @@ function FriendsJar({ invite }: { invite?: string }) {
   }
   return (
     <section className={s.friends}>
-      <div className={s.shelf}>
+      <div className={s.shelf} data-empty={!jar.count || undefined}>
         <JarArt
           mode={jar.sealed ? "sealed" : "owner"}
           notes={jar.notes}
@@ -504,23 +582,14 @@ function FriendsJar({ invite }: { invite?: string }) {
             {unread ? "Draw an unopened wish" : "Draw a wish"}
           </button>
         )}
-        {jar.notes.length > 6 && (
-          <select
-            aria-label="Choose a received wish"
-            value=""
+        {jar.notes.length > 1 && (
+          <button
+            className={s.link}
+            onClick={() => select("all")}
             disabled={busy}
-            onChange={(e) => open(jar.notes[Number(e.target.value)])}
           >
-            <option value="" disabled>
-              All {jar.count} wishes
-            </option>
-            {jar.notes.map((n, i) => (
-              <option key={n.id} value={i}>
-                {jar.count - i} ·{" "}
-                {n.opened ? n.sender || "Unsigned" : "Unopened wish"}
-              </option>
-            ))}
-          </select>
+            <List size={17} aria-hidden /> View all wishes
+          </button>
         )}
       </div>
       <div className={s.column}>
@@ -551,13 +620,8 @@ function FriendsJar({ invite }: { invite?: string }) {
             on this device.
           </p>
         ) : jar.count ? (
-          <p>
-            Tap an envelope to read it privately.
-            {jar.count === 1 && " Stories start with two wishes."}
-          </p>
-        ) : (
-          <p>Who made your year? Send them the first invitation.</p>
-        )}
+          <p>Tap an envelope to read it privately.</p>
+        ) : null}
         {!jar.sealed && jar.notes.length >= 2 && (
           <button
             className="btn"
@@ -573,7 +637,24 @@ function FriendsJar({ invite }: { invite?: string }) {
         ) : (
           <Invitation id={jar.id} secondary={jar.notes.length >= 2} />
         )}
-        {!note && alert}
+        <button
+          className={s.link}
+          disabled={busy || jar.count >= 100}
+          onClick={() => {
+            ask("");
+            setError("");
+            compose(true);
+            window.scrollTo({ top: 0, behavior: "instant" });
+          }}
+        >
+          <PenLine size={16} aria-hidden />
+          {jar.count >= 100
+            ? "Your jar is full"
+            : message
+              ? "Continue my wish"
+              : "Write myself a wish"}
+        </button>
+        {!selected && alert}
         <details className={s.manage} onToggle={() => ask("")}>
           <summary>Manage private jar</summary>
           <p className={s.fine}>
@@ -611,58 +692,41 @@ function FriendsJar({ invite }: { invite?: string }) {
           )}
         </details>
       </div>
+      {selected && (
+        <WishReader
+          start={selected}
+          notes={jar.notes}
+          busy={busy}
+          error={error}
+          onRead={markRead}
+          onRemove={(id) => run("remove", { note: id })}
+          onClose={() => {
+            select("");
+            setError("");
+          }}
+        />
+      )}
       <dialog
         ref={reader}
         className={s.reader}
-        aria-label={story ? "Wish Jar Story" : "Received wish"}
+        aria-label="Wish Jar Story"
         onClose={(event) => {
-          // Closing a nested share or copy dialog must leave this wish open.
-          if (event.target !== event.currentTarget) return;
-          select("");
-          showStory(undefined);
-          ask("");
-          setError("");
+          if (event.target === event.currentTarget) showStory(undefined);
         }}
       >
-        <div className={s.bar}>
-          <span>
-            {story
-              ? "All " + story.length + " wishes"
-              : "A note for " + jar.name}
-          </span>
-          <button
-            className="icon"
-            aria-label={story ? "Close Story" : "Close wish"}
-            onClick={() => reader.current?.close()}
-          >
-            <X />
-          </button>
-        </div>
-        {story && <WishStory messages={story} />}
-        {note && (
+        {story && (
           <>
-            <div className={s.letter} data-paper="" style={paperStyle(slot)}>
-              <Envelope />
-              <p>{note.body}</p>
-              <small>{note.sender ? "From " + note.sender : "Unsigned"}</small>
-            </div>
-            {alert}
-            {confirm === "remove" ? (
-              <div className={s.confirm}>
-                <p>Delete this wish permanently?</p>
-                <button
-                  disabled={busy}
-                  onClick={() => run("remove", { note: note.id })}
-                >
-                  Delete wish
-                </button>
-                <button onClick={() => ask("")}>Cancel</button>
-              </div>
-            ) : (
-              <button className={s.link} onClick={() => ask("remove")}>
-                <Trash2 size={15} /> Remove this wish
+            <div className={s.bar}>
+              <span>All {story.length} wishes</span>
+              <button
+                className="icon"
+                aria-label="Close Story"
+                onClick={() => reader.current?.close()}
+              >
+                <X />
               </button>
-            )}
+            </div>
+            <WishStory messages={story} />
           </>
         )}
       </dialog>

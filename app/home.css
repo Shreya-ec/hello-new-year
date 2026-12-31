@@ -38,6 +38,16 @@ html:has(.book:not([data-sheet="night"])) {
   .shell:has(.journey) footer {
     scroll-snap-align: end;
   }
+  /* Keep Midnight as the last stop on touch screens. Its extended snap
+     area lets a short swipe rest anywhere through the feedback and footer. */
+  @media (pointer: coarse), (max-width: 740px) {
+    #celebrate {
+      scroll-margin-bottom: 100lvh;
+    }
+    .shell:has(.journey) footer {
+      scroll-snap-align: none;
+    }
+  }
 }
 /* The printed year and the curl keep their original coordinates. */
 @media (prefers-reduced-motion: no-preference) {

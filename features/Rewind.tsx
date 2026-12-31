@@ -162,6 +162,8 @@ function Rewind({
   const [saving, busy] = useState(false);
   const canReturn = useContext(CanReturn);
   const heading = useRef<HTMLHeadingElement>(null);
+  const contents = useRef<HTMLElement>(null);
+  const openingChapters = useRef(false);
   const book = saved ? draft : fromRecap(old);
   const { step: bookmarkStep, answers, quickStep = 0 } = book;
   const quick = view === "quick" || view === "quickRecap";
@@ -202,6 +204,31 @@ function Rewind({
   }, [setView]);
   useEffect(() => {
     if (!loaded || view === null) return;
+    if (openingChapters.current && contents.current) {
+      openingChapters.current = false;
+      const nav = contents.current;
+      const select = nav.querySelector("select");
+      const control = select?.getClientRects().length
+        ? select
+        : nav.querySelector<HTMLElement>('[aria-current="step"]');
+      control?.focus({ preventScroll: true });
+      const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth";
+      if (
+        control &&
+        control.getBoundingClientRect().bottom + scrollY > innerHeight
+      )
+        control.scrollIntoView({ block: "nearest", behavior });
+      else window.scrollTo({ top: 0, behavior });
+      nav.dataset.revealed = "";
+      const clear = () => delete nav.dataset.revealed;
+      const timer = window.setTimeout(clear, 2400);
+      return () => {
+        window.clearTimeout(timer);
+        clear();
+      };
+    }
     const h = heading.current;
     h?.focus({ preventScroll: true });
     if (quick) {
@@ -222,6 +249,7 @@ function Rewind({
       "",
       location.pathname + location.search + (quick ? "" : "#quick"),
     );
+    openingChapters.current = quick;
     setView(quick ? "book" : "quick");
   }
   function show(next: "book" | "recap" | "archive" | "quick" | "quickRecap") {
@@ -301,7 +329,7 @@ function Rewind({
         aria-busy={!loaded}
       >
         {!quick && (
-          <aside className={s.contents} inert={!loaded}>
+          <aside ref={contents} className={s.contents} inert={!loaded}>
             <p className={s.kicker}>Chapters</p>
             <div className={s.index}>
               {chapters.map((c, i) => (

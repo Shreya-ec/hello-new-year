@@ -520,6 +520,9 @@
   }
 }
 @media (max-width: 680px) and (max-height: 670px) {
+  .shelf[data-empty] .art[data-mode="owner"] {
+    width: clamp(140px, 25svh, 170px);
+  }
   .friends .art[data-mode="sample"] {
     width: clamp(102px, 19svh, 126px);
   }
@@ -816,6 +819,22 @@
     transform: scale(1.12);
   }
 }
+.formats {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.formats button {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 0.86rem;
+  border-radius: 24px;
+}
+.formats [aria-pressed="true"] {
+  background: var(--lavender);
+  font-weight: 650;
+}
 .story {
   display: grid;
   justify-items: center;
@@ -831,6 +850,15 @@
 .reader .story:has(.pager) img {
   max-height: min(47svh, 540px);
 }
+.formats + .story {
+  gap: 7px;
+}
+.reader .formats + .story img {
+  max-height: min(53svh, max(180px, calc(100dvh - 310px)), 600px);
+}
+.reader .formats + .story:has(.pager) img {
+  max-height: min(46svh, max(150px, calc(100dvh - 360px)), 540px);
+}
 .story p {
   margin: 0;
   text-wrap: balance;
@@ -841,5 +869,273 @@
 @media (max-width: 370px) {
   .reader :global(.actions) :global(.btn) svg {
     display: none;
+  }
+}
+
+/* The top slips stay easy to reach while smaller letters fill the glass. */
+.pile,
+.art[data-mode="owner"] .slips {
+  position: absolute;
+  inset: 0;
+}
+.pile > span,
+.art[data-mode="owner"] .slips > button {
+  position: absolute;
+  width: 24%;
+  min-height: 44px;
+  left: 38%;
+  bottom: 9%;
+  rotate: -7deg;
+}
+.pile > span {
+  width: 20%;
+  min-height: 0;
+  fill: var(--envelope);
+  opacity: 0.87;
+  pointer-events: none;
+}
+.art[data-mode="owner"] .slips > :nth-child(2) {
+  left: 16%;
+  bottom: 12%;
+  rotate: 19deg;
+}
+.art[data-mode="owner"] .slips > :nth-child(3) {
+  left: 60%;
+  bottom: 13%;
+  rotate: -21deg;
+}
+.art[data-mode="owner"] .slips > :nth-child(4) {
+  left: 18%;
+  bottom: 31%;
+  rotate: -23deg;
+}
+.art[data-mode="owner"] .slips > :nth-child(5) {
+  left: 58%;
+  bottom: 33%;
+  rotate: 12deg;
+}
+.art[data-mode="owner"] .slips > :nth-child(6) {
+  left: 39%;
+  bottom: 28%;
+  rotate: 14deg;
+}
+.art[data-mode="owner"] .slips button:is(:hover, :focus-visible) {
+  z-index: 1;
+}
+.art[data-mode="owner"] .slips button[data-read="true"] {
+  fill: color-mix(in srgb, var(--envelope) 55%, white);
+}
+.art[data-mode="owner"] .slips button svg + svg {
+  top: 4%;
+  right: 4%;
+  color: #43264c;
+  background: #fffcf2;
+}
+
+.rows {
+  max-height: min(65dvh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+.rows button {
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 15px;
+  padding: 11px 6px;
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.rows button:focus-visible {
+  outline-offset: -3px;
+}
+.rows button:hover {
+  background: #efe8fa88;
+}
+.rows button svg {
+  fill: var(--envelope);
+  rotate: calc(3 * var(--angle));
+}
+.rows small,
+.rows strong {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.rows small,
+.position {
+  color: var(--muted);
+  font: 500 0.87rem/1.5 var(--sans);
+}
+.position {
+  margin: 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.backWish,
+.turn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.more {
+  position: relative;
+  z-index: 2;
+}
+.more summary {
+  cursor: pointer;
+  list-style: none;
+}
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.more button {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: var(--ivory);
+  white-space: nowrap;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 14px;
+  color: #842f48;
+}
+.turn {
+  justify-content: center;
+  margin: 0 auto 3px;
+}
+.turn :global(.icon) {
+  border: 1px solid var(--line);
+}
+.turn :global(.btn) {
+  min-width: min(56vw, 196px);
+  min-height: 46px;
+}
+.stack {
+  position: relative;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+}
+.stack .letter {
+  margin: 12px 8px 18px;
+  min-height: min(36svh, 305px);
+  max-height: min(54dvh, 470px);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+}
+.sheetText {
+  flex: 1 1 auto;
+  padding: 9px clamp(5px, 2.5vw, 17px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sheetText:focus,
+.rows:focus {
+  outline: none;
+}
+.sheetText > svg {
+  flex: none;
+  margin-top: auto;
+  width: 44px;
+}
+.stack .letter small {
+  margin-bottom: auto;
+  max-width: 100%;
+}
+.stack .letter p {
+  width: 100%;
+  font:
+    550 clamp(1.55rem, 6.9vw, 1.9rem)/1.18 "Caveat Variable",
+    var(--serif);
+  text-wrap: pretty;
+  margin: 16px 0;
+}
+.stack .letter:has(p[data-long]) p {
+  font-size: 1.4rem;
+}
+.depart {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  --exit: -1;
+}
+.depart[data-reverse="true"] {
+  --exit: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .depart {
+    animation: slideLetter 275ms ease-in both;
+  }
+  .reader[open] .depart .letter,
+  .reader[open] .depart .letter svg,
+  .reader[open] .depart .letter::before {
+    animation: none;
+  }
+  .reader[open] .stack > .letter {
+    transform-origin: 50% 53%;
+    animation: openFold 430ms 85ms cubic-bezier(0.2, 0.76, 0.24, 1) backwards;
+  }
+  .reader[open] .stack > .letter::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--envelope);
+    border: 1px solid #98526555;
+    clip-path: polygon(0 0, 100% 0, 50% 62%);
+    transform-origin: top;
+    pointer-events: none;
+    animation: openFlap 370ms 80ms ease-out both;
+  }
+  .reader[open] .stack > .letter :is(p, small) {
+    animation: ink 200ms 245ms ease-out backwards;
+  }
+}
+@keyframes slideLetter {
+  to {
+    transform: translateX(calc(var(--exit) * 92%))
+      rotate(calc(var(--exit) * -8deg));
+    opacity: 0;
+  }
+}
+@keyframes openFold {
+  0% {
+    opacity: 0;
+    transform: perspective(680px) rotate(var(--angle)) rotateX(65deg)
+      scale(0.38, 0.5);
+  }
+  36% {
+    opacity: 1;
+    transform: perspective(680px) rotate(var(--angle)) rotateX(28deg)
+      scale(0.82, 0.66);
+  }
+  76% {
+    transform: perspective(680px) rotateX(-4deg) scale(1.01);
+  }
+}
+@keyframes openFlap {
+  0%,
+  24% {
+    opacity: 1;
+    transform: perspective(580px) rotateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(580px) rotateX(144deg);
+  }
+}
+@keyframes ink {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
   }
 }

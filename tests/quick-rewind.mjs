@@ -92,6 +92,23 @@ try {
     await tap("Edit answers");
     await tap("A night with friends");
     await tap("Open all six chapters");
+    const chapters = page.locator("aside[data-revealed]");
+    await chapters.waitFor();
+    const current = chapters.locator(
+      touch ? "select" : '[aria-current="step"]',
+    );
+    assert(await current.evaluate((el) => el === document.activeElement));
+    await shot("chapters");
+    assert(
+      await current.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return (
+          rect.top >= 0 &&
+          rect.bottom <= innerHeight &&
+          getComputedStyle(el).backgroundColor === "rgb(255, 243, 217)"
+        );
+      }),
+    );
     assert.equal(
       await page.locator("textarea").inputValue(),
       "Keep this in the long version",

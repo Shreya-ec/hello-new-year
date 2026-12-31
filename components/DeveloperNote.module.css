@@ -5,7 +5,6 @@
 }
 .line,
 .send,
-.actions,
 .actions > button {
   display: flex;
   align-items: center;
@@ -28,8 +27,10 @@
   margin-right: 0.2em;
 }
 .actions {
-  flex-direction: column;
-  gap: 3px;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-items: center;
+  gap: 4px clamp(20px, 6vw, 32px);
 }
 .actions > button {
   min-height: 46px;
@@ -38,6 +39,7 @@
   font-size: 0.94rem;
 }
 .heart {
+  grid-column: 1 / -1;
   position: relative;
   min-width: 185px;
   border: 1px solid #ffd8da;
@@ -53,12 +55,15 @@
 .heart:disabled {
   opacity: 1;
 }
-.actions .open {
+.actions :is(.open, .honest) {
   color: #fff3dd;
-  font: 400 1.55rem/1.2 var(--script);
+  font: 400 clamp(1.25rem, 6vw, 1.55rem)/1.2 var(--script);
   text-underline-offset: 5px;
 }
-.open:hover {
+.actions .honest {
+  color: #f2d5dc;
+}
+.actions :is(.open, .honest):hover {
   text-decoration: underline;
 }
 .actions :focus-visible {
@@ -158,14 +163,6 @@
   }
 }
 
-.actions .honest {
-  font: 400 1.33rem/1.2 var(--script);
-  color: #f2d5dc;
-  text-underline-offset: 5px;
-}
-.honest:hover {
-  text-decoration: underline;
-}
 .letter {
   max-height: 90dvh;
   overflow-y: auto;
