@@ -258,6 +258,7 @@ try {
     Object.defineProperty(navigator, "share", {
       configurable: true,
       value: async (data) => {
+        window.storyCaption = data.text;
         window.attachments = data.files.map((f) => [f.name, f.type, f.size]);
       },
     });
@@ -271,6 +272,10 @@ try {
     Object.defineProperty(navigator, "canShare", { value: () => true }),
   );
   await tap(owner, "Share story");
+  assert.equal(
+    await owner.evaluate(() => window.storyCaption),
+    "Start your own Wish Jar at https://hellonewyear.pages.dev/play/wish-jar/",
+  );
   assert.deepEqual(await owner.evaluate(() => window.attachments), [
     [story.suggestedFilename(), "image/png", bytes.length],
   ]);

@@ -1,4 +1,5 @@
 "use client";
+import { cardLinks } from "@/lib/shareLinks";
 import { insight } from "@/lib/insights";
 import { ShareButton } from "@/components/ShareButton";
 import { scrollScene } from "@/lib/parallax";
@@ -108,7 +109,11 @@ function CardActions({ story }: { story: Story }) {
         </button>
       ) : (
         <>
-          <ShareButton story file={file} />
+          <ShareButton
+            link={cardLinks.tradition(story.country)}
+            story
+            file={file}
+          />
           <button
             type="button"
             disabled={!file}

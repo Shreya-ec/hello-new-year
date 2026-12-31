@@ -1,4 +1,5 @@
 "use client";
+import { cardLinks } from "@/lib/shareLinks";
 import { ShareButton } from "@/components/ShareButton";
 import { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
@@ -80,6 +81,7 @@ export default function LeaveStory({ items }: { items: string[] }) {
       )}
       <div className="actions">
         <ShareButton
+          link={cardLinks.leave}
           story
           className="btn"
           canvas={canvas}

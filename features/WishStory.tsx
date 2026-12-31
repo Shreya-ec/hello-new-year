@@ -9,7 +9,8 @@ import {
   renderCollection,
   type StorySlide,
 } from "@/lib/wishStory";
-import { shareCaption, shareFiles } from "@/components/ShareButton";
+import { cardLinks } from "@/lib/shareLinks";
+import { ShareCaption, shareFiles } from "@/components/ShareButton";
 import s from "./friendsJar.module.css";
 
 export function WishStory({ messages }: { messages: string[] }) {
@@ -85,13 +86,17 @@ function StoryPreview({
 
   async function share() {
     wait(true);
-    if (!(await shareFiles(slides.map((slide) => slide.file)))) {
+    const result = await shareFiles(
+      slides.map((slide) => slide.file),
+      cardLinks.jar,
+    );
+    setCaption(result === "manual" || result === "imageOnly");
+    if (result === "manual") {
       explain(
         multiple
           ? "Download and unzip the collection, then select the numbered images together in Instagram Stories."
           : "Download the image, then choose it from your photos in Instagram Stories.",
       );
-      setCaption(true);
     }
     wait(false);
   }
@@ -165,7 +170,7 @@ function StoryPreview({
             ? "Only this wish is included. The signature is hidden. Check the text for names before sharing."
             : "Includes unopened wishes. Signatures are hidden. Check for names before sharing.")}
       </p>
-      {showCaption && <p className="shareCaption">{shareCaption()}</p>}
+      {showCaption && <ShareCaption link={cardLinks.jar} />}
       <div className="actions justify-center">
         <button type="button" className="btn" disabled={busy} onClick={share}>
           <Share2 size={16} aria-hidden />

@@ -1,3 +1,4 @@
+import { cardLinks, type GameName } from "@/lib/shareLinks";
 import { ShareButton } from "@/components/ShareButton";
 import { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
@@ -119,7 +120,7 @@ export function PartyPrint({
   title,
   rows,
 }: {
-  title: string;
+  title: GameName;
   rows: PartyRow[];
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -171,6 +172,7 @@ export function PartyPrint({
           Download PNG
         </button>
         <ShareButton
+          link={cardLinks.game(title)}
           className="btn alt"
           canvas={ref}
           name={file}

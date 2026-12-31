@@ -111,7 +111,6 @@ export function Wishes() {
         <Result key={open}>
           <div className={s.openNote}>
             <Card
-              personal
               artwork="/muse159.webp"
               title="A wish for 2027"
               body={w[open]}

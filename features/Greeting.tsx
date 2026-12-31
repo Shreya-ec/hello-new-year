@@ -1,4 +1,5 @@
 "use client";
+import { cardLinks } from "@/lib/shareLinks";
 import { insight } from "@/lib/insights";
 import { activities } from "@/lib/navigation";
 import { z } from "zod/mini";
@@ -262,6 +263,7 @@ export function Greeting() {
           </details>
         </fieldset>
         <Card
+          shareLink={cardLinks.greeting}
           title={hindi ? "शुभ नववर्ष" : "Happy New Year!"}
           hindi={hindi}
           whatsapp={parents}

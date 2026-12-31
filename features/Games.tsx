@@ -1,6 +1,12 @@
 "use client";
 import { insight } from "@/lib/insights";
-import { useContext, useLayoutEffect, useState } from "react";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useState,
+} from "react";
 import { CurrentGame, useSelection } from "@/components/ReturnPlace";
 import { PartyPrint, type PartyRow } from "./PartyPrint";
 import { memories, likely, dilemmas, deal } from "./partyPrompts";
@@ -16,7 +22,7 @@ import {
   Trophy,
 } from "lucide-react";
 import s from "./play.module.css";
-const games = ["2026 memory quiz", "Would you rather", "Most likely to"];
+import { gameNames as games, gameFragment } from "@/lib/shareLinks";
 const marks = [Camera, Split, Trophy];
 const packs = [memories, dilemmas, likely];
 const rules = [
@@ -358,11 +364,32 @@ export function Games() {
   useLayoutEffect(() => {
     if (id && tableRef?.current?.id === id) change(tableRef.current);
   }, [id, tableRef]);
-  function play(table: Game | null) {
-    if (tableRef) tableRef.current = table;
-    select(table?.id ?? 0);
-    change(table);
-  }
+  const play = useCallback(
+    (table: Game | null) => {
+      if (tableRef) tableRef.current = table;
+      select(table?.id ?? 0);
+      change(table);
+    },
+    [select, tableRef],
+  );
+  useEffect(() => {
+    function openSharedGame() {
+      const mode = games.findIndex(
+        (name) => gameFragment(name) === location.hash,
+      );
+      if (mode < 0) return;
+      // Consume the invitation once so Back restores the round in progress.
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+      play(startGame(mode));
+    }
+    openSharedGame();
+    window.addEventListener("hashchange", openSharedGame);
+    return () => window.removeEventListener("hashchange", openSharedGame);
+  }, [play]);
   function restart() {
     if (game) play(startGame(game.mode));
   }

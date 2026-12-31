@@ -167,8 +167,9 @@ for (const [width, height, path] of [
   const first = await exportCard(0);
   await page.evaluate(() => {
     navigator.canShare = ({ files }) => files.length === 1;
-    navigator.share = async ({ files }) => {
+    navigator.share = async ({ files, text }) => {
       window.sent = [
+        text,
         files[0].name,
         files[0].type,
         files[0].size,
@@ -183,6 +184,7 @@ for (const [width, height, path] of [
   await share.click();
   await page.waitForFunction(() => window.sent);
   assert.deepEqual(await page.evaluate(() => window.sent), [
+    "See how Spain welcomes the New Year. https://hellonewyear.pages.dev/explore/#traditions-spain",
     "Hello-2027-Spain.png",
     "image/png",
     first.length,
@@ -227,11 +229,27 @@ for (const [width, height, path] of [
   }
   page.off("download", onDownload);
   assert.deepEqual(unexpected, []);
+  await page.evaluate(() => {
+    navigator.share = async ({ text }) => {
+      window.caption = text;
+    };
+  });
   for (let i = 1; i < traditions.length; i++) {
     if (mobile) await next.tap();
     else await control(traditions[i].country).click();
     await waitForPosition(i);
-    if (width === 390) await exportCard(i);
+    if (width === 390) {
+      await exportCard(i);
+      await share.tap();
+      const country = traditions[i].country;
+      assert.equal(
+        await page.evaluate(() => window.caption),
+        "See how " +
+          country +
+          " welcomes the New Year. https://hellonewyear.pages.dev/explore/#traditions-" +
+          country.toLowerCase(),
+      );
+    }
   }
   await next.click();
   await waitForPosition(0);

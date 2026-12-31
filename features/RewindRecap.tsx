@@ -1,4 +1,5 @@
 "use client";
+import { cardLinks } from "@/lib/shareLinks";
 import { insight } from "@/lib/insights";
 import { notice } from "@/lib/notice";
 import { ShareButton } from "@/components/ShareButton";
@@ -426,7 +427,11 @@ export default function Recap({
               <Download aria-hidden />
               Download PNG
             </button>
-            <ShareButton className="btn alt" file={file} />
+            <ShareButton
+              link={quick ? cardLinks.quick : cardLinks.rewind}
+              className="btn alt"
+              file={file}
+            />
           </div>
           {/* Keep combined canvases within mobile memory limits. */}
           {count > 1 && count <= 6 && (

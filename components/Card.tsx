@@ -1,4 +1,5 @@
 "use client";
+import type { ShareLink } from "@/lib/shareLinks";
 import { ShareButton } from "@/components/ShareButton";
 import { CopyText } from "@/components/CopyText";
 import { useEffect, useState, useRef } from "react";
@@ -18,7 +19,7 @@ export function Card({
   foot = "HELLO 2027",
   paper,
   recipient,
-  personal = false,
+  shareLink,
   hindi = false,
   whatsapp = false,
 }: {
@@ -32,7 +33,7 @@ export function Card({
   foot?: string;
   paper?: number;
   recipient?: string;
-  personal?: boolean;
+  shareLink?: ShareLink;
   hindi?: boolean;
   whatsapp?: boolean;
 }) {
@@ -162,9 +163,10 @@ export function Card({
             Download<span className="pngSuffix"> PNG</span>
           </span>
         </button>
-        {!personal && (
+        {shareLink && (
           <>
             <ShareButton
+              link={shareLink}
               className="btn alt"
               {...(shareFile
                 ? { file: shareFile }

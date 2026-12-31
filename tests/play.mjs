@@ -20,7 +20,8 @@ try {
         value: ({ files }) => files[0]?.type === "image/png",
       });
       Object.defineProperty(navigator, "share", {
-        value: async ({ files }) => {
+        value: async ({ files, text }) => {
+          window.caption = text;
           window.lastShare = files[0].name;
         },
       });
@@ -28,6 +29,19 @@ try {
     const button = (name) => p.getByRole("button", { name, exact: true });
     const click = async (name) =>
       mobile ? button(name).tap() : button(name).click();
+    const share = async (path) => {
+      await p.evaluate(() => {
+        window.caption = undefined;
+      });
+      await click("Share");
+      await p.waitForFunction(() => window.caption);
+      const caption = await p.evaluate(() => window.caption);
+      assert.equal(
+        caption.split(" ").at(-1),
+        "https://hellonewyear.pages.dev/play/" + path,
+      );
+      assert.doesNotMatch(caption, /Mia|Sam|Kai|Soup|Missed the last train/);
+    };
     const go = async (path) => {
       await p.goto(base + path);
       await p.evaluate(() => document.fonts.ready);
@@ -89,7 +103,7 @@ try {
       assert((await label()).includes(name + " Era"));
       if (name === "Main Character") {
         await shot("era");
-        await click("Share");
+        await share("2027-era/");
         await p.waitForFunction(() => window.lastShare === "My-2027-era.png");
       }
       await click("Play again");
@@ -105,7 +119,7 @@ try {
       assert.notEqual(message, last);
       last = message;
       if (sign === "Star") await shot("fortune");
-      await click("Share");
+      await share("fortune/");
       await p.waitForFunction(() => window.lastShare === "My-2027-fortune.png");
       await click("Draw another");
     }
@@ -137,7 +151,7 @@ try {
       ),
     );
     assert.equal(awards.match(/Mia & Sam/g).length, 2);
-    await click("Share");
+    await share("party-games/#most-likely-to");
     await p.waitForFunction(
       () => window.lastShare === "Hello-2027-most-likely-to.png",
     );
@@ -174,6 +188,7 @@ try {
     await p.getByText("4 out of 5").waitFor();
     assert.match(await label(), /Guess the Memory/);
     assert.doesNotMatch(await label(), /Kai|Missed the last train/);
+    await share("party-games/#2026-memory-quiz");
     await click("Other games");
     const pair = await openings.nth(1).textContent();
     await click("Would you rather");
@@ -189,6 +204,7 @@ try {
     }
     assert.equal((await label()).match(/Split vote/g).length, 6);
     await shot("results");
+    await share("party-games/#would-you-rather");
     const [download] = await Promise.all([
       p.waitForEvent("download"),
       click("Download PNG"),

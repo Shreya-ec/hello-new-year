@@ -1,3 +1,4 @@
+import { cardLinks } from "@/lib/shareLinks";
 import { ShareButton } from "@/components/ShareButton";
 import { CopyText } from "@/components/CopyText";
 import { useEffect, useRef, useState } from "react";
@@ -142,6 +143,7 @@ export function PlayPrint({ id, era, message }: PrintProps) {
           <Download /> Download PNG
         </button>
         <ShareButton
+          link={era ? cardLinks.era : cardLinks.fortune}
           className="btn alt"
           canvas={ref}
           name={file}

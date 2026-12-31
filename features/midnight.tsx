@@ -20,6 +20,20 @@ export function Midnight() {
   const drawer = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    function openSharedCard() {
+      if (location.hash !== "#card") return;
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+      show("card");
+    }
+    openSharedCard();
+    window.addEventListener("hashchange", openSharedCard);
+    return () => window.removeEventListener("hashchange", openSharedCard);
+  }, [show]);
+  useEffect(() => {
     if (!panel) return;
     drawer.current?.focus({ preventScroll: true });
     drawer.current?.scrollIntoView({ block: "nearest" });

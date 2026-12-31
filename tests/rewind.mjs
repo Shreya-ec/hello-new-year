@@ -143,7 +143,12 @@ try {
   await page.evaluate(() =>
     Object.defineProperty(navigator, "canShare", { value: () => false }),
   );
-  await expectSharePreview(page, button("Share"), size);
+  await expectSharePreview(
+    page,
+    button("Share"),
+    size,
+    "/reflect/2026-wrapped/",
+  );
   console.log(
     "PASS empty book, save & resume, private release, PNG sharing and fallback",
   );

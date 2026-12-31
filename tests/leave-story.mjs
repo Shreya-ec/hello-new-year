@@ -70,9 +70,10 @@ for (const [width, height, path] of [
   assert.doesNotMatch(await read(), /Doomscrolling|receipts|Unrealistic/);
   await fits();
   await p.evaluate(() => {
+    history.replaceState(history.state, "", "?source=test#private");
     navigator.canShare = ({ files }) => files.length === 1;
-    navigator.share = async ({ files }) => {
-      window.lastShare = [files[0].name, files[0].size, files[0].type];
+    navigator.share = async ({ files, text }) => {
+      window.lastShare = [files[0].name, files[0].size, files[0].type, text];
     };
   });
   await press("Share story");
@@ -81,6 +82,7 @@ for (const [width, height, path] of [
     "Leaving-it-in-2026.png",
     first.length,
     "image/png",
+    "What are you leaving in 2026? https://hellonewyear.pages.dev/reflect/leave-it/",
   ]);
   await p.evaluate(() => (navigator.canShare = () => false));
   await expectSharePreview(p, button("Share story"), first.length);

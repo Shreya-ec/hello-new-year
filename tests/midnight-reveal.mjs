@@ -51,7 +51,8 @@ try {
         value: ({ files }) => files[0]?.type === "image/png",
       });
       Object.defineProperty(navigator, "share", {
-        value: async ({ files }) => {
+        value: async ({ files, text }) => {
+          window.caption = text;
           window.shared = files[0].size;
         },
       });
@@ -151,6 +152,10 @@ try {
     }
     await click("Share");
     await page.waitForFunction(() => window.shared > 10000);
+    assert.equal(
+      await page.evaluate(() => window.caption),
+      "Make your own midnight celebration card. https://hellonewyear.pages.dev/midnight/#card",
+    );
     const [download] = await Promise.all([
       page.waitForEvent("download"),
       click("Download PNG"),

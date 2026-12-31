@@ -88,7 +88,12 @@ try {
     await page.evaluate(() =>
       Object.defineProperty(navigator, "canShare", { value: () => false }),
     );
-    await expectSharePreview(page, btn("Share"));
+    await expectSharePreview(
+      page,
+      btn("Share"),
+      undefined,
+      "/reflect/2026-wrapped/#quick",
+    );
     await tap("Edit answers");
     await tap("A night with friends");
     await tap("Open all six chapters");

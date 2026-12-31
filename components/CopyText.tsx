@@ -13,9 +13,11 @@ function selectText(dialog: HTMLDialogElement | null) {
 export function CopyText({
   text,
   inline = false,
+  label = "Copy text",
 }: {
   text: string;
   inline?: boolean;
+  label?: string;
 }) {
   const [manual, setManual] = useState(false);
   async function copy() {
@@ -32,21 +34,21 @@ export function CopyText({
       <button
         type="button"
         className={inline ? "under" : "icon"}
-        aria-label="Copy text"
-        data-hint={inline ? undefined : "Copy text"}
+        aria-label={label}
+        data-hint={inline ? undefined : label}
         onClick={copy}
       >
-        {inline ? "Copy text" : <Copy size={18} />}
+        {inline ? label : <Copy size={18} />}
       </button>
       {manual &&
         createPortal(
           <dialog
-            aria-label="Copy text"
+            aria-label={label}
             onClose={() => setManual(false)}
             onKeyDown={(event) => event.stopPropagation()}
             ref={selectText}
           >
-            <h2>Copy text</h2>
+            <h2>{label}</h2>
             <p>
               Automatic copying is unavailable. Use your device’s Copy command
               on the selected text.

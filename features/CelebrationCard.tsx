@@ -1,4 +1,5 @@
 "use client";
+import { cardLinks } from "@/lib/shareLinks";
 import { memo } from "react";
 import { Card } from "@/components/Card";
 import { signature } from "@/lib/greetingThemes";
@@ -24,6 +25,7 @@ const CelebrationCard = memo(function CelebrationCard({
         />
       </label>
       <Card
+        shareLink={cardLinks.midnight}
         title="Happy New Year 2027!"
         paper={signature}
         artwork="/sky.webp"

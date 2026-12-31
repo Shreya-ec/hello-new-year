@@ -1,42 +1,47 @@
 "use client";
 
+import { CopyText } from "./CopyText";
 import { insight } from "@/lib/insights";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Copy, Share2, X } from "lucide-react";
 import { png } from "@/lib/export";
 import { notice } from "@/lib/notice";
-import { publicSite } from "@/lib/site";
+import type { ShareLink } from "@/lib/shareLinks";
 
-// Only link to public destinations. A visitor's URL can contain a jar invite.
-export function shareCaption() {
-  const origin = publicSite?.origin ?? "https://hellonewyear.pages.dev";
-  switch (location.pathname.replace(/\/$/, "")) {
-    case "/create/greeting":
-      return (
-        "Create and share your own New Year wish at " +
-        origin +
-        "/create/greeting/"
-      );
-    case "/play/wish-jar":
-      return "Start your own Wish Jar at " + origin + "/play/wish-jar/";
-    default:
-      return "Celebrate the New Year with me at " + origin + "/";
-  }
+export function ShareCaption({ link }: { link: ShareLink }) {
+  return (
+    <div className="text-center">
+      <p className="shareCaption">
+        {link.prompt}{" "}
+        <a
+          className="underline"
+          href={link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {link.url}
+        </a>
+      </p>
+      <CopyText text={link.url} inline label="Copy link" />
+    </div>
+  );
 }
 
-// Return false only when the caller should offer a manual fallback.
-export async function shareFiles(files: File[]) {
+// Some mobile share sheets accept the image but reject a caption.
+// In that case keep the link available for copying separately.
+export async function shareFiles(files: File[], link: ShareLink) {
   insight("share");
   try {
-    if (!navigator.share || !navigator.canShare?.({ files })) return false;
-    const data = { files, text: shareCaption() };
-    await navigator.share(navigator.canShare(data) ? data : { files });
-    return true;
+    if (!navigator.share || !navigator.canShare?.({ files })) return "manual";
+    const data = { files, text: link.prompt + " " + link.url };
+    const withCaption = navigator.canShare(data);
+    await navigator.share(withCaption ? data : { files });
+    return withCaption ? "shared" : "imageOnly";
   } catch (error) {
-    if ((error as Error)?.name === "AbortError") return true;
+    if ((error as Error)?.name === "AbortError") return "cancelled";
     insight("shareFail");
-    return false;
+    return "manual";
   }
 }
 
@@ -46,6 +51,7 @@ type ShareSource =
 
 export function ShareButton(
   props: ShareSource & {
+    link: ShareLink;
     className?: string;
     disabled?: boolean;
     story?: boolean;
@@ -53,6 +59,7 @@ export function ShareButton(
 ) {
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<File>();
+  const [imageOnly, setImageOnly] = useState(false);
 
   async function share() {
     setBusy(true);
@@ -65,9 +72,10 @@ export function ShareButton(
         file = new File([image], props.name + ".png", { type: "image/png" });
       }
       if (!file) return;
-      if (await shareFiles([file])) return;
+      const result = await shareFiles([file], props.link);
+      setImageOnly(result === "imageOnly");
       // A blocked or unavailable share sheet must never initiate a download.
-      setPreview(file);
+      if (result === "manual") setPreview(file);
     } catch {
       insight("shareFail");
       notice("Couldn’t prepare the image. Please try again.");
@@ -87,16 +95,29 @@ export function ShareButton(
         <Share2 aria-hidden size={16} />
         <span>{props.story ? "Share story" : "Share"}</span>
       </button>
+      {imageOnly && <CopyText text={props.link.url} inline label="Copy link" />}
       {preview &&
         createPortal(
-          <SharePreview file={preview} close={() => setPreview(undefined)} />,
+          <SharePreview
+            file={preview}
+            link={props.link}
+            close={() => setPreview(undefined)}
+          />,
           document.body,
         )}
     </>
   );
 }
 
-function SharePreview({ file, close }: { file: File; close: () => void }) {
+function SharePreview({
+  file,
+  link,
+  close,
+}: {
+  file: File;
+  link: ShareLink;
+  close: () => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const [message, setMessage] = useState("");
@@ -142,7 +163,7 @@ function SharePreview({ file, close }: { file: File; close: () => void }) {
         </button>
       </div>
       <img ref={image} alt="Full resolution card" />
-      <p className="shareCaption">{shareCaption()}</p>
+      <ShareCaption link={link} />
       <p role="status">
         {message ||
           (touch
