@@ -1,13 +1,11 @@
 "use client";
-import { cardLinks } from "@/lib/shareLinks";
-import { CopyText } from "@/components/CopyText";
 import { insight } from "@/lib/insights";
 import { activities, exploreTabs } from "@/lib/navigation";
 import { useState, useEffect, useRef } from "react";
 import { useSelection } from "@/components/ReturnPlace";
 import Link from "next/link";
 import { Result, muse } from "@/components/Choices";
-import { ArrowRight, Check, RotateCcw, Share2, X } from "lucide-react";
+import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import { winner } from "@/lib/quiz";
 import { Stage, Oracle, signs } from "./PlayArt";
 import { PlayPrint } from "./PlayPrint";
@@ -145,7 +143,7 @@ const eras = [
     "I can choose what gets my attention.",
     "Spend a whole weekend offline.",
   ],
-];
+] as const;
 const quiz = [
   [
     "A free Sunday. Where are you?",
@@ -201,41 +199,6 @@ const routes = [
   ["Host a game", activities.games.href],
   ["Try a reset", activities.reset.href],
 ];
-function ShareEraText({ text }: { text: string }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  async function share() {
-    insight("share");
-    if (navigator.share) {
-      try {
-        await navigator.share({ text });
-        return;
-      } catch (error) {
-        if ((error as Error)?.name === "AbortError") return;
-        insight("shareFail");
-      }
-    }
-    dialog.current?.showModal();
-  }
-  return (
-    <>
-      <button type="button" className="btn" onClick={share}>
-        <Share2 aria-hidden /> Share as text
-      </button>
-      <dialog ref={dialog} className={s.textPreview} aria-label="Share as text">
-        <div className="dialogBar">
-          Share as text
-          <form method="dialog">
-            <button className="icon" aria-label="Close">
-              <X aria-hidden />
-            </button>
-          </form>
-        </div>
-        <p>{text}</p>
-        <CopyText inline text={text} label="Copy result and quiz link" />
-      </dialog>
-    </>
-  );
-}
 
 export function Era() {
   const [answers, set] = useSelection("era", []);
@@ -244,7 +207,7 @@ export function Era() {
   const n = answers.length,
     picks = answers.filter((i) => i >= 0),
     id = winner(picks);
-  const [name, desc, goal, affirm, idea] = eras[id];
+  const era = eras[id];
   const order = Array.from({ length: 6 }, (_, i) => (i + 2 * n) % 6);
   useEffect(() => {
     if (selected === null) return;
@@ -336,29 +299,8 @@ export function Era() {
         <Result>
           {picks.length ? (
             <div className={s.outcome}>
-              <div className={s.reveal}>
-                <span className={s.welcome}>Welcome to your</span>
-                <h2 data-long={name.length > 10 || undefined}>
-                  {name} <em>Era</em>
-                </h2>
-                <p>{desc}</p>
-                <dl>
-                  <dt>Your first move</dt>
-                  <dd>{goal}</dd>
-                  <dt>For the bucket list</dt>
-                  <dd>{idea}</dd>
-                </dl>
-                <ShareEraText
-                  text={[
-                    "Welcome to your " + name + " Era",
-                    desc,
-                    "Your first move\n" + goal,
-                    "For the bucket list\n" + idea,
-                    cardLinks.era.prompt + " " + cardLinks.era.url,
-                  ].join("\n\n")}
-                />
-              </div>
-              <PlayPrint era={name} id={id} message={affirm} />
+              <h2 className="sr-only">{era[0]} Era</h2>
+              <PlayPrint id={id} era={era} />
               <div className={s.eraFooter}>
                 {routes[id][1] === activities.reset.href && (
                   <Link

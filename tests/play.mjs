@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import sharp from "sharp";
+import { readFile } from "node:fs/promises";
 const browser = await chromium.launch({ channel: "chrome" });
 const base = process.env.BASE || "http://127.0.0.1:3177/";
 const errors = [];
@@ -16,15 +17,18 @@ try {
     p.setDefaultTimeout(8000);
     p.on("pageerror", (err) => errors.push(err.message));
     await p.addInitScript(() => {
+      const paint = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+        if (this.canvas.height === 1920 && this.canvas.width === 1080)
+          (this.canvas.eraWords ??= []).push({ text, colour: this.fillStyle });
+        return paint.call(this, text, ...args);
+      };
       Object.defineProperty(navigator, "canShare", {
         value: ({ files }) => files[0]?.type === "image/png",
       });
       Object.defineProperty(navigator, "share", {
         value: async ({ files, text }) => {
-          if (!files) {
-            window.eraText = text;
-            return;
-          }
+          window.lastFile = files[0];
           window.caption = text;
           window.lastShare = files[0].name;
         },
@@ -105,33 +109,37 @@ try {
       for (let i = 0; i < 4; i++) await click("Skip");
       await p.getByRole("heading", { name: name + " Era" }).waitFor();
       assert((await label()).includes(name + " Era"));
-      const intro = p.getByText("Welcome to your", { exact: true });
-      const print = p.locator("canvas");
-      const writeup = await intro
-        .locator("..")
-        .locator(":scope > p, dd")
-        .allTextContents();
-      if (mobile) {
-        const buttonBox = await button("Share as text").boundingBox();
-        assert(buttonBox.y + buttonBox.height <= (await print.boundingBox()).y);
-      }
-      await click("Share as text");
-      const sharedText = await p.evaluate(() => window.eraText);
-      assert.equal(
-        sharedText,
-        [
-          "Welcome to your " + name + " Era",
-          writeup[0],
-          "Your first move\n" + writeup[1],
-          "For the bucket list\n" + writeup[2],
-          "What’s your 2027 era? https://hellonewyear.pages.dev/play/2027-era/",
-        ].join("\n\n"),
+      assert.equal(await button("Share as text").count(), 0);
+      assert.equal(await button("Copy text").count(), 0);
+      await share("2027-era/");
+      assert.equal(await p.evaluate(() => window.lastShare), "My-2027-era.png");
+      const lettering = await p.locator("canvas").evaluate((c) => c.eraWords);
+      const words = lettering.map(({ text }) => text).join(" ");
+      const colours = lettering.map(({ colour }) => colour);
+      assert.equal(new Set(colours.slice(0, 3)).size, 3, name);
+      const normalize = (text) => text.toLowerCase().replace(/[:\s]/g, "");
+      assert(normalize(words).includes(normalize(await label())), name);
+      assert(words.includes("hellonewyear.pages.dev/play/2027-era/"));
+      const [file] = await Promise.all([
+        p.waitForEvent("download"),
+        click("Download PNG"),
+      ]);
+      const bytes = await readFile(await file.path());
+      const meta = await sharp(bytes).metadata();
+      assert.deepEqual(
+        [meta.width, meta.height, meta.format],
+        [1080, 1920, "png"],
       );
-      if (name === "Main Character") {
-        await shot("era");
-        await share("2027-era/");
-        await p.waitForFunction(() => window.lastShare === "My-2027-era.png");
-      }
+      const shared = await p.evaluate(async () => {
+        const reader = new FileReader();
+        const loaded = new Promise(
+          (resolve) => (reader.onload = () => resolve(reader.result)),
+        );
+        reader.readAsDataURL(window.lastFile);
+        return loaded;
+      });
+      assert(bytes.equals(Buffer.from(shared.split(",")[1], "base64")));
+      if (name === "Main Character") await shot("era");
       await click("Play again");
     }
     await go("play/fortune/");
