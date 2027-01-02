@@ -62,7 +62,7 @@
     border-color var(--ease),
     background-color var(--ease);
 }
-/* The first invitation is the one to send to friends. */
+/* Give the first activity in the homepage preview a little more emphasis. */
 .menu[data-preview] .options a:first-child {
   --surface: #ffe6e9;
   --edge: #bd7b8c91;

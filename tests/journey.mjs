@@ -36,7 +36,8 @@ for (const width of [390, 820, 1440]) {
   await page.goto(base);
   await turn();
   for (const [label, href] of [
-    ["Create a Wish Jar", "/play/wish-jar/"],
+    ["Take the Era Quiz", "/play/2027-era/"],
+    ["My Bucket List", "/create/bucket-list/"],
     ["Start creating", "/create/vision-board/#template-0"],
     ["Create my Wish Jar", "/play/wish-jar/"],
     ["Bucket List", "/create/bucket-list/"],
@@ -45,24 +46,35 @@ for (const width of [390, 820, 1440]) {
     ["Discover your era", "/play/2027-era/"],
     ["Reveal your fortune", "/play/fortune/"],
     ["Party Games", "/play/party-games/"],
-    ["Celebrate with me", "/midnight/"],
   ]) {
     assert.equal(await link(label).getAttribute("href"), href, label);
   }
-  await click(link("Create a Wish Jar"));
-  await page.waitForURL("**/play/wish-jar/");
-  await page.getByLabel("First name or nickname").waitFor();
-  await click(button("Back"));
-  await page.locator(".book[data-sheet=night]").waitFor();
-  await click(link("Let’s begin"));
-  await page.waitForURL("**/#stories");
+  for (const [name, path, firstChoice] of [
+    ["Take the Era Quiz", "play/2027-era/", "Under a blanket"],
+    ["My Bucket List", "create/bucket-list/", "Travel"],
+  ]) {
+    await click(link(name));
+    await page.waitForURL(base + path);
+    await button(firstChoice).waitFor();
+    await click(button("Back"));
+    await page.locator(".book[data-sheet=night]").waitFor();
+  }
+  await click(link("Vision Board"));
+  await page.waitForURL("**/#dream");
   await page.waitForFunction(
     () =>
-      Math.abs(document.querySelector("#stories").getBoundingClientRect().top) <
+      Math.abs(document.querySelector("#dream").getBoundingClientRect().top) <
       1,
   );
   assert.equal(await page.locator("#wishing").count(), 0);
-  assert.equal(await page.locator("#celebrate button").count(), 0);
+  assert.equal(
+    await page
+      .locator(
+        "#celebrate, .book .count, [role=timer], header a[href*=midnight]",
+      )
+      .count(),
+    0,
+  );
   assert.equal(await link("Guided Reset").count(), 0);
   assert.equal(await link("Wallpapers & Printables").count(), 0);
   await click(link("All creative tools"));
@@ -74,7 +86,7 @@ for (const width of [390, 820, 1440]) {
   assert.match(await page.locator(".rest").innerText(), /Return five/);
   await page.goto(base);
   await turn();
-  await click(link("Let’s begin"));
+  await click(link("Vision Board"));
   await click(link("Revisit my year"));
   await click(button("A trip"));
   await click(button("Continue"));
@@ -89,7 +101,7 @@ for (const width of [390, 820, 1440]) {
     assert.equal(await button("Menu").isVisible(), false);
     await click(button("Privacy & saved work"));
   } else {
-    await click(link("Let’s begin"));
+    await click(link("Vision Board"));
     await click(button("Saved work"));
   }
   await click(link("Rewind 2026"));
@@ -133,11 +145,6 @@ for (const width of [390, 820, 1440]) {
   await turn();
   await click(link("Reveal your fortune"));
   await page.waitForURL("**/play/fortune/");
-  await page.goto(base + "#celebrate");
-  await turn();
-  await click(link("Celebrate with me"));
-  await page.waitForURL("**/midnight/");
-  await page.locator("select").waitFor();
   await page.close();
   console.log("PASS Wish Jar, Create, saved work, traditions", width);
 }

@@ -29,7 +29,7 @@ try {
     });
     await p.goto(base);
     await button("Turn the page to the midnight sky").press("Enter");
-    await link("Let’s begin").click();
+    await link("Vision Board").click();
     const before = await center(link("Party Games"));
     await link("Party Games").click();
     await button("Would you rather").waitFor();

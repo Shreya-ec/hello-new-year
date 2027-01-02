@@ -38,10 +38,10 @@ html:has(.book:not([data-sheet="night"])) {
   .shell:has(.journey) footer {
     scroll-snap-align: end;
   }
-  /* Keep Midnight as the last stop on touch screens. Its extended snap
+  /* Keep the world preview as the last stop on touch screens. Its extended snap
      area lets a short swipe rest anywhere through the feedback and footer. */
   @media (pointer: coarse), (max-width: 740px) {
-    #celebrate {
+    #traditions {
       scroll-margin-bottom: 100lvh;
     }
     .shell:has(.journey) footer {
@@ -55,8 +55,7 @@ html:has(.book:not([data-sheet="night"])) {
     & > h2 span,
     & > h2 em,
     & > .heroLead,
-    & .btn,
-    & > .count {
+    & .btn {
       animation: nightCopy 320ms ease-out 80ms backwards;
     }
     & > h2 em {
@@ -70,9 +69,6 @@ html:has(.book:not([data-sheet="night"])) {
     }
     & .btn.alt {
       animation-delay: 520ms;
-    }
-    & > .count {
-      animation-delay: 600ms;
     }
   }
   @keyframes nightCopy {
@@ -108,13 +104,6 @@ html:has(.book:not([data-sheet="night"])) {
 }
 /* Keep the reveal centred on the same sheet, even as phone toolbars move. */
 @media (orientation: portrait) and (max-width: 580px) {
-  .book .centered .count {
-    top: 20%;
-  }
-  .book .centered .digits {
-    font-size: clamp(1.8rem, min(9.6vw, 4.8svh), 2.7rem);
-    font-variant-numeric: tabular-nums;
-  }
   .book .centered .heroCopy {
     gap: clamp(8px, 1.75svh, 18px);
   }
@@ -127,12 +116,7 @@ html:has(.book:not([data-sheet="night"])) {
     font-size: clamp(0.93rem, 4vw, 1.05rem);
     margin: 0 auto 0.6svh;
   }
-  .book .centered .actions {
-    gap: 10px;
-  }
   .book .centered .actions .btn {
-    width: min(82%, 20rem);
-    min-width: 0;
     min-height: 50px;
     font-size: 1rem;
   }
@@ -166,7 +150,7 @@ html:has(.book:not([data-sheet="night"])) {
     font-size: 0.89rem;
   }
 }
-/* Leave space below both actions on compact phones in either orientation. */
+/* Leave space below the actions on compact phones in either orientation. */
 @media (max-width: 400px) and (max-height: 690px),
   (max-width: 690px) and (max-height: 400px) {
   .heroLead {
@@ -182,28 +166,10 @@ html:has(.book:not([data-sheet="night"])) {
   .book .centered .heroCopy {
     gap: 1.7svh;
   }
-  .book .centered .actions .btn {
-    min-width: 0;
-    width: min(44vw, 15rem);
-  }
 }
 @media (max-width: 519px) and (max-height: 550px) {
   .book .centered .heroCopy > h2 {
     font-size: 5vw;
-  }
-  .book .centered .actions {
-    flex-direction: row;
-    gap: 6px;
-  }
-  .book .centered .actions .btn {
-    padding: 3px 6px;
-    min-width: 0;
-    width: 43%;
-    font-size: 0.78rem;
-    line-height: 1.2;
-  }
-  .book .centered .actions svg {
-    display: none;
   }
 }
 
@@ -230,9 +196,6 @@ html:has(.book:not([data-sheet="night"])) {
   overflow: clip;
   background: var(--sky);
 }
-.book .heroCopy .count .eyebrow b {
-  display: none;
-}
 
 .shell:has(.journey) footer {
   color: #fff6e6;
@@ -243,18 +206,15 @@ html:has(.book:not([data-sheet="night"])) {
   color: #f6d69c;
 }
 #stories {
-  scroll-margin-top: 0;
-  padding-top: var(--chapter-offset);
-  min-height: 100svh;
   align-content: center;
   /* Let native scrolling carry the colour shift. No fixed background
      layers or scroll-driven repaints on phones. */
   background:
     var(--grain),
-    linear-gradient(#fcf8ef, var(--album-blush) 55%, var(--studio-lilac));
+    linear-gradient(var(--studio-lilac), var(--album-blush) 55%, #fcf8ef);
 }
 #dream {
-  background: var(--grain), linear-gradient(var(--studio-lilac) 44%, #d1c9e1);
+  background: var(--grain), linear-gradient(#faf5f2, var(--studio-lilac) 80%);
   padding-bottom: clamp(20px, 3svh, 44px);
 }
 #dream > div {
@@ -267,7 +227,6 @@ html:has(.book:not([data-sheet="night"])) {
   padding-block: clamp(24px, 4svh, 52px);
 }
 
-/* Reserve the illustrated sky for Midnight. */
 #traditions,
 #play {
   position: relative;
@@ -313,22 +272,12 @@ html:has(.book:not([data-sheet="night"])) {
 #play {
   background:
     var(--grain),
-    linear-gradient(
-      var(--sky),
-      var(--theatre-plum) 46%,
-      var(--jar-paper)
-    );
+    linear-gradient(var(--sky), var(--theatre-plum) 46%, var(--jar-paper));
 }
 #play > div {
   background: none;
   min-height: 0;
   padding-block: 18px clamp(26px, 4svh, 58px);
-}
-#celebrate {
-  background: var(--sky);
-}
-#celebrate > div {
-  background: transparent;
 }
 
 /* Keep the chapter bar out of the layout on both sides of the hero boundary. */
@@ -415,8 +364,7 @@ html:has(.book:not([data-sheet="night"])) {
   .coverNav:is(
     [data-reading="traditions"],
     [data-reading="play"],
-    [data-reading="wish-jar"],
-    [data-reading="celebrate"]
+    [data-reading="wish-jar"]
   ) {
   --reading-fold: #d9b96c;
   background: #19122f;
@@ -440,14 +388,19 @@ html:has(.book:not([data-sheet="night"])) {
 .coverNav:is(
     [data-reading="traditions"],
     [data-reading="play"],
-    [data-reading="wish-jar"],
-    [data-reading="celebrate"]
+    [data-reading="wish-jar"]
   )
   #main-nav
   a:is(:hover, [aria-current]) {
   color: var(--champagne);
 }
-.journey > section:not(#stories) {
+.journey > section:first-child {
+  scroll-margin-top: 0;
+  padding-top: var(--chapter-offset);
+  min-height: 100svh;
+  align-content: center;
+}
+.journey > section:not(:first-child) {
   scroll-margin-top: var(--chapter-offset);
 }
 .journey :is(button, a, input, textarea, select) {
@@ -575,30 +528,6 @@ html:has(.book:not([data-sheet="night"])) {
   }
 }
 
-/* A changing digit rolls into its fixed cell. The labels and colons stay put. */
-.counterValue {
-  display: inline-flex;
-  vertical-align: top;
-  overflow: clip;
-}
-.counterValue > span {
-  width: 1ch;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .book[data-sheet="night"] .counterValue > span {
-    animation: countIn 270ms cubic-bezier(0.2, 0.7, 0.28, 1);
-  }
-}
-@keyframes countIn {
-  from {
-    transform: translateY(-65%);
-    opacity: 0.3;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
 @media (max-width: 740px) {
   .book .centered .heroCopy .actions {
     margin-top: clamp(5px, calc(4svh - 17px), 20px);
@@ -640,16 +569,13 @@ html:has(.book:not([data-sheet="night"])) {
     margin-top: 1svh;
   }
 }
-@media (min-width: 1001px) and (min-height: 661px) {
-  .book .centered .actions .btn {
-    min-width: 202px;
-  }
-}
 
 /* Short phones have room for two columns once rotated. Keep the reading
    area clear of the fixed header and leave the controls thumb-sized. */
 @media (min-width: 520px) and (max-height: 500px) {
-  #dream,
+  #dream {
+    padding-bottom: 8px;
+  }
   #traditions,
   #play > div {
     padding-block: 8px;
@@ -688,5 +614,60 @@ html:has(.book:not([data-sheet="night"])) {
   }
   .shell:has(.journey) footer {
     min-height: 76px;
+  }
+}
+
+@media (max-width: 330px) {
+  .shell:has(.journey) footer {
+    display: grid;
+    font-size: 0.8rem;
+    padding-inline: 4%;
+  }
+  .shell:has(.journey) footer button {
+    gap: 4px;
+  }
+}
+
+/* Keep the quiz prominent and both planning shortcuts within thumb reach. */
+.book .centered .heroCopy .actions {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+}
+.book .centered .heroCopy .actions .btn {
+  min-width: 0;
+  width: auto;
+}
+@media (orientation: portrait) and (max-width: 680px) {
+  .book .centered .heroCopy .actions {
+    width: min(90%, 22rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .book .centered .heroCopy .actions > :first-child {
+    grid-column: 1 / -1;
+  }
+  .book .centered .heroCopy .actions .btn.alt {
+    font-size: clamp(0.84rem, 3.8vw, 0.98rem);
+    gap: 5px;
+    padding-inline: 4px;
+  }
+}
+@media (orientation: landscape) and (max-width: 780px), (max-height: 550px) {
+  .book .centered .heroCopy .actions {
+    width: min(96%, 41rem);
+    gap: 6px;
+    grid-template-columns: 1.15fr 1fr 1fr;
+  }
+  .book .centered .heroCopy .actions .btn {
+    padding: 6px 4px;
+    font-size: clamp(0.78rem, 2.4vw, 0.95rem);
+    gap: 4px;
+    min-height: 44px;
+  }
+  .book .centered .heroCopy .actions svg {
+    display: none;
+  }
+  .book .centered .heroCopy .actions > :first-child {
+    grid-column: auto;
   }
 }

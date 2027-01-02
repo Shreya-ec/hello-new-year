@@ -96,7 +96,7 @@ export function Play({ home = false }: { home?: boolean }) {
           </button>
           <div className={s.bill}>
             {(home
-              ? [activities.fortune, activities.era, activities.games]
+              ? [activities.era, activities.fortune, activities.games]
               : hubs.play
             ).map((item) => {
               const { href, label } = item;

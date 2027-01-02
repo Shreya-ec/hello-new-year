@@ -22,7 +22,7 @@ try {
     };
     await page.goto(base);
     await page.locator(".pageGrip").press("Enter");
-    await link("Let’s begin").tap();
+    await link("Vision Board").tap();
     await button("Menu").waitFor();
     const nav = page.locator("#main-nav");
     assert.equal(await nav.isVisible(), false);
@@ -37,9 +37,9 @@ try {
         "Create",
         "Creative tools",
         [
-          "Greeting Cards",
-          "Letter to Future Self",
           "Bucket List",
+          "Letter to Future Self",
+          "Greeting Cards",
           "All creative tools",
         ],
         "create/future-self/",

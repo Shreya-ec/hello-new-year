@@ -44,7 +44,7 @@ try {
     assert(await page.locator("footer").isVisible());
     const hello = page.locator("header .brandHello");
     const initial = await hello.boundingBox();
-    for (const id of ["dream", "traditions", "play", "celebrate", "stories"]) {
+    for (const id of ["dream", "traditions", "play", "wish-jar", "stories"]) {
       await page
         .locator("#" + id)
         .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));

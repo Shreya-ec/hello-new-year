@@ -3,8 +3,7 @@ import { preload } from "react-dom";
 import Link from "next/link";
 import { activities } from "@/lib/navigation";
 import { ChapterLink } from "./ChapterLink";
-import { ArrowDown } from "lucide-react";
-import { useClock, Clock } from "./Clock";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import PageTurn from "./PageTurn";
 
 function Year({
@@ -23,7 +22,6 @@ function Year({
   );
 }
 function NewYear() {
-  const clock = useClock();
   return (
     <div className="intro">
       <Year night />
@@ -33,29 +31,22 @@ function NewYear() {
           <em>A thousand possibilities.</em>
         </h2>
         <p className="heroLead">
-          Your little corner of the internet to dream, reflect and celebrate.
+          Pick five photos to discover your era for the year ahead.
         </p>
         <div className="actions">
-          <ChapterLink prefetch={false} className="btn" href="#stories">
-            Let’s begin <ArrowDown aria-hidden />
+          <Link prefetch={false} className="btn" href={activities.era.href}>
+            Take the Era Quiz <ArrowUpRight aria-hidden />
+          </Link>
+          <ChapterLink prefetch={false} className="btn alt" href="#dream">
+            Vision Board <ArrowDown aria-hidden />
           </ChapterLink>
           <Link
             prefetch={false}
             className="btn alt"
-            href={activities.wishes.href}
+            href={activities.bucket.href}
           >
-            Create a Wish Jar
+            My Bucket List <ArrowUpRight aria-hidden />
           </Link>
-        </div>
-        <div className="count">
-          {!clock.done && (
-            <div className="eyebrow">
-              <b />
-              Countdown to 2027
-              <b />
-            </div>
-          )}
-          <Clock clock={clock} animate />
         </div>
       </div>
     </div>

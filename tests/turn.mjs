@@ -107,7 +107,7 @@ for (const [width, height] of [
   );
   assert.equal(
     await page.locator(".nextSheet .heroLead").textContent(),
-    "Your little corner of the internet to dream, reflect and celebrate.",
+    "Pick five photos to discover your era for the year ahead.",
   );
   const checkCover = async (previous = false) => {
     assert.equal(await page.locator(".coverNav").isVisible(), false);
@@ -244,13 +244,13 @@ for (const [width, height] of [
   assert.equal(await bar.isVisible(), false);
   assert(await bar.evaluate((el) => el.inert));
   await scrollPastHero(0);
-  await page.locator('header[data-reading="stories"]').waitFor();
+  await page.locator('header[data-reading="dream"]').waitFor();
   await page.waitForFunction(() => {
     const bar = document.querySelector(".coverNav");
     return bar.getBoundingClientRect().top === 0 && !bar.inert;
   });
   assert(await page.getByRole("button", { name: "Ambient sound" }).isVisible());
-  assert.equal(await page.locator("nav a").count(), 5);
+  assert.equal(await page.locator("nav a").count(), 4);
   await scrollPastHero(30);
   await bar.waitFor({ state: "hidden" });
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));

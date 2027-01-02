@@ -20,8 +20,8 @@ try {
     await page.goto(base);
     await page.locator('.book[data-cover="compact"]').waitFor();
     await page.touchscreen.tap(width - 30, 28);
-    await page.getByRole("link", { name: "Let’s begin" }).tap();
-    await page.locator('header[data-reading="stories"]').waitFor();
+    await page.getByRole("link", { name: "Vision Board" }).tap();
+    await page.locator('header[data-reading="dream"]').waitFor();
     const client = await page.context().newCDPSession(page);
     async function swipe(target) {
       const r = await target.boundingBox();
@@ -37,14 +37,7 @@ try {
         touchPoints: [],
       });
     }
-    for (const id of [
-      "stories",
-      "dream",
-      "traditions",
-      "play",
-      "wish-jar",
-      "celebrate",
-    ]) {
+    for (const id of ["stories", "dream", "traditions", "play", "wish-jar"]) {
       const section = page.locator("#" + id);
       await section.evaluate((e) =>
         e.scrollIntoView({ behavior: "instant", block: "start" }),

@@ -23,12 +23,16 @@ try {
     await page.locator(".pageGrip").press("Enter");
     await page.locator('.book[data-sheet="night"]').waitFor();
     await page.evaluate(() => document.fonts.ready);
-    const digits = page.locator(".heroCopy .counterValue");
-    await page.waitForFunction(
-      () =>
-        document.querySelector(".heroCopy .counterValue:last-of-type") &&
-        [...document.querySelectorAll(".heroCopy .counterValue")].at(-1)
-          .textContent === "12",
+    await page.locator(".heroCopy a").last().waitFor({ state: "visible" });
+    assert.equal(
+      await page.locator(".book .count, [role=timer], #celebrate").count(),
+      0,
+    );
+    assert.deepEqual(
+      (await page.locator(".heroCopy a").allTextContents()).map((label) =>
+        label.trim(),
+      ),
+      ["Take the Era Quiz", "Vision Board", "My Bucket List"],
     );
     const lead = await page.locator(".heroLead").boundingBox();
     assert.equal(Boolean(lead), showsLead);
@@ -38,34 +42,12 @@ try {
       const copy = lead ?? (await page.locator(".heroCopy h2").boundingBox());
       assert(actions.y - copy.y - copy.height >= 12);
     }
-    const last = digits.last();
-    const position = await last.boundingBox();
-    const cells = last.locator("span");
-    const tens = await cells.first().elementHandle();
-    const ones = await cells.last().elementHandle();
-    await page.clock.setFixedTime(new Date("2026-12-31T23:59:49Z"));
+    await page.clock.setFixedTime(new Date("2027-01-02T00:00:00Z"));
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-    await page.waitForFunction(
-      () =>
-        [...document.querySelectorAll(".heroCopy .counterValue")].at(-1)
-          .textContent === "11",
-    );
-    assert(await tens.evaluate((el) => el.isConnected));
-    assert(!(await ones.evaluate((el) => el.isConnected)));
-    const motion = () =>
-      cells.last().evaluate((el) => getComputedStyle(el).animationName);
-    assert.equal(await motion(), "countIn");
-    assert.deepEqual(await last.boundingBox(), position);
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    assert.equal(await motion(), "none");
-    await page.clock.setFixedTime(new Date("2027-01-01T00:00:00Z"));
-    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-    await page.locator(".heroCopy").getByText("Happy New Year!").waitFor();
+    assert.equal(await page.locator(".heroCopy a:visible").count(), 3);
+    assert.equal(await page.getByRole("timer").count(), 0);
     await page.close();
-    console.log(
-      "PASS hero spacing, ticking digits, stable labels, reduced motion and rollover",
-      width,
-    );
+    console.log("PASS January shortcuts, spacing and no countdown", width);
   }
 } finally {
   await browser.close();

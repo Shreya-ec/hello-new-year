@@ -113,13 +113,11 @@ try {
     assert.notEqual(await sample.innerText(), message);
     await page.waitForTimeout(190);
     await shot("pop");
-    await section("celebrate");
-    await seen("roll");
-    await seen("trail");
+    await section("traditions");
     await page.waitForSelector("#wish-jar [data-in-view]", {
       state: "detached",
     });
-    await shot("midnight");
+    await shot("world");
     await page.getByRole("button", { name: "Send a heart" }).click();
     await seen("sendLove");
     await section("stories");
@@ -148,7 +146,7 @@ try {
     console.log(
       "PASS",
       width,
-      "entry, preview, jar, clock, heart, offscreen and reduced motion",
+      "entry, preview, jar, heart, offscreen and reduced motion",
     );
     await page.close();
   }

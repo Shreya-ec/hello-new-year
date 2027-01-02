@@ -313,24 +313,38 @@ export function Frame({ children }: { children: React.ReactNode }) {
           <Logo />
         </div>
         <nav id="main-nav" aria-label="Main" className={open ? "open" : ""}>
-          {primary.map((item) => (
-            <ChapterLink
-              prefetch={false}
-              key={item.href}
-              aria-current={
-                path === "/"
-                  ? (reading === "wish-jar" ? "play" : reading) === item.anchor
-                    ? "location"
-                    : undefined
-                  : section === item
-                    ? "page"
-                    : undefined
-              }
-              href={"/#" + item.anchor}
-            >
-              {item.label}
-            </ChapterLink>
-          ))}
+          {primary.map((item) =>
+            item.href === "/midnight" ? (
+              !home && (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  prefetch={false}
+                  aria-current={section === item ? "page" : undefined}
+                >
+                  {item.label}
+                </Link>
+              )
+            ) : (
+              <ChapterLink
+                prefetch={false}
+                key={item.href}
+                aria-current={
+                  path === "/"
+                    ? (reading === "wish-jar" ? "play" : reading) ===
+                      item.anchor
+                      ? "location"
+                      : undefined
+                    : section === item
+                      ? "page"
+                      : undefined
+                }
+                href={"/#" + item.anchor}
+              >
+                {item.label}
+              </ChapterLink>
+            ),
+          )}
           {home && (
             <button className="menuSaved" onClick={library}>
               Saved work <Bookmark size={17} aria-hidden />
@@ -350,15 +364,15 @@ export function Frame({ children }: { children: React.ReactNode }) {
           )}
           <Sound />
           {path !== "/" && (
-            <ChapterLink
+            <Link
               prefetch={false}
-              href="/#celebrate"
+              href="/midnight"
               className="mid"
               aria-current={path.startsWith("/midnight") ? "page" : undefined}
             >
               <MoonStar size={18} aria-hidden />
               <span>Midnight</span>
-            </ChapterLink>
+            </Link>
           )}
           <button
             aria-label="Menu"
@@ -431,7 +445,8 @@ export function Frame({ children }: { children: React.ReactNode }) {
         </div>
         <h2>{confirming ? "Clear all saved work?" : "Your saved work"}</h2>
         <p>
-          Your work is saved in this browser. Download anything you want to keep.
+          Your work is saved in this browser. Download anything you want to
+          keep.
         </p>
         <p>
           Keep your Wish Jar code safe. Clearing saved work won’t delete your

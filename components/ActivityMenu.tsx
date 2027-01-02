@@ -13,13 +13,14 @@ import { activities } from "@/lib/navigation";
 import styles from "./ActivityMenu.module.css";
 
 const { bucket, letter, greeting, goodies, reset, leave, journal } = activities;
-const featured = [
-  [greeting, HeartHandshake, "Send a wish on WhatsApp"],
-  [letter, Mail, "A note to open later"],
-  [bucket, ListChecks, "Plan a few firsts"],
-] as const;
+const cards = [greeting, HeartHandshake, "Send a wish on WhatsApp"] as const;
+const note = [letter, Mail, "A note to open later"] as const;
+const list = [bucket, ListChecks, "Make a list of firsts for 2027"] as const;
+const featured = [list, note, cards] as const;
 const create = [
-  ...featured,
+  cards,
+  note,
+  list,
   [goodies, Picture, "Save a design or calendar"],
   [reset, Sparkles, "Pick one small change"],
 ] as const;

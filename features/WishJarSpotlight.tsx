@@ -72,8 +72,8 @@ export function WishJarSpotlight() {
         </button>
         <div className={s.invite}>
           <p>
-            Share one link. Friends leave you private wishes to open now or at
-            midnight.
+            Share one link and collect private notes from friends to read
+            whenever you need a lift.
           </p>
           <Link className="btn" prefetch={false} href={activities.wishes.href}>
             Create my Wish Jar <ArrowRight aria-hidden />

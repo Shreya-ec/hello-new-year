@@ -26,7 +26,7 @@ try {
     await page.evaluate(async () => {
       await document.fonts.ready;
       document
-        .querySelector("#celebrate")
+        .querySelector("#traditions")
         .scrollIntoView({ behavior: "instant" });
     });
     await page.waitForTimeout(450);

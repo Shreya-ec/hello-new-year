@@ -33,14 +33,14 @@ export function StudioPreview({ home = false }: { home?: boolean }) {
                 {String(styles.length).padStart(2, "0")}
               </span>
             )}
-            Create
+            {home ? "January studio" : "Create"}
           </p>
           <Heading>
             Vision Board <em>Studio</em>
           </Heading>
           <p>
             {home
-              ? "Make a collage of your plans for 2027."
+              ? "Choose a template and picture your year in photos and words."
               : "Arrange your photos, words and stickers into a collage."}
           </p>
         </div>

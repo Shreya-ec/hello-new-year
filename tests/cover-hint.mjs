@@ -68,8 +68,8 @@ try {
       assert.equal(await cover.getAttribute("data-progress"), "0");
     }
     await grip.press("Enter");
-    await page.getByRole("link", { name: "Let’s begin" }).click();
-    await page.locator("header[data-reading=stories]").waitFor();
+    await page.getByRole("link", { name: "Vision Board" }).click();
+    await page.locator("header[data-reading=dream]").waitFor();
     await page.getByRole("link", { name: "Revisit my year" }).click();
     await page.waitForURL("**/reflect/2026-wrapped/#quick");
     await page.goBack();

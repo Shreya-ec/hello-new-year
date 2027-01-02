@@ -12,7 +12,6 @@ const pairs = [
     "play",
     ['button[aria-label^="Spin "]', 'a[aria-label="Party Games"]'],
   ],
-  ["celebrate", "midnight", [".digits", ".digits small"]],
 ];
 
 async function appearance(root, selectors, heading) {
@@ -109,11 +108,6 @@ try {
         } else {
           assert.deepEqual(actual.slice(0, -1), expected.slice(0, -1));
         }
-      } else if (id === "celebrate") {
-        // The longer invitation uses smaller script. Both clocks keep the same legible digits.
-        assert.equal(actual[0].color, expected[0].color);
-        assert(actual[0].height > 0 && actual[0].width <= width);
-        assert.deepEqual(actual.slice(1), expected.slice(1));
       } else if (id === "play") {
         assert.equal(actual[0].color, expected[0].color);
         assert(actual[1].width < expected[1].width, "Smaller homepage wheel");
@@ -152,9 +146,9 @@ try {
         }
         const boxes = [];
         for (const name of [
-          "Greeting Cards",
-          "Letter to Future Self",
           "Bucket List",
+          "Letter to Future Self",
+          "Greeting Cards",
         ]) {
           const sample = home
             .locator("#dream")

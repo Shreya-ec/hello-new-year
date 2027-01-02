@@ -82,15 +82,13 @@ for (const [width, height] of sizes) {
       document.querySelector(".centered " + sel).getBoundingClientRect();
     const year = rect(".printedYear"),
       actions = rect(".actions"),
-      title = rect(".heroCopy > h2"),
-      count = rect(".count"),
-      salute = rect(".salute");
+      title = rect(".heroCopy > h2");
     return {
       centered:
         Math.abs(year.x + year.width / 2 - innerWidth / 2) < 1 &&
         Math.abs(year.y + year.height / 2 - innerHeight / 2) < 1,
       room:
-        count.bottom < salute.top &&
+        !document.querySelector(".heroCopy .count") &&
         actions.top >= title.bottom &&
         actions.bottom <= innerHeight,
       reachable: [...document.querySelectorAll(".centered .actions a")].every(

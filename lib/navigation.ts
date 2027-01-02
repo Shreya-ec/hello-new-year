@@ -1,8 +1,8 @@
 // These are logical parents. Reset keeps its original public URL.
 export const primary = [
+  { label: "Create", href: "/create", anchor: "dream" },
   { label: "Reflect", href: "/reflect", anchor: "stories" },
   { label: "Play", href: "/play", anchor: "play" },
-  { label: "Create", href: "/create", anchor: "dream" },
   { label: "Celebrate", href: "/explore", anchor: "traditions" },
   { label: "Midnight", href: "/midnight", anchor: "celebrate" },
 ] as const;

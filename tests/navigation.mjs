@@ -13,7 +13,7 @@ page.on("pageerror", (e) => errors.push(e.message));
 const link = (name) => page.getByRole("link", { name, exact: true });
 const button = (name) => page.getByRole("button", { name, exact: true });
 const nav = page.locator("#main-nav");
-const menu = ["Reflect", "Play", "Create", "Celebrate", "Midnight"];
+const menu = ["Create", "Reflect", "Play", "Celebrate"];
 const groups = {
   Reflect: {
     "Rewind 2026": "reflect/2026-wrapped",
@@ -36,13 +36,17 @@ const groups = {
 };
 async function checkMenu() {
   await nav.waitFor();
-  assert.deepEqual(await nav.locator("a").allTextContents(), menu);
+  const home = new URL(page.url()).pathname === "/";
+  assert.deepEqual(
+    await nav.locator("a").allTextContents(),
+    home ? menu : [...menu, "Midnight"],
+  );
   assert.equal(
     await page
       .locator("header")
       .getByRole("link", { name: "Midnight", exact: true })
       .count(),
-    1,
+    home ? 0 : 1,
   );
 }
 try {
@@ -51,13 +55,13 @@ try {
     await page
       .locator(".journey > section")
       .evaluateAll((items) => items.map((i) => i.id)),
-    ["stories", "wish-jar", "play", "dream", "traditions", "celebrate"],
+    ["dream", "stories", "wish-jar", "play", "traditions"],
   );
   await button("Turn the page to the midnight sky").press("Enter");
   const enterJourney = async () => {
     await page.locator("header").waitFor({ state: "hidden" });
-    await link("Let’s begin").click();
-    await page.locator('header[data-reading="stories"]').waitFor();
+    await link("Vision Board").click();
+    await page.locator('header[data-reading="dream"]').waitFor();
   };
   await enterJourney();
   await checkMenu();
@@ -82,8 +86,8 @@ try {
     if (section === "Play") {
       await page.locator("#play h3").first().waitFor();
       assert.deepEqual(await page.locator("#play h3").allTextContents(), [
-        "Reveal your fortune",
         "Discover your era",
+        "Reveal your fortune",
         "Party Games",
       ]);
     }
@@ -241,11 +245,6 @@ try {
   await checkMenu();
   assert.equal(await nav.locator("a[aria-current]").textContent(), "Create");
   await link("Midnight").click();
-  await page.waitForURL(base + "#celebrate");
-  await page.locator("header[data-reading=celebrate]").waitFor();
-  assert.equal(await button("Make a wish").count(), 0);
-  assert.equal(await button("Celebration card").count(), 0);
-  await link("Celebrate with me").click();
   await page.waitForURL(base + "midnight/");
   await button("Make a wish").click();
   await page.getByRole("heading", { name: "My midnight wish" }).waitFor();

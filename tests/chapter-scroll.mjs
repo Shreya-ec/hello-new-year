@@ -58,8 +58,8 @@ try {
       );
     }
     await follow(
-      page.getByRole("link", { name: "Let’s begin" }),
-      "stories",
+      page.getByRole("link", { name: "Vision Board" }),
+      "dream",
       false,
       false,
     );
@@ -93,7 +93,7 @@ try {
       await touch("touchEnd");
     } else await page.mouse.wheel(0, 100);
     await page.waitForFunction(() => {
-      const el = document.getElementById("dream");
+      const el = document.getElementById("traditions");
       return (
         Math.abs(
           el.getBoundingClientRect().top -
@@ -104,7 +104,7 @@ try {
     await page.waitForTimeout(180);
     assert.deepEqual(await geometry(), before);
     await follow(menu("Play"), "play");
-    await follow(menu("Midnight"), "celebrate");
+    await follow(menu("Celebrate"), "traditions");
     await follow(menu("Create"), "dream");
     await follow(menu("Reflect"), "stories");
     await page.emulateMedia({ reducedMotion: "reduce" });

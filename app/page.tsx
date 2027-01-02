@@ -5,8 +5,8 @@ import { pageSeo } from "@/lib/seo";
 
 const seo = pageSeo(
   "/",
-  "New Year Countdown, Wish Jar & Greeting Cards",
-  "Count down to 2027 in your city. Collect New Year wishes from friends in a private Wish Jar, make a vision board or send a personalised greeting card.",
+  "Era Quiz, Vision Board & Bucket List",
+  "Discover your 2027 era in five photos. Start January with a personal vision board and a bucket list of places to go, things to try and memories to make.",
 );
 export const metadata = seo.metadata;
 
